@@ -12,7 +12,7 @@ import {
   Star,
   X,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import TarotCardVisual from '../components/TarotCardVisual';
 import {
   calculateBirthArcana,
@@ -67,6 +67,29 @@ export default function ProfilePage() {
   const [birthDateError, setBirthDateError] = useState<string | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [selectedShareSign, setSelectedShareSign] = useState(zodiacSign);
+  const [referralCount, setReferralCount] = useState(0);
+
+  useEffect(() => {
+    const tg = (window as any).Telegram?.WebApp;
+    const userId = tg?.initDataUnsafe?.user?.id;
+    const startParam = tg?.initDataUnsafe?.start_param;
+    if (startParam?.startsWith('ref_')) {
+      const referrer = startParam.slice(4);
+      if (userId && referrer !== String(userId)) {
+        fetch('https://tgtaro-roan.vercel.app/api/referral', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ referrer, referee: String(userId) }),
+        }).catch(() => {});
+      }
+    }
+    if (userId) {
+      fetch(`https://tgtaro-roan.vercel.app/api/referrals?userId=${userId}`)
+        .then((r) => r.json())
+        .then((d) => setReferralCount(d.count || 0))
+        .catch(() => {});
+    }
+  }, []);
 
   const handleShareHoroscope = () => {
     const sign = getZodiacSignById(selectedShareSign);
@@ -74,8 +97,9 @@ export default function ProfilePage() {
     const text = encodeURIComponent(
       `Гороскоп на сегодня для ${sign.symbol} ${sign.name}: ${h.focusLine} ${h.loveLine} ${h.workLine}`,
     );
-    const url = encodeURIComponent('https://t.me/your_bot?start=ref');
     const tg = (window as any).Telegram?.WebApp;
+    const userId = tg?.initDataUnsafe?.user?.id || 'me';
+    const url = encodeURIComponent(`https://t.me/your_bot?start=ref_${userId}`);
     tg?.openTelegramLink?.(`https://t.me/share/url?url=${url}&text=${text}`);
   };
 
@@ -669,6 +693,15 @@ export default function ProfilePage() {
             >
               Отправить гороскоп другу
             </button>
+          </div>
+
+          <div className="flex items-center justify-between gap-4 bg-[#081a2b] px-5 py-4">
+            <div>
+              <p className="text-sm font-medium text-[#f0e5d2]">Реферальная ссылка</p>
+              <p className="text-xs text-[#9b91a4]">
+                Приведено: {referralCount}
+              </p>
+            </div>
           </div>
 
           <button
