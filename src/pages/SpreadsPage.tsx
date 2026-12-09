@@ -107,6 +107,32 @@ export default function SpreadsPage() {
   const openSpread = useNavigationStore((s) => s.openSpread);
 
   const handleOpenSpread = async (spreadId: any) => {
+    if (spreadId === 'love') {
+      const tg = (window as any).Telegram?.WebApp;
+      const userId = tg?.initDataUnsafe?.user?.id;
+      if (userId) {
+        const r = await fetch(`https://tgtaro-roan.vercel.app/api/reward-status?userId=${userId}`);
+        const d = await r.json();
+        if (d.rewarded) {
+          openSpread(spreadId);
+          return;
+        }
+      }
+      const Adsgram = (window as any).Adsgram;
+      if (Adsgram) {
+        const ad = Adsgram.init({ blockId: 'YOUR_BLOCK_ID' });
+        ad.show().then(() => {
+          if (userId) {
+            fetch(`https://tgtaro-roan.vercel.app/api/reward-status?userId=${userId}`).then(() => openSpread(spreadId));
+          } else {
+            openSpread(spreadId);
+          }
+        }).catch(() => {
+          alert('Реклама не просмотрена');
+        });
+        return;
+      }
+    }
     if (spreadId !== 'celtic') {
       openSpread(spreadId);
       return;
