@@ -1,21 +1,21 @@
 import type { SpreadId, SuitType, TarotCard } from '../types/tarot';
 
-export const CARD_BACK_IMAGE = '/src/assets/images/tarot_card_back_1796719911285.jpg';
-export const HERO_BANNER_IMAGE = '/src/assets/images/tarot_hero_banner_1796719912034.jpg';
-export const DAILY_EMBLEM_IMAGE = '/src/assets/images/tarot_daily_emblem_1796719912443.jpg';
-export const SPREADS_STILL_LIFE_IMAGE = '/src/assets/images/tarot_spreads_still_life_1796719912472.jpg';
-export const MAGIC_BALL_IMAGE = '/src/assets/images/reading_magic_ball_1796781970215.jpg';
-export const RITUAL_TIPS_IMAGE = '/src/assets/images/ritual_daily_tips_1796781972040.jpg';
-export const RITUAL_CANDLE_IMAGE = '/src/assets/images/ritual_candle_1796781971349.jpg';
-export const RITUAL_DO_DONTS_IMAGE = '/src/assets/images/ritual_do_donts_1796781971952.jpg';
+export const CARD_BACK_IMAGE = `${import.meta.env.BASE_URL}src/assets/images/tarot_card_back_1796719911285.jpg`;
+export const HERO_BANNER_IMAGE = `${import.meta.env.BASE_URL}src/assets/images/tarot_hero_banner_1796719912034.jpg`;
+export const DAILY_EMBLEM_IMAGE = `${import.meta.env.BASE_URL}src/assets/images/tarot_daily_emblem_1796719912443.jpg`;
+export const SPREADS_STILL_LIFE_IMAGE = `${import.meta.env.BASE_URL}src/assets/images/tarot_spreads_still_life_1796719912472.jpg`;
+export const MAGIC_BALL_IMAGE = `${import.meta.env.BASE_URL}src/assets/images/reading_magic_ball_1796781970215.jpg`;
+export const RITUAL_TIPS_IMAGE = `${import.meta.env.BASE_URL}src/assets/images/ritual_daily_tips_1796781972040.jpg`;
+export const RITUAL_CANDLE_IMAGE = `${import.meta.env.BASE_URL}src/assets/images/ritual_candle_1796781971349.jpg`;
+export const RITUAL_DO_DONTS_IMAGE = `${import.meta.env.BASE_URL}src/assets/images/ritual_do_donts_1796781971952.jpg`;
 
 export const SPREAD_BACKDROP_IMAGES: Record<SpreadId, string> = {
-  daily: '/src/assets/images/spread_bg_daily_1796780871460.jpg',
-  love: '/src/assets/images/spread_bg_love_1796780872379.jpg',
-  question: '/src/assets/images/spread_bg_question_1796780872254.jpg',
-  career: '/src/assets/images/spread_bg_career_1796780871774.jpg',
-  time: '/src/assets/images/spread_bg_time_1796780873123.jpg',
-  celtic: '/src/assets/images/spread_bg_celtic_1796780873528.jpg',
+  daily: ${import.meta.env.BASE_URL}src/assets/images/spread_bg_daily_1796780871460.jpg',
+  love: ${import.meta.env.BASE_URL}src/assets/images/spread_bg_love_1796780872379.jpg',
+  question: ${import.meta.env.BASE_URL}src/assets/images/spread_bg_question_1796780872254.jpg',
+  career: ${import.meta.env.BASE_URL}src/assets/images/spread_bg_career_1796780871774.jpg',
+  time: ${import.meta.env.BASE_URL}src/assets/images/spread_bg_time_1796780873123.jpg',
+  celtic: ${import.meta.env.BASE_URL}src/assets/images/spread_bg_celtic_1796780873528.jpg',
 };
 
 const MAJOR_ARCANA_NAMES = [
