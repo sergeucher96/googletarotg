@@ -45,7 +45,7 @@ export default function App() {
   useEffect(() => {
     let cancelled = false;
     const start = Date.now();
-    const minDelay = 3500;
+    const minDelay = 1200;
     const promises = PRELOAD_IMAGES.map(
       (src) =>
         new Promise<void>((resolve) => {
