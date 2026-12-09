@@ -76,13 +76,17 @@ export default function ProfilePage() {
     const tg = (window as any).Telegram?.WebApp;
     const chatId = tg?.initDataUnsafe?.user?.id;
     try {
-      await fetch('https://tgtaro-roan.vercel.app/api/share', {
+      const res = await fetch('https://tgtaro-roan.vercel.app/api/share', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ chatId, text, imageUrl }),
       });
-    } catch {
-      // ignore
+      const data = await res.json();
+      console.log('share result', data);
+      if (!data.ok) alert('Ошибка: ' + JSON.stringify(data));
+    } catch (e) {
+      console.error(e);
+      alert('Ошибка сети');
     }
   };
 
