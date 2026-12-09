@@ -17,9 +17,11 @@ import TarotCardVisual from '../components/TarotCardVisual';
 import {
   calculateBirthArcana,
   formatIsoToRussianDate,
+  getDailyHoroscope,
   getZodiacSignByDate,
   getZodiacSignById,
   parseRussianBirthDateToIso,
+  ZODIAC_SIGNS,
 } from '../data/astrology';
 import { getCardById, tarotCards } from '../data/cards';
 import { formatRussianDateTime } from '../services/deckService';
@@ -64,6 +66,18 @@ export default function ProfilePage() {
   );
   const [birthDateError, setBirthDateError] = useState<string | null>(null);
   const [showSettings, setShowSettings] = useState(false);
+  const [selectedShareSign, setSelectedShareSign] = useState(zodiacSign);
+
+  const handleShareHoroscope = () => {
+    const sign = getZodiacSignById(selectedShareSign);
+    const h = getDailyHoroscope(selectedShareSign);
+    const text = encodeURIComponent(
+      `Гороскоп на сегодня для ${sign.symbol} ${sign.name}: ${h.focusLine} ${h.loveLine} ${h.workLine}`,
+    );
+    const url = encodeURIComponent('https://t.me/your_bot?start=ref');
+    const tg = (window as any).Telegram?.WebApp;
+    tg?.openTelegramLink?.(`https://t.me/share/url?url=${url}&text=${text}`);
+  };
 
   const previewIso = useMemo(
     () => parseRussianBirthDateToIso(draftBirthInput),
@@ -635,6 +649,27 @@ export default function ProfilePage() {
             </div>
             <ChevronRight className="h-4 w-4 text-[#9b91a4]" />
           </button>
+
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#18405a] bg-[#0b2136] p-4">
+            <select
+              value={selectedShareSign}
+              onChange={(e) => setSelectedShareSign(e.target.value as any)}
+              className="min-h-[40px] rounded-xl border border-[#1e4d69] bg-[#071726] px-3 text-sm text-[#f0e5d2]"
+            >
+              {ZODIAC_SIGNS.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.symbol} {s.name}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={handleShareHoroscope}
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#d9bd91] px-4 py-2 text-xs font-semibold text-[#061321] hover:bg-[#ead5a9]"
+            >
+              Отправить гороскоп другу
+            </button>
+          </div>
 
           <button
             type="button"
