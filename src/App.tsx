@@ -68,8 +68,13 @@ export default function App() {
 
   if (!ready) {
     return (
-      <div className="relative flex min-h-screen items-center justify-center bg-[#061321] text-[#eaf0f4]">
-        <div className="flex flex-col items-center gap-6">
+      <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#061321] text-[#eaf0f4]">
+        <div
+          className="absolute inset-0 bg-cover bg-center opacity-40 animate-[pulse_6s_ease-in-out_infinite]"
+          style={{ backgroundImage: `url(${HERO_BANNER_IMAGE})`, transform: 'scale(1.05)' }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#061321]/60 via-transparent to-[#061321]/80" />
+        <div className="relative flex flex-col items-center gap-6">
           <div className="h-16 w-16 animate-spin rounded-full border-4 border-[#e6ca86]/30 border-t-[#e6ca86]" />
           <p className="text-sm tracking-[0.3em] uppercase text-[#e6ca86]/80">Загрузка</p>
         </div>
