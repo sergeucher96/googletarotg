@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { useEffect, useState, lazy, Suspense } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import BottomNavigation from './components/BottomNavigation';
 const AstrologyPage = lazy(() => import('./pages/AstrologyPage'));
