@@ -109,25 +109,10 @@ export default function SpreadsPage() {
   const handleOpenSpread = async (spreadId: any) => {
     if (spreadId === 'love') {
       const tg = (window as any).Telegram?.WebApp;
-      const userId = tg?.initDataUnsafe?.user?.id;
-      if (userId) {
-        const r = await fetch(`https://tgtaro-roan.vercel.app/api/reward-status?userId=${userId}`);
-        const d = await r.json();
-        if (d.rewarded) {
-          openSpread(spreadId);
-          return;
-        }
-      }
       const Adsgram = (window as any).Adsgram;
       if (Adsgram) {
         const ad = Adsgram.init({ blockId: '64513' });
-        ad.show().then(() => {
-          if (userId) {
-            fetch(`https://tgtaro-roan.vercel.app/api/reward-status?userId=${userId}`).then(() => openSpread(spreadId));
-          } else {
-            openSpread(spreadId);
-          }
-        }).catch(() => {
+        ad.show().then(() => openSpread(spreadId)).catch(() => {
           alert('Реклама не просмотрена');
         });
         return;
