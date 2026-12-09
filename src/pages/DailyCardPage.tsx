@@ -46,7 +46,12 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
     pickDailyCard(chosen);
   };
 
-  const handleCopyDaily = async () => {
+  const handleShareStory = () => {
+    const tg = (window as any).Telegram?.WebApp;
+    const mediaUrl = 'https://raw.githubusercontent.com/sergeucher96/googletarotg/main/src/assets/images/tarot_daily_emblem_1796719912443.jpg';
+    const text = card ? `Карта дня: ${card.name}` : 'Карта дня';
+    tg?.shareToStory?.(mediaUrl, { text });
+  };
     if (!card || !savedCard || !meaning) return;
     const text = [
       `Карта дня (${formatRussianDate(savedCard.date)}): ${card.name}`,
@@ -128,7 +133,11 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
 
                 <button
                   type="button"
-                  onClick={handleCopyDaily}
+                  onClick={handleShareStory}
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#1e4d69] px-4 py-2 text-xs font-medium text-[#a89eb0] transition-colors hover:border-[#d9bd91]/50 hover:text-[#d9bd91]"
+                >
+                  Опубликовать в Story
+                </button>
                   className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#1e4d69] px-4 py-2 text-xs font-medium text-[#a89eb0] transition-colors hover:border-[#d9bd91]/50 hover:text-[#d9bd91]"
                 >
                   {copied ? (
