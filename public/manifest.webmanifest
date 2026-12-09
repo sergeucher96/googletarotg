@@ -1,0 +1,11 @@
+{
+  "name": "Таро Проект",
+  "short_name": "Таро",
+  "description": "Расклады, карта дня и энциклопедия арканов",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#061321",
+  "theme_color": "#061321",
+  "orientation": "portrait",
+  "icons": []
+}

@@ -8,6 +8,15 @@ interface TelegramWebApp {
   initDataUnsafe?: {
     user?: TelegramUser;
   };
+  ready?: () => void;
+  expand?: () => void;
+}
+
+export function initTelegramWebApp(): void {
+  if (typeof window === 'undefined') return;
+  const tg = (window as WindowWithTelegram).Telegram?.WebApp;
+  tg?.ready?.();
+  tg?.expand?.();
 }
 
 type WindowWithTelegram = Window & {
