@@ -52,6 +52,7 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
     const text = card ? `Карта дня: ${card.name}` : 'Карта дня';
     tg?.shareToStory?.(mediaUrl, { text });
   };
+  const handleCopyDaily = async () => {
     if (!card || !savedCard || !meaning) return;
     const text = [
       `Карта дня (${formatRussianDate(savedCard.date)}): ${card.name}`,
