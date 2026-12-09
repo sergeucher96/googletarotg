@@ -70,25 +70,31 @@ export default function ProfilePage() {
   const [referralCount, setReferralCount] = useState(0);
 
   useEffect(() => {
-    const tg = (window as any).Telegram?.WebApp;
-    const userId = tg?.initDataUnsafe?.user?.id;
-    const startParam = tg?.initDataUnsafe?.start_param;
-    if (startParam?.startsWith('ref_')) {
-      const referrer = startParam.slice(4);
-      if (userId && referrer !== String(userId)) {
-        fetch('https://tgtaro-roan.vercel.app/api/referral', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ referrer, referee: String(userId) }),
-        }).catch(() => {});
+    const run = () => {
+      const tg = (window as any).Telegram?.WebApp;
+      const userId = tg?.initDataUnsafe?.user?.id;
+      const startParam = tg?.initDataUnsafe?.start_param;
+      console.log('referral check', { userId, startParam });
+      if (startParam?.startsWith('ref_')) {
+        const referrer = startParam.slice(4);
+        if (userId && referrer !== String(userId)) {
+          fetch('https://tgtaro-roan.vercel.app/api/referral', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ referrer, referee: String(userId) }),
+          }).catch(() => {});
+        }
       }
-    }
-    if (userId) {
-      fetch(`https://tgtaro-roan.vercel.app/api/referrals?userId=${userId}`)
-        .then((r) => r.json())
-        .then((d) => setReferralCount(d.count || 0))
-        .catch(() => {});
-    }
+      if (userId) {
+        fetch(`https://tgtaro-roan.vercel.app/api/referrals?userId=${userId}`)
+          .then((r) => r.json())
+          .then((d) => setReferralCount(d.count || 0))
+          .catch(() => {});
+      }
+    };
+    const tg = (window as any).Telegram?.WebApp;
+    tg?.ready?.();
+    setTimeout(run, 1000);
   }, []);
 
   const handleShareHoroscope = () => {
