@@ -10,12 +10,12 @@ export const RITUAL_CANDLE_IMAGE = `${import.meta.env.BASE_URL}src/assets/images
 export const RITUAL_DO_DONTS_IMAGE = `${import.meta.env.BASE_URL}src/assets/images/ritual_do_donts_1796781971952.jpg`;
 
 export const SPREAD_BACKDROP_IMAGES: Record<SpreadId, string> = {
-  daily: ${import.meta.env.BASE_URL}src/assets/images/spread_bg_daily_1796780871460.jpg',
-  love: ${import.meta.env.BASE_URL}src/assets/images/spread_bg_love_1796780872379.jpg',
-  question: ${import.meta.env.BASE_URL}src/assets/images/spread_bg_question_1796780872254.jpg',
-  career: ${import.meta.env.BASE_URL}src/assets/images/spread_bg_career_1796780871774.jpg',
-  time: ${import.meta.env.BASE_URL}src/assets/images/spread_bg_time_1796780873123.jpg',
-  celtic: ${import.meta.env.BASE_URL}src/assets/images/spread_bg_celtic_1796780873528.jpg',
+  daily: `${import.meta.env.BASE_URL}src/assets/images/spread_bg_daily_1796780871460.jpg`,
+  love: `${import.meta.env.BASE_URL}src/assets/images/spread_bg_love_1796780872379.jpg`,
+  question: `${import.meta.env.BASE_URL}src/assets/images/spread_bg_question_1796780872254.jpg`,
+  career: `${import.meta.env.BASE_URL}src/assets/images/spread_bg_career_1796780871774.jpg`,
+  time: `${import.meta.env.BASE_URL}src/assets/images/spread_bg_time_1796780873123.jpg`,
+  celtic: `${import.meta.env.BASE_URL}src/assets/images/spread_bg_celtic_1796780873528.jpg`,
 };
 
 const MAJOR_ARCANA_NAMES = [
