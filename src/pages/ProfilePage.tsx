@@ -72,7 +72,7 @@ export default function ProfilePage() {
     const sign = getZodiacSignById(selectedShareSign);
     const h = getDailyHoroscope(selectedShareSign);
     const text = `Гороскоп на сегодня для ${sign.symbol} ${sign.name}: ${h.focusLine} ${h.loveLine} ${h.workLine}`;
-    const imageUrl = `${window.location.origin}/src/assets/images/tarot_hero_banner_1796719912034.jpg`;
+    const imageUrl = 'https://raw.githubusercontent.com/sergeucher96/googletarotg/main/src/assets/images/tarot_hero_banner_1796719912034.jpg';
     const tg = (window as any).Telegram?.WebApp;
     const chatId = tg?.initDataUnsafe?.user?.id;
     try {
