@@ -71,12 +71,12 @@ export default function ProfilePage() {
   const handleShareHoroscope = () => {
     const sign = getZodiacSignById(selectedShareSign);
     const h = getDailyHoroscope(selectedShareSign);
-    const text = `Гороскоп на сегодня для ${sign.symbol} ${sign.name}: ${h.focusLine} ${h.loveLine} ${h.workLine}`;
-    const imageUrl = 'https://raw.githubusercontent.com/sergeucher96/googletarotg/main/src/assets/images/tarot_hero_banner_1796719912034.jpg';
+    const text = encodeURIComponent(
+      `Гороскоп на сегодня для ${sign.symbol} ${sign.name}: ${h.focusLine} ${h.loveLine} ${h.workLine}`,
+    );
+    const url = encodeURIComponent('https://t.me/your_bot?start=ref');
     const tg = (window as any).Telegram?.WebApp;
-    const url = encodeURIComponent(imageUrl);
-    const txt = encodeURIComponent(text);
-    tg?.openTelegramLink?.(`https://t.me/share/url?url=${url}&text=${txt}`);
+    tg?.openTelegramLink?.(`https://t.me/share/url?url=${url}&text=${text}`);
   };
 
   const previewIso = useMemo(
