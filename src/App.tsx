@@ -1,6 +1,6 @@
 import { useEffect, useState, lazy, Suspense } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import BottomNavigation from './components/BottomNavigation';
+import TopBar from './components/TopBar';
 const AstrologyPage = lazy(() => import('./pages/AstrologyPage'));
 const DailyCardPage = lazy(() => import('./pages/DailyCardPage'));
 const DeckPage = lazy(() => import('./pages/DeckPage'));
