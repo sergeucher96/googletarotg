@@ -1,0 +1,155 @@
+import type { SpreadId, SuitType, TarotCard } from '../types/tarot';
+
+export const CARD_BACK_IMAGE = '/src/assets/images/tarot_card_back_1796719911285.jpg';
+export const HERO_BANNER_IMAGE = '/src/assets/images/tarot_hero_banner_1796719912034.jpg';
+export const DAILY_EMBLEM_IMAGE = '/src/assets/images/tarot_daily_emblem_1796719912443.jpg';
+export const SPREADS_STILL_LIFE_IMAGE = '/src/assets/images/tarot_spreads_still_life_1796719912472.jpg';
+export const MAGIC_BALL_IMAGE = '/src/assets/images/reading_magic_ball_1796781970215.jpg';
+export const RITUAL_TIPS_IMAGE = '/src/assets/images/ritual_daily_tips_1796781972040.jpg';
+export const RITUAL_CANDLE_IMAGE = '/src/assets/images/ritual_candle_1796781971349.jpg';
+export const RITUAL_DO_DONTS_IMAGE = '/src/assets/images/ritual_do_donts_1796781971952.jpg';
+
+export const SPREAD_BACKDROP_IMAGES: Record<SpreadId, string> = {
+  daily: '/src/assets/images/spread_bg_daily_1796780871460.jpg',
+  love: '/src/assets/images/spread_bg_love_1796780872379.jpg',
+  question: '/src/assets/images/spread_bg_question_1796780872254.jpg',
+  career: '/src/assets/images/spread_bg_career_1796780871774.jpg',
+  time: '/src/assets/images/spread_bg_time_1796780873123.jpg',
+  celtic: '/src/assets/images/spread_bg_celtic_1796780873528.jpg',
+};
+
+const MAJOR_ARCANA_NAMES = [
+  'Шут',
+  'Маг',
+  'Верховная Жрица',
+  'Императрица',
+  'Император',
+  'Иерофант',
+  'Влюблённые',
+  'Колесница',
+  'Сила',
+  'Отшельник',
+  'Колесо Фортуны',
+  'Справедливость',
+  'Повешенный',
+  'Смерть',
+  'Умеренность',
+  'Дьявол',
+  'Башня',
+  'Звезда',
+  'Луна',
+  'Солнце',
+  'Суд',
+  'Мир',
+] as const;
+
+const MAJOR_ARCANA_SLUGS = [
+  'fool',
+  'magician',
+  'high-priestess',
+  'empress',
+  'emperor',
+  'hierophant',
+  'lovers',
+  'chariot',
+  'strength',
+  'hermit',
+  'wheel-of-fortune',
+  'justice',
+  'hanged-man',
+  'death',
+  'temperance',
+  'devil',
+  'tower',
+  'star',
+  'moon',
+  'sun',
+  'judgement',
+  'world',
+] as const;
+
+const ROMAN_NUMERALS = [
+  '0',
+  'I',
+  'II',
+  'III',
+  'IV',
+  'V',
+  'VI',
+  'VII',
+  'VIII',
+  'IX',
+  'X',
+  'XI',
+  'XII',
+  'XIII',
+  'XIV',
+  'XV',
+  'XVI',
+  'XVII',
+  'XVIII',
+  'XIX',
+  'XX',
+  'XXI',
+] as const;
+
+const majorArcana: TarotCard[] = MAJOR_ARCANA_NAMES.map((name, index) => ({
+  id: index,
+  name,
+  slug: MAJOR_ARCANA_SLUGS[index],
+  romanNumeral: ROMAN_NUMERALS[index],
+  arcana: 'major',
+}));
+
+const RANKS = [
+  { name: 'Туз', slug: 'ace', numeral: 'I' },
+  { name: 'Двойка', slug: 'two', numeral: 'II' },
+  { name: 'Тройка', slug: 'three', numeral: 'III' },
+  { name: 'Четвёрка', slug: 'four', numeral: 'IV' },
+  { name: 'Пятёрка', slug: 'five', numeral: 'V' },
+  { name: 'Шестёрка', slug: 'six', numeral: 'VI' },
+  { name: 'Семёрка', slug: 'seven', numeral: 'VII' },
+  { name: 'Восьмёрка', slug: 'eight', numeral: 'VIII' },
+  { name: 'Девятка', slug: 'nine', numeral: 'IX' },
+  { name: 'Десятка', slug: 'ten', numeral: 'X' },
+  { name: 'Паж', slug: 'page', numeral: 'P' },
+  { name: 'Рыцарь', slug: 'knight', numeral: 'Kn' },
+  { name: 'Королева', slug: 'queen', numeral: 'Q' },
+  { name: 'Король', slug: 'king', numeral: 'K' },
+] as const;
+
+const SUITS: ReadonlyArray<{ name: string; slug: SuitType; label: string }> = [
+  { name: 'Жезлов', slug: 'wands', label: 'Жезлы' },
+  { name: 'Кубков', slug: 'cups', label: 'Кубки' },
+  { name: 'Мечей', slug: 'swords', label: 'Мечи' },
+  { name: 'Пентаклей', slug: 'pentacles', label: 'Пентакли' },
+];
+
+const minorArcana: TarotCard[] = SUITS.flatMap((suit, suitIndex) =>
+  RANKS.map((rank, rankIndex) => {
+    const id = 22 + suitIndex * 14 + rankIndex;
+    return {
+      id,
+      name: `${rank.name} ${suit.name}`,
+      slug: `${suit.slug}-${rank.slug}`,
+      romanNumeral: rank.numeral,
+      arcana: 'minor',
+      suit: suit.slug,
+    };
+  }),
+);
+
+export const tarotCards: readonly TarotCard[] = [...majorArcana, ...minorArcana];
+
+const CARD_BY_ID = new Map<number, TarotCard>(tarotCards.map((card) => [card.id, card]));
+
+export function getCardById(id: number): TarotCard | undefined {
+  return CARD_BY_ID.get(id);
+}
+
+export const SUIT_LABELS: Record<SuitType, string> = {
+  wands: 'Жезлы',
+  cups: 'Кубки',
+  swords: 'Мечи',
+  pentacles: 'Пентакли',
+};

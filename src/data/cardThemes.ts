@@ -1,0 +1,96 @@
+import type { CardThemeProfile } from '../types/tarot';
+
+export const cardThemes: Record<number, CardThemeProfile> = {
+  // Старшие Арканы
+
+  0: { themes: ['new_beginning', 'attraction', 'independence'], positive: true, challenging: false },
+  1: { themes: ['attraction', 'passion', 'communication'], positive: true, challenging: false },
+  2: { themes: ['secrecy', 'uncertainty', 'trust'], positive: false, challenging: true },
+  3: { themes: ['growth', 'harmony', 'passion'], positive: true, challenging: false },
+  4: { themes: ['stability', 'commitment', 'control'], positive: true, challenging: false },
+  5: { themes: ['commitment', 'trust', 'shared_future'], positive: true, challenging: false },
+  6: { themes: ['attraction', 'mutuality', 'choice'], positive: true, challenging: false },
+  7: { themes: ['change', 'growth', 'shared_future'], positive: true, challenging: false },
+  8: { themes: ['passion', 'emotional_maturity', 'patience'], positive: true, challenging: false },
+  9: { themes: ['distance', 'independence', 'uncertainty'], positive: false, challenging: true },
+  10: { themes: ['change', 'new_beginning', 'uncertainty'], positive: true, challenging: false },
+  11: { themes: ['honesty', 'balance', 'commitment'], positive: true, challenging: false },
+  12: { themes: ['distance', 'patience', 'imbalance'], positive: false, challenging: true },
+  13: { themes: ['ending', 'change', 'new_beginning'], positive: false, challenging: true },
+  14: { themes: ['harmony', 'patience', 'healing'], positive: true, challenging: false },
+  15: { themes: ['passion', 'dependency', 'jealousy'], positive: false, challenging: true },
+  16: { themes: ['conflict', 'ending', 'change'], positive: false, challenging: true },
+  17: { themes: ['trust', 'healing', 'shared_future'], positive: true, challenging: false },
+  18: { themes: ['fear', 'uncertainty', 'secrecy'], positive: false, challenging: true },
+  19: { themes: ['harmony', 'mutuality', 'growth'], positive: true, challenging: false },
+  20: { themes: ['reconciliation', 'change', 'choice'], positive: true, challenging: false },
+  21: { themes: ['harmony', 'commitment', 'shared_future'], positive: true, challenging: false },
+
+  // Жезлы
+
+  22: { themes: ['new_beginning', 'passion', 'attraction'], positive: true, challenging: false },
+  23: { themes: ['choice', 'shared_future', 'uncertainty'], positive: true, challenging: false },
+  24: { themes: ['growth', 'shared_future', 'change'], positive: true, challenging: false },
+  25: { themes: ['harmony', 'stability', 'commitment'], positive: true, challenging: false },
+  26: { themes: ['conflict', 'competition', 'jealousy'], positive: false, challenging: true },
+  27: { themes: ['mutuality', 'growth', 'attraction'], positive: true, challenging: false },
+  28: { themes: ['conflict', 'independence', 'trust'], positive: false, challenging: true },
+  29: { themes: ['communication', 'change', 'passion'], positive: true, challenging: false },
+  30: { themes: ['fear', 'trust', 'patience'], positive: false, challenging: true },
+  31: { themes: ['imbalance', 'distance', 'responsibility'], positive: false, challenging: true },
+  32: { themes: ['new_beginning', 'attraction', 'communication'], positive: true, challenging: false },
+  33: { themes: ['passion', 'attraction', 'change'], positive: true, challenging: false },
+  34: { themes: ['independence', 'passion', 'attraction'], positive: true, challenging: false },
+  35: { themes: ['commitment', 'passion', 'stability'], positive: true, challenging: false },
+
+  // Кубки
+
+  36: { themes: ['new_beginning', 'attraction', 'mutuality'], positive: true, challenging: false },
+  37: { themes: ['mutuality', 'trust', 'harmony'], positive: true, challenging: false },
+  38: { themes: ['communication', 'harmony', 'growth'], positive: true, challenging: false },
+  39: { themes: ['distance', 'uncertainty', 'imbalance'], positive: false, challenging: true },
+  40: { themes: ['ending', 'fear', 'healing'], positive: false, challenging: true },
+  41: { themes: ['nostalgia', 'reconciliation', 'attraction'], positive: true, challenging: false },
+  42: { themes: ['uncertainty', 'choice', 'fear'], positive: false, challenging: true },
+  43: { themes: ['distance', 'ending', 'independence'], positive: false, challenging: true },
+  44: { themes: ['harmony', 'growth', 'mutuality'], positive: true, challenging: false },
+  45: { themes: ['commitment', 'shared_future', 'harmony'], positive: true, challenging: false },
+  46: { themes: ['new_beginning', 'communication', 'attraction'], positive: true, challenging: false },
+  47: { themes: ['passion', 'attraction', 'romance'], positive: true, challenging: false },
+  48: { themes: ['emotional_maturity', 'trust', 'harmony'], positive: true, challenging: false },
+  49: { themes: ['emotional_maturity', 'stability', 'trust'], positive: true, challenging: false },
+
+  // Мечи
+
+  50: { themes: ['honesty', 'communication', 'choice'], positive: true, challenging: false },
+  51: { themes: ['choice', 'uncertainty', 'distance'], positive: false, challenging: true },
+  52: { themes: ['ending', 'conflict', 'healing'], positive: false, challenging: true },
+  53: { themes: ['distance', 'healing', 'patience'], positive: false, challenging: true },
+  54: { themes: ['conflict', 'communication', 'imbalance'], positive: false, challenging: true },
+  55: { themes: ['change', 'healing', 'distance'], positive: true, challenging: false },
+  56: { themes: ['secrecy', 'uncertainty', 'manipulation'], positive: false, challenging: true },
+  57: { themes: ['fear', 'dependency', 'uncertainty'], positive: false, challenging: true },
+  58: { themes: ['fear', 'uncertainty', 'imbalance'], positive: false, challenging: true },
+  59: { themes: ['ending', 'change', 'healing'], positive: false, challenging: true },
+  60: { themes: ['communication', 'uncertainty', 'honesty'], positive: false, challenging: true },
+  61: { themes: ['passion', 'conflict', 'change'], positive: false, challenging: true },
+  62: { themes: ['independence', 'honesty', 'communication'], positive: true, challenging: false },
+  63: { themes: ['stability', 'honesty', 'commitment'], positive: true, challenging: false },
+
+  // Пентакли
+
+  64: { themes: ['new_beginning', 'stability', 'shared_future'], positive: true, challenging: false },
+  65: { themes: ['imbalance', 'choice', 'communication'], positive: false, challenging: true },
+  66: { themes: ['growth', 'commitment', 'shared_future'], positive: true, challenging: false },
+  67: { themes: ['jealousy', 'control', 'dependency'], positive: false, challenging: true },
+  68: { themes: ['loneliness', 'distance', 'healing'], positive: false, challenging: true },
+  69: { themes: ['mutuality', 'trust', 'harmony'], positive: true, challenging: false },
+  70: { themes: ['patience', 'growth', 'shared_future'], positive: true, challenging: false },
+  71: { themes: ['commitment', 'growth', 'patience'], positive: true, challenging: false },
+  72: { themes: ['independence', 'stability', 'harmony'], positive: true, challenging: false },
+  73: { themes: ['commitment', 'stability', 'shared_future'], positive: true, challenging: false },
+  74: { themes: ['new_beginning', 'growth', 'patience'], positive: true, challenging: false },
+  75: { themes: ['stability', 'commitment', 'trust'], positive: true, challenging: false },
+  76: { themes: ['stability', 'harmony', 'growth'], positive: true, challenging: false },
+  77: { themes: ['stability', 'commitment', 'shared_future'], positive: true, challenging: false },
+}

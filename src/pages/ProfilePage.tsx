@@ -1,0 +1,696 @@
+import {
+  ArrowRight,
+  Calendar,
+  Check,
+  ChevronRight,
+  Clock,
+  Download,
+  Edit3,
+  Heart,
+  SlidersHorizontal,
+  Sparkles,
+  Star,
+  X,
+} from 'lucide-react';
+import { useMemo, useState } from 'react';
+import TarotCardVisual from '../components/TarotCardVisual';
+import {
+  calculateBirthArcana,
+  formatIsoToRussianDate,
+  getZodiacSignByDate,
+  getZodiacSignById,
+  parseRussianBirthDateToIso,
+} from '../data/astrology';
+import { getCardById, tarotCards } from '../data/cards';
+import { formatRussianDateTime } from '../services/deckService';
+import { useNavigationStore } from '../store/useNavigationStore';
+import { useTarotStore } from '../store/useTarotStore';
+import type { TarotCard } from '../types/tarot';
+
+export default function ProfilePage() {
+  const userName = useTarotStore((s) => s.userName);
+  const setUserName = useTarotStore((s) => s.setUserName);
+  const settings = useTarotStore((s) => s.settings);
+  const updateSettings = useTarotStore((s) => s.updateSettings);
+  const zodiacSign = useTarotStore((s) => s.zodiacSign);
+  const birthDate = useTarotStore((s) => s.birthDate);
+  const setBirthDate = useTarotStore((s) => s.setBirthDate);
+  const streakDays = useTarotStore((s) => s.streakDays);
+  const plusInterestRecorded = useTarotStore((s) => s.plusInterestRecorded);
+  const favoriteCardIds = useTarotStore((s) => s.favoriteCardIds);
+  const toggleFavoriteCard = useTarotStore((s) => s.toggleFavoriteCard);
+  const openedCardIds = useTarotStore((s) => s.openedCardIds);
+  const history = useTarotStore((s) => s.history);
+
+  const navigateToTab = useNavigationStore((s) => s.navigateToTab);
+  const openCardInDeck = useNavigationStore((s) => s.openCardInDeck);
+  const openAstrology = useNavigationStore((s) => s.openAstrology);
+
+  const zodiac = useMemo(() => getZodiacSignById(zodiacSign), [zodiacSign]);
+  const birthProfile = useMemo(
+    () => (birthDate ? calculateBirthArcana(birthDate) : null),
+    [birthDate],
+  );
+  const birthCard = birthProfile ? getCardById(birthProfile.personalityArcanaId) : undefined;
+  const soulCard = birthProfile ? getCardById(birthProfile.soulArcanaId) : undefined;
+  const yearCard = birthProfile ? getCardById(birthProfile.yearArcanaId) : undefined;
+  const zodiacArcana = getCardById(zodiac.majorArcanaId);
+
+  const [isEditingProfile, setIsEditingProfile] = useState(false);
+  const [focusTarget, setFocusTarget] = useState<'name' | 'birthDate'>('name');
+  const [draftName, setDraftName] = useState(userName);
+  const [draftBirthInput, setDraftBirthInput] = useState(() =>
+    birthDate ? formatIsoToRussianDate(birthDate) : '',
+  );
+  const [birthDateError, setBirthDateError] = useState<string | null>(null);
+  const [showSettings, setShowSettings] = useState(false);
+
+  const previewIso = useMemo(
+    () => parseRussianBirthDateToIso(draftBirthInput),
+    [draftBirthInput],
+  );
+  const previewZodiac = useMemo(
+    () => (previewIso ? getZodiacSignById(getZodiacSignByDate(previewIso)) : null),
+    [previewIso],
+  );
+
+  const favoriteCards = useMemo(
+    () =>
+      favoriteCardIds
+        .map((id) => getCardById(id))
+        .filter((card): card is TarotCard => Boolean(card)),
+    [favoriteCardIds],
+  );
+
+  const masteryRatio = Math.min(1, openedCardIds.length / tarotCards.length);
+  const masteryPercent = Math.round(masteryRatio * 100);
+  const ringRadius = 22;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset = ringCircumference * (1 - masteryRatio);
+
+  const openProfileEditor = (target: 'name' | 'birthDate' = 'name') => {
+    setDraftName(userName);
+    setDraftBirthInput(birthDate ? formatIsoToRussianDate(birthDate) : '');
+    setBirthDateError(null);
+    setFocusTarget(target);
+    setIsEditingProfile(true);
+  };
+
+  const handleCancelEdit = () => {
+    setDraftName(userName);
+    setDraftBirthInput(birthDate ? formatIsoToRussianDate(birthDate) : '');
+    setBirthDateError(null);
+    setIsEditingProfile(false);
+  };
+
+  const handleBirthInputChange = (rawValue: string) => {
+    const digits = rawValue.replace(/\D/g, '').slice(0, 8);
+    let formatted = digits;
+    if (digits.length > 4) {
+      formatted = `${digits.slice(0, 2)}.${digits.slice(2, 4)}.${digits.slice(4)}`;
+    } else if (digits.length > 2) {
+      formatted = `${digits.slice(0, 2)}.${digits.slice(2)}`;
+    }
+
+    setDraftBirthInput(formatted);
+
+    if (digits.length === 8) {
+      const parsedIso = parseRussianBirthDateToIso(formatted);
+      setBirthDateError(parsedIso ? null : 'Проверь корректность даты рождения');
+    } else {
+      setBirthDateError(null);
+    }
+  };
+
+  const handleSaveProfile = () => {
+    const trimmedName = draftName.trim();
+    if (!trimmedName) return;
+
+    const digits = draftBirthInput.replace(/\D/g, '');
+    if (digits.length === 0) {
+      setBirthDate(null);
+    } else if (digits.length < 8) {
+      setBirthDateError('Укажи полную дату в формате ДД.ММ.ГГГГ или очисти поле');
+      return;
+    } else {
+      const parsedIso = parseRussianBirthDateToIso(draftBirthInput);
+      if (!parsedIso) {
+        setBirthDateError('Проверь корректность даты рождения');
+        return;
+      }
+      setBirthDate(parsedIso);
+    }
+
+    setUserName(trimmedName);
+    setBirthDateError(null);
+    setIsEditingProfile(false);
+  };
+
+  const handleExportJournal = () => {
+    const lines: string[] = [
+      `# Личный дневник Таро — ${userName}`,
+      `Изучено Арканов: ${openedCardIds.length} из ${tarotCards.length}`,
+      `Всего записей: ${history.length}`,
+      '',
+    ];
+
+    if (history.length === 0) {
+      lines.push('История раскладов пока пуста.');
+    } else {
+      for (const entry of history) {
+        lines.push(`## ${entry.spreadTitle} (${formatRussianDateTime(entry.completedAt)})`);
+        if (entry.question) {
+          lines.push(`**Вопрос:** ${entry.question}`);
+        }
+        entry.cards.forEach((drawn, idx) => {
+          const card = getCardById(drawn.cardId);
+          lines.push(
+            `${idx + 1}. ${card?.name ?? 'Карта'} — ${drawn.isReversed ? 'перевёрнутая' : 'прямая'}`,
+          );
+        });
+        if (entry.note?.trim()) {
+          lines.push('', `> Заметка: ${entry.note.trim()}`);
+        }
+        lines.push('');
+      }
+    }
+
+    const blob = new Blob([lines.join('\n')], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `taro-journal-${new Date().toISOString().slice(0, 10)}.md`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  return (
+    <section className="mx-auto max-w-4xl space-y-6 pb-6">
+      <header className="space-y-1.5 border-b border-[#18405a] pb-4">
+        <p className="text-xs font-medium tracking-wider text-[#d9bd91]">Личное пространство</p>
+        <h1 className="font-display text-2xl font-semibold text-[#f0e5d2] sm:text-3xl">
+          Мой профиль
+        </h1>
+      </header>
+
+      <div className="space-y-5 rounded-2xl border border-[#18405a] bg-[#0b2136] p-4 sm:p-6">
+        {isEditingProfile ? (
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              handleSaveProfile();
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') handleCancelEdit();
+            }}
+            className="space-y-5"
+          >
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <div className="font-display flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#d9bd91]/35 bg-[#071726] text-xl font-semibold text-[#d9bd91]">
+                  {(draftName.trim() || userName).slice(0, 1).toUpperCase()}
+                </div>
+                <div>
+                  <h2 className="font-display text-2xl font-semibold text-[#f0e5d2]">
+                    Редактирование профиля
+                  </h2>
+                  <p className="text-xs text-[#9b91a4]">
+                    Знак зодиака и личные Арканы обновляются по дате рождения
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleCancelEdit}
+                aria-label="Закрыть редактор профиля"
+                className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-[#1e4d69] text-[#a89eb0] transition-colors hover:text-[#f0e5d2]"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="grid gap-4 border-t border-[#18405a] pt-5 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="profile-name-input"
+                  className="block text-xs font-medium text-[#d9bd91]"
+                >
+                  Имя
+                </label>
+                <input
+                  id="profile-name-input"
+                  type="text"
+                  value={draftName}
+                  maxLength={30}
+                  autoFocus={focusTarget === 'name'}
+                  onChange={(event) => setDraftName(event.target.value)}
+                  placeholder="Твоё имя"
+                  className="min-h-[44px] w-full rounded-xl border border-[#1e4d69] bg-[#071726] px-3.5 text-sm text-[#f0e5d2] placeholder:text-[#6e6478] focus:border-[#d9bd91] focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label
+                  htmlFor="profile-birth-date"
+                  className="flex items-center gap-1.5 text-xs font-medium text-[#d9bd91]"
+                >
+                  <Calendar className="h-3.5 w-3.5" />
+                  Дата рождения
+                </label>
+                <div className="relative flex items-center">
+                  <input
+                    id="profile-birth-date"
+                    type="text"
+                    inputMode="numeric"
+                    autoFocus={focusTarget === 'birthDate'}
+                    value={draftBirthInput}
+                    onChange={(event) => handleBirthInputChange(event.target.value)}
+                    placeholder="ДД.ММ.ГГГГ"
+                    aria-invalid={Boolean(birthDateError)}
+                    className={`font-mono-nums min-h-[44px] w-full rounded-xl border bg-[#071726] pr-10 pl-3.5 text-sm text-[#f0e5d2] placeholder:font-sans placeholder:text-[#6e6478] focus:outline-none ${
+                      birthDateError
+                        ? 'border-red-400/70 focus:border-red-400'
+                        : 'border-[#1e4d69] focus:border-[#d9bd91]'
+                    }`}
+                  />
+                  {draftBirthInput && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDraftBirthInput('');
+                        setBirthDateError(null);
+                      }}
+                      aria-label="Очистить дату рождения"
+                      className="absolute right-2 rounded-md p-1.5 text-[#8f8599] hover:text-[#f0e5d2]"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                {birthDateError ? (
+                  <p className="text-xs text-red-300">{birthDateError}</p>
+                ) : previewZodiac ? (
+                  <p className="text-xs text-[#a89eb0]">
+                    Определится:{' '}
+                    <span className="font-medium text-[#d9bd91]">
+                      {previewZodiac.symbol} {previewZodiac.name}
+                    </span>{' '}
+                    · {previewZodiac.element}
+                  </p>
+                ) : (
+                  <p className="text-xs text-[#8f8599]">
+                    Например, 14.05.1996 — для автоматического подбора знака
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#18405a] pt-4">
+              <button
+                type="button"
+                onClick={handleCancelEdit}
+                className="inline-flex min-h-[42px] items-center rounded-xl border border-[#1e4d69] px-4 py-2 text-xs font-medium text-[#a89eb0] transition-colors hover:text-[#f0e5d2]"
+              >
+                Отмена
+              </button>
+              <button
+                type="submit"
+                disabled={!draftName.trim()}
+                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#d9bd91] px-5 py-2 text-xs font-semibold text-[#061321] transition-colors hover:bg-[#ead5a9] disabled:opacity-45"
+              >
+                <Check className="h-4 w-4" />
+                Сохранить изменения
+              </button>
+            </div>
+          </form>
+        ) : (
+          <>
+            <div className="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-center">
+              <div className="flex items-center gap-5">
+                <div className="font-display flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-[#d9bd91]/35 bg-[#071726] text-2xl font-semibold text-[#d9bd91]">
+                  {userName.slice(0, 1).toUpperCase()}
+                </div>
+
+                <div className="space-y-1">
+                  <h2 className="font-display text-2xl font-semibold text-[#f0e5d2] sm:text-3xl">
+                    {userName}
+                  </h2>
+                  <p className="text-xs text-[#9b91a4]">
+                    {zodiac.symbol} {zodiac.name}
+                    {birthDate ? ` · ${formatIsoToRussianDate(birthDate)}` : ''}
+                    {streakDays > 0 ? ` · Серия практики: ${streakDays} дн.` : ''}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => openProfileEditor('name')}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#1e4d69] px-4 py-2 text-xs font-medium text-[#f0e5d2] transition-colors hover:border-[#d9bd91]/60 hover:text-[#d9bd91]"
+              >
+                <Edit3 className="h-3.5 w-3.5" />
+                Редактировать профиль
+              </button>
+            </div>
+
+            {birthProfile && birthCard && soulCard && yearCard ? (
+              <div className="space-y-4 border-t border-[#18405a] pt-5">
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="space-y-1">
+                    <p className="text-xs text-[#9b91a4]">Знак зодиака</p>
+                    <p className="font-display text-xl font-semibold text-[#f0e5d2]">
+                      {zodiac.symbol} {zodiac.name}
+                    </p>
+                    <p className="text-xs text-[#8f8599]">
+                      {zodiac.element} · {zodiac.rulingPlanet}
+                    </p>
+                  </div>
+
+                  {zodiacArcana && (
+                    <button
+                      type="button"
+                      onClick={() => openCardInDeck(zodiacArcana.id)}
+                      className="space-y-1 text-left transition-colors hover:text-[#d9bd91]"
+                    >
+                      <p className="text-xs text-[#9b91a4]">Аркан созвездия</p>
+                      <p className="font-display text-xl font-semibold text-[#d9bd91]">
+                        {zodiacArcana.romanNumeral}. {zodiacArcana.name}
+                      </p>
+                      <p className="text-xs text-[#8f8599]">Открыть в колоде</p>
+                    </button>
+                  )}
+
+                  <button
+                    type="button"
+                    onClick={() => openCardInDeck(birthCard.id)}
+                    className="space-y-1 text-left transition-colors hover:text-[#d9bd91]"
+                  >
+                    <p className="text-xs text-[#9b91a4]">Аркан личности</p>
+                    <p className="font-display text-xl font-semibold text-[#f0e5d2]">
+                      {birthCard.romanNumeral}. {birthCard.name}
+                    </p>
+                    <p className="text-xs text-[#8f8599]">По дню рождения</p>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => openCardInDeck(soulCard.id)}
+                    className="space-y-1 text-left transition-colors hover:text-[#d9bd91]"
+                  >
+                    <p className="text-xs text-[#9b91a4]">
+                      Аркан пути · {birthProfile.currentYear} год
+                    </p>
+                    <p className="font-display text-xl font-semibold text-[#f0e5d2]">
+                      {soulCard.name}
+                    </p>
+                    <p className="text-xs text-[#8f8599]">Аркан года: {yearCard.name}</p>
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-4 pt-1 text-xs">
+                  <button
+                    type="button"
+                    onClick={() => openAstrology('horoscope')}
+                    className="inline-flex items-center gap-1.5 font-medium text-[#d9bd91] transition-colors hover:text-[#ead5a9]"
+                  >
+                    Гороскоп для {zodiac.name}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openAstrology('constellations', zodiac.id)}
+                    className="text-[#9b91a4] transition-colors hover:text-[#f0e5d2]"
+                  >
+                    Созвездие на карте неба
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex flex-col justify-between gap-3 border-t border-[#18405a] pt-4 sm:flex-row sm:items-center">
+                <p className="text-xs text-[#9b91a4]">
+                  Укажи дату рождения в профиле, чтобы автоматически рассчитать знак зодиака, Аркан личности и карту года.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => openProfileEditor('birthDate')}
+                  className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 self-start rounded-xl border border-[#1e4d69] px-3.5 py-1.5 text-xs font-medium text-[#d9bd91] transition-colors hover:border-[#d9bd91]/60 hover:bg-[#d9bd91]/10 sm:self-auto"
+                >
+                  <Calendar className="h-3.5 w-3.5" />
+                  Указать дату
+                </button>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-xl font-semibold text-[#f0e5d2] sm:text-2xl">Статистика</h2>
+        <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+          <div className="rounded-2xl border border-[#18405a] bg-[#0b2136] p-3.5 sm:p-5">
+            <p className="font-mono-nums text-xl font-semibold text-[#d9bd91] sm:text-3xl">
+              {history.length}
+            </p>
+            <p className="mt-0.5 text-[11px] text-[#8ea5b6] sm:text-xs">Завершено раскладов</p>
+          </div>
+
+          <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#18405a] bg-[#0b2136] p-3.5 sm:gap-4 sm:p-5">
+            <div className="min-w-0">
+              <p className="font-mono-nums text-xl font-semibold text-[#f0e5d2] sm:text-3xl">
+                {openedCardIds.length}
+                <span className="text-xs font-normal text-[#8ea5b6] sm:text-base">
+                  {' '}
+                  / {tarotCards.length}
+                </span>
+              </p>
+              <p className="mt-0.5 truncate text-[11px] text-[#8ea5b6] sm:text-xs">Изучено Арканов</p>
+            </div>
+
+            <div className="relative hidden h-12 w-12 shrink-0 items-center justify-center sm:flex sm:h-14 sm:w-14">
+              <svg className="h-full w-full -rotate-90" viewBox="0 0 56 56" aria-hidden="true">
+                <circle
+                  cx="28"
+                  cy="28"
+                  r={ringRadius}
+                  fill="none"
+                  stroke="#153850"
+                  strokeWidth="3.5"
+                />
+                <circle
+                  cx="28"
+                  cy="28"
+                  r={ringRadius}
+                  fill="none"
+                  stroke="#d9bd91"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                  strokeDasharray={ringCircumference}
+                  strokeDashoffset={ringOffset}
+                />
+              </svg>
+              <span className="font-mono-nums absolute text-[11px] font-semibold text-[#d9bd91]">
+                {masteryPercent}%
+              </span>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-[#18405a] bg-[#0b2136] p-3.5 sm:p-5">
+            <p className="font-mono-nums text-xl font-semibold text-[#f0e5d2] sm:text-3xl">
+              {favoriteCards.length}
+            </p>
+            <p className="mt-0.5 text-[11px] text-[#8ea5b6] sm:text-xs">Избранных карт</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-semibold text-[#f0e5d2]">Избранные карты</h2>
+
+        {favoriteCards.length > 0 ? (
+          <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
+            {favoriteCards.map((card) => (
+              <div
+                key={card.id}
+                className="flex items-center justify-between gap-4 rounded-2xl border border-[#18405a] bg-[#0b2136] p-4"
+              >
+                <button
+                  type="button"
+                  onClick={() => openCardInDeck(card.id)}
+                  className="flex min-w-0 flex-1 items-center gap-3 text-left transition-colors hover:text-[#d9bd91]"
+                >
+                  <TarotCardVisual card={card} size="xs" />
+                  <div className="min-w-0">
+                    <p className="font-display truncate text-lg font-semibold text-[#f0e5d2]">
+                      {card.name}
+                    </p>
+                    <p className="text-xs text-[#9b91a4]">Открыть значение</p>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => toggleFavoriteCard(card.id)}
+                  aria-label={`Удалить ${card.name} из избранного`}
+                  className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-lg border border-[#1e4d69] text-[#d9bd91] transition-colors hover:border-red-400/40 hover:text-red-200"
+                >
+                  <Heart className="h-4 w-4 fill-current" />
+                </button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-[#18405a] bg-[#0b2136] p-6 text-center">
+            <p className="text-sm text-[#a89eb0]">
+              Пока нет избранных карт. Открой любую карту в колоде и нажми «В избранное».
+            </p>
+          </div>
+        )}
+      </section>
+
+      <section className="space-y-4">
+        <h2 className="font-display text-2xl font-semibold text-[#f0e5d2]">Управление</h2>
+
+        <div className="divide-y divide-[#18405a] overflow-hidden rounded-2xl border border-[#18405a] bg-[#0b2136]">
+          <button
+            type="button"
+            onClick={() => openAstrology('birth-arcana')}
+            className="flex min-h-[64px] w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[#0f2c46]"
+          >
+            <div className="flex items-center gap-4">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#1a4663] bg-[#071726] text-[#d9bd91]">
+                <Star className="h-4 w-4" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-[#f0e5d2]">
+                  Астропрофиль и Аркан рождения
+                </p>
+                <p className="text-xs text-[#9b91a4]">
+                  {zodiac.symbol} {zodiac.name}
+                  {birthDate
+                    ? ` · Дата: ${formatIsoToRussianDate(birthDate)}`
+                    : ' · Указать дату рождения'}
+                </p>
+              </div>
+            </div>
+            <ChevronRight className="h-4 w-4 text-[#9b91a4]" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => openAstrology('horoscope')}
+            className="flex min-h-[64px] w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[#0f2c46]"
+          >
+            <div className="flex items-center gap-4">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#1a4663] bg-[#071726] text-[#d9bd91]">
+                <Sparkles className="h-4 w-4" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-[#f0e5d2]">Клуб Аркана Плюс</p>
+                <p className="text-xs text-[#9b91a4]">
+                  {plusInterestRecorded
+                    ? 'Вы в списке раннего доступа'
+                    : 'Персональный годовой прогноз и синастрия (скоро)'}
+                </p>
+              </div>
+            </div>
+            <ChevronRight className="h-4 w-4 text-[#9b91a4]" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigateToTab('history')}
+            className="flex min-h-[64px] w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[#0f2c46]"
+          >
+            <div className="flex items-center gap-4">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#1a4663] bg-[#071726] text-[#d9bd91]">
+                <Clock className="h-4 w-4" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-[#f0e5d2]">Моя история</p>
+                <p className="text-xs text-[#9b91a4]">Сохранённые расклады и заметки</p>
+              </div>
+            </div>
+            <ChevronRight className="h-4 w-4 text-[#9b91a4]" />
+          </button>
+
+          <button
+            type="button"
+            onClick={handleExportJournal}
+            className="flex min-h-[64px] w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[#0f2c46]"
+          >
+            <div className="flex items-center gap-4">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#1a4663] bg-[#071726] text-[#d9bd91]">
+                <Download className="h-4 w-4" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-[#f0e5d2]">Экспорт дневника</p>
+                <p className="text-xs text-[#9b91a4]">
+                  Скачать историю раскладов и заметок в Markdown
+                </p>
+              </div>
+            </div>
+            <ChevronRight className="h-4 w-4 text-[#9b91a4]" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowSettings((prev) => !prev)}
+            aria-expanded={showSettings}
+            className="flex min-h-[64px] w-full items-center justify-between gap-4 px-5 py-4 text-left transition-colors hover:bg-[#0f2c46]"
+          >
+            <div className="flex items-center gap-4">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#1a4663] bg-[#071726] text-[#d9bd91]">
+                <SlidersHorizontal className="h-4 w-4" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-[#f0e5d2]">Настройки раскладов</p>
+                <p className="text-xs text-[#9b91a4]">Учёт перевёрнутых карт в колоде</p>
+              </div>
+            </div>
+            <ChevronRight
+              className={`h-4 w-4 text-[#9b91a4] transition-transform duration-150 ${
+                showSettings ? 'rotate-90' : ''
+              }`}
+            />
+          </button>
+
+          {showSettings && (
+            <div className="flex items-center justify-between gap-4 bg-[#081a2b] px-5 py-4">
+              <div className="space-y-0.5">
+                <p className="text-sm font-medium text-[#f0e5d2]">Перевёрнутые карты</p>
+                <p className="text-xs text-[#9b91a4]">
+                  Разрешить картам выпадать в перевёрнутом положении при перемешивании
+                </p>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={settings.allowReversedCards}
+                onClick={() =>
+                  updateSettings({ allowReversedCards: !settings.allowReversedCards })
+                }
+                className={`relative h-7 w-12 shrink-0 rounded-full border transition-colors ${
+                  settings.allowReversedCards
+                    ? 'border-[#d9bd91] bg-[#d9bd91]'
+                    : 'border-[#1e4d69] bg-[#102e4a]'
+                }`}
+              >
+                <span
+                  className={`block h-5 w-5 rounded-full transition-transform ${
+                    settings.allowReversedCards
+                      ? 'translate-x-5.5 bg-[#0f0e14]'
+                      : 'translate-x-0.5 bg-[#a89eb0]'
+                  }`}
+                />
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+    </section>
+  );
+}

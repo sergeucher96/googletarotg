@@ -1,0 +1,330 @@
+import { ArrowRight, BookOpen, Check, ChevronDown, ChevronUp, Copy, Trash2 } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useMemo, useState } from 'react';
+import TarotCardVisual from '../components/TarotCardVisual';
+import { getCardById } from '../data/cards';
+import { cardMeanings } from '../data/cardMeanings';
+import { formatRussianDateTime } from '../services/deckService';
+import { useNavigationStore } from '../store/useNavigationStore';
+import { useTarotStore } from '../store/useTarotStore';
+import type { SpreadHistoryEntry, SpreadId } from '../types/tarot';
+
+const HISTORY_FILTERS: ReadonlyArray<{ id: 'all' | SpreadId; label: string }> = [
+  { id: 'all', label: 'Все записи' },
+  { id: 'daily', label: 'Карта дня' },
+  { id: 'love', label: 'Любовь' },
+  { id: 'question', label: 'Вопрос' },
+  { id: 'career', label: 'Карьера' },
+  { id: 'time', label: 'Время' },
+  { id: 'celtic', label: 'Большой расклад' },
+];
+
+export default function HistoryPage() {
+  const shouldReduceMotion = useReducedMotion();
+  const history = useTarotStore((s) => s.history);
+  const deleteReading = useTarotStore((s) => s.deleteReading);
+  const clearHistory = useTarotStore((s) => s.clearHistory);
+  const updateReadingNote = useTarotStore((s) => s.updateReadingNote);
+
+  const navigateToTab = useNavigationStore((s) => s.navigateToTab);
+  const openCardInDeck = useNavigationStore((s) => s.openCardInDeck);
+
+  const [filter, setFilter] = useState<'all' | SpreadId>('all');
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const filteredHistory = useMemo(() => {
+    if (filter === 'all') return history;
+    return history.filter((entry) => entry.spreadId === filter);
+  }, [history, filter]);
+
+  const handleCopyEntry = async (entry: SpreadHistoryEntry) => {
+    const lines = [
+      `${entry.spreadTitle} — ${formatRussianDateTime(entry.completedAt)}`,
+      entry.question ? `Вопрос: ${entry.question}` : '',
+      '',
+      ...entry.cards.map((drawn, idx) => {
+        const card = getCardById(drawn.cardId);
+        return `${idx + 1}. ${card?.name ?? 'Карта'} (${drawn.isReversed ? 'перевёрнутая' : 'прямая'})`;
+      }),
+      entry.note?.trim() ? `\nЗаметка: ${entry.note.trim()}` : '',
+    ].filter(Boolean);
+
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      setCopiedId(entry.id);
+      window.setTimeout(() => setCopiedId((curr) => (curr === entry.id ? null : curr)), 2000);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
+
+  return (
+    <section className="space-y-5 pb-6">
+      <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#18405a] pb-4">
+        <div className="space-y-1">
+          <p className="text-xs font-medium tracking-wider text-[#d9bd91]">Личный дневник</p>
+          <h1 className="font-display text-2xl font-semibold text-[#f0e5d2] sm:text-3xl">
+            История раскладов
+          </h1>
+          <p className="max-w-xl text-xs text-[#9cb1c0] sm:text-sm">
+            Все завершённые расклады и карты дня с возможностью оставлять собственные заметки и возвращаться к картам.
+          </p>
+        </div>
+
+        {history.length > 0 && (
+          <div className="flex items-center gap-2">
+            {confirmClear ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    clearHistory();
+                    setConfirmClear(false);
+                  }}
+                  className="min-h-[38px] rounded-lg border border-red-400/50 bg-red-500/15 px-3 py-1.5 text-xs font-semibold text-red-200 transition-colors hover:bg-red-500/25"
+                >
+                  Подтвердить очистку
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setConfirmClear(false)}
+                  className="min-h-[38px] rounded-lg border border-[#1e4d69] px-3 py-1.5 text-xs font-medium text-[#9cb1c0] hover:text-[#f0e5d2]"
+                >
+                  Отмена
+                </button>
+              </>
+            ) : (
+              <button
+                type="button"
+                onClick={() => setConfirmClear(true)}
+                className="inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-[#1e4d69] px-3 py-1.5 text-xs font-medium text-[#9cb1c0] transition-colors hover:border-red-400/40 hover:text-red-200"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Очистить историю
+              </button>
+            )}
+          </div>
+        )}
+      </header>
+
+      {history.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div
+            role="tablist"
+            aria-label="Фильтр истории по типу расклада"
+            className="flex flex-wrap gap-1 rounded-xl border border-[#18405a] bg-[#0b2136] p-1"
+          >
+            {HISTORY_FILTERS.map((item) => {
+              const isActive = filter === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setFilter(item.id)}
+                  className={`min-h-[36px] shrink-0 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+                    isActive
+                      ? 'bg-[#d9bd91] font-semibold text-[#061321]'
+                      : 'text-[#9cb1c0] hover:text-[#f0e5d2]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <span className="font-mono-nums text-xs text-[#8ea5b6]">
+            Записей: {filteredHistory.length}
+          </span>
+        </div>
+      )}
+
+      {filteredHistory.length === 0 ? (
+        <div className="flex flex-col items-center space-y-4 rounded-2xl border border-[#18405a] bg-[#0b2136] px-5 py-10 text-center">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#1a4663] bg-[#071726] text-[#d9bd91]">
+            <BookOpen className="h-5 w-5" />
+          </div>
+          <div className="max-w-md space-y-1.5">
+            <h2 className="font-display text-2xl font-semibold text-[#f0e5d2]">
+              {history.length === 0 ? 'История пока пуста' : 'Нет записей в этом фильтре'}
+            </h2>
+            <p className="text-xs leading-relaxed text-[#9cb1c0] sm:text-sm">
+              {history.length === 0
+                ? 'Когда ты вытянешь карту дня или завершишь любой расклад, он появится здесь с карточками и личными заметками.'
+                : 'Попробуй выбрать другой тип расклада.'}
+            </p>
+          </div>
+          {history.length === 0 && (
+            <button
+              type="button"
+              onClick={() => navigateToTab('spreads')}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#d9bd91] px-5 py-2 text-sm font-semibold text-[#061321] transition-colors hover:bg-[#ead5a9]"
+            >
+              Перейти к раскладам
+              <ArrowRight className="h-4 w-4" />
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {filteredHistory.map((entry) => {
+            const isExpanded = expandedId === entry.id;
+            const isCopied = copiedId === entry.id;
+            return (
+              <article
+                key={entry.id}
+                className="rounded-2xl border border-[#18405a] bg-[#0b2136] p-4 sm:p-5"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-[#9b91a4]">
+                      <span className="font-mono-nums text-[#d9bd91]">
+                        {formatRussianDateTime(entry.completedAt)}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span className="font-mono-nums">{entry.cards.length} карт</span>
+                    </div>
+                    <h2 className="font-display text-2xl font-semibold text-[#f0e5d2]">
+                      {entry.spreadTitle}
+                    </h2>
+                    {entry.question && (
+                      <p className="text-sm text-[#b8aec0]">Вопрос: «{entry.question}»</p>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleCopyEntry(entry)}
+                      aria-label="Скопировать запись расклада"
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#1e4d69] px-3 py-2 text-xs font-medium text-[#a89eb0] transition-colors hover:border-[#d9bd91]/50 hover:text-[#d9bd91]"
+                    >
+                      {isCopied ? (
+                        <>
+                          <Check className="h-3.5 w-3.5 text-[#d9bd91]" />
+                          <span className="hidden sm:inline text-[#d9bd91]">Скопировано</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3.5 w-3.5" />
+                          <span className="hidden sm:inline">Копировать</span>
+                        </>
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setExpandedId(isExpanded ? null : entry.id)}
+                      aria-expanded={isExpanded}
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#1e4d69] px-3.5 py-2 text-xs font-medium text-[#f0e5d2] transition-colors hover:border-[#d9bd91]/50 hover:text-[#d9bd91]"
+                    >
+                      {isExpanded ? 'Свернуть' : 'Подробнее'}
+                      {isExpanded ? (
+                        <ChevronUp className="h-3.5 w-3.5" />
+                      ) : (
+                        <ChevronDown className="h-3.5 w-3.5" />
+                      )}
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => deleteReading(entry.id)}
+                      aria-label={`Удалить запись: ${entry.spreadTitle}`}
+                      className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-[#1e4d69] text-[#9b91a4] transition-colors hover:border-red-400/40 hover:text-red-200"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-4 flex flex-wrap gap-2.5">
+                  {entry.cards.map((drawn, idx) => {
+                    const card = getCardById(drawn.cardId);
+                    if (!card) return null;
+                    return (
+                      <button
+                        key={`${entry.id}-${idx}`}
+                        type="button"
+                        onClick={() => openCardInDeck(card.id)}
+                        title={`${card.name} (${drawn.isReversed ? 'перевёрнутая' : 'прямая'})`}
+                        className="group flex items-center gap-2.5 rounded-xl border border-[#18405a] bg-[#071726] p-2 pr-3 text-left transition-colors hover:border-[#d9bd91]/50"
+                      >
+                        <TarotCardVisual
+                          card={card}
+                          isReversed={drawn.isReversed}
+                          size="xs"
+                        />
+                        <div>
+                          <p className="text-xs font-semibold text-[#f0e5d2] group-hover:text-[#d9bd91]">
+                            {card.name}
+                          </p>
+                          <p className="text-[11px] text-[#8f8599]">
+                            {drawn.isReversed ? 'Перевёрн.' : 'Прямая'}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <AnimatePresence initial={false}>
+                  {isExpanded && (
+                    <motion.div
+                      initial={shouldReduceMotion ? false : { opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                      transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                      className="mt-5 space-y-5 border-t border-[#18405a] pt-5"
+                    >
+                      <div className="grid gap-5 sm:grid-cols-2">
+                        {entry.cards.map((drawn, idx) => {
+                          const card = getCardById(drawn.cardId);
+                          const meaning = card ? cardMeanings[card.id] : undefined;
+                          if (!card || !meaning) return null;
+                          return (
+                            <div
+                              key={`${entry.id}-detail-${idx}`}
+                              className="border-b border-[#18405a]/70 pb-4 last:border-b-0 sm:pb-3"
+                            >
+                              <p className="text-xs font-semibold text-[#d9bd91]">
+                                {idx + 1}. {card.name}
+                              </p>
+                              <p className="mt-1.5 text-xs leading-relaxed text-[#b8aec0]">
+                                {drawn.isReversed ? meaning.reversed : meaning.upright}
+                              </p>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      <div className="space-y-2 border-t border-[#18405a] pt-4">
+                        <label
+                          htmlFor={`note-${entry.id}`}
+                          className="block text-xs font-medium text-[#d9bd91]"
+                        >
+                          Личная заметка к раскладу
+                        </label>
+                        <textarea
+                          id={`note-${entry.id}`}
+                          rows={2}
+                          value={entry.note ?? ''}
+                          onChange={(event) => updateReadingNote(entry.id, event.target.value)}
+                          placeholder="Запиши свои мысли или как проигрались карты позже..."
+                          className="w-full rounded-xl border border-[#18405a] bg-[#071726] px-3.5 py-2.5 text-sm text-[#f0e5d2] placeholder:text-[#6e6478] focus:border-[#d9bd91] focus:outline-none"
+                        />
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </article>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
+}

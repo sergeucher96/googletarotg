@@ -1,0 +1,224 @@
+import { ArrowLeft, BookOpen, Check, Copy, Heart } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { useState } from 'react';
+import FlipCard from '../components/FlipCard';
+import InteractiveDeckFan from '../components/InteractiveDeckFan';
+import { getCardById } from '../data/cards';
+import { cardMeanings } from '../data/cardMeanings';
+import { createShuffledDeck, formatRussianDate } from '../services/deckService';
+import { useNavigationStore } from '../store/useNavigationStore';
+import { useTarotStore } from '../store/useTarotStore';
+import type { DrawnCard } from '../types/tarot';
+
+interface DailyCardPageProps {
+  onBack: () => void;
+}
+
+export default function DailyCardPage({ onBack }: DailyCardPageProps) {
+  const shouldReduceMotion = useReducedMotion();
+
+  const allowReversedCards = useTarotStore((s) => s.settings.allowReversedCards);
+  const getTodayDailyCard = useTarotStore((s) => s.getTodayDailyCard);
+  const pickDailyCard = useTarotStore((s) => s.pickDailyCard);
+  const drawDailyCard = useTarotStore((s) => s.drawDailyCard);
+  const favoriteCardIds = useTarotStore((s) => s.favoriteCardIds);
+  const toggleFavoriteCard = useTarotStore((s) => s.toggleFavoriteCard);
+  const openCardInDeck = useNavigationStore((s) => s.openCardInDeck);
+
+  const [shuffledDeck, setShuffledDeck] = useState<DrawnCard[]>(() =>
+    createShuffledDeck(allowReversedCards),
+  );
+  const [copied, setCopied] = useState(false);
+
+  const savedCard = getTodayDailyCard();
+  const card = savedCard ? getCardById(savedCard.cardId) : undefined;
+  const meaning = card ? cardMeanings[card.id] : undefined;
+  const isFavorite = card ? favoriteCardIds.includes(card.id) : false;
+
+  const handleShuffle = () => {
+    setShuffledDeck(createShuffledDeck(allowReversedCards));
+  };
+
+  const handlePickFromFan = (fanIndex: number) => {
+    if (savedCard) return;
+    const chosen = shuffledDeck[fanIndex];
+    if (!chosen) return;
+    pickDailyCard(chosen);
+  };
+
+  const handleCopyDaily = async () => {
+    if (!card || !savedCard || !meaning) return;
+    const text = [
+      `Карта дня (${formatRussianDate(savedCard.date)}): ${card.name}`,
+      savedCard.isReversed ? 'Положение: перевёрнутое' : 'Положение: прямое',
+      '',
+      `Общее значение: ${meaning.general}`,
+      `Совет карты: ${savedCard.isReversed ? meaning.reversed : meaning.upright}`,
+    ].join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard API unavailable
+    }
+  };
+
+  return (
+    <section className="mx-auto max-w-4xl space-y-5 pb-6">
+      <div>
+        <button
+          type="button"
+          onClick={onBack}
+          className="inline-flex min-h-[40px] items-center gap-2 text-sm font-medium text-[#9cb1c0] transition-colors hover:text-[#d9bd91]"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Назад к раскладам
+        </button>
+      </div>
+
+      <header className="space-y-2 border-b border-[#18405a] pb-4">
+        <p className="text-xs font-medium tracking-wider text-[#d9bd91]">
+          Ежедневная практика
+        </p>
+        <h1 className="font-display text-2xl font-semibold text-[#f0e5d2] sm:text-3xl">
+          Карта дня
+        </h1>
+        <p className="max-w-xl text-xs leading-relaxed text-[#9cb1c0] sm:text-sm">
+          Сосредоточься на сегодняшнем дне и выбери свою карту из колоды — она станет твоим смысловым ориентиром до вечера.
+        </p>
+      </header>
+
+      <AnimatePresence mode="wait">
+        {card && savedCard ? (
+          <motion.div
+            key="daily-revealed"
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.3, 1] }}
+            className="grid gap-6 rounded-2xl border border-[#18405a] bg-[#0b2136] p-4 sm:p-6 md:grid-cols-[auto_1fr]"
+          >
+            <div className="flex flex-col items-center gap-4">
+              <FlipCard card={card} isReversed={savedCard.isReversed} isFlipped size="lg" />
+
+              <div className="flex w-full flex-col gap-2">
+                <button
+                  type="button"
+                  onClick={() => toggleFavoriteCard(card.id)}
+                  aria-pressed={isFavorite}
+                  className={`inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border px-4 py-2 text-xs font-semibold transition-colors ${
+                    isFavorite
+                      ? 'border-[#d9bd91] bg-[#d9bd91]/15 text-[#d9bd91]'
+                      : 'border-[#1e4d69] text-[#a89eb0] hover:border-[#d9bd91]/50 hover:text-[#f0e5d2]'
+                  }`}
+                >
+                  <Heart className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} />
+                  {isFavorite ? 'В избранном' : 'В избранное'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => openCardInDeck(card.id)}
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#1e4d69] px-4 py-2 text-xs font-medium text-[#f0e5d2] transition-colors hover:border-[#d9bd91]/50 hover:text-[#d9bd91]"
+                >
+                  <BookOpen className="h-4 w-4" />
+                  Открыть в колоде
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleCopyDaily}
+                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#1e4d69] px-4 py-2 text-xs font-medium text-[#a89eb0] transition-colors hover:border-[#d9bd91]/50 hover:text-[#d9bd91]"
+                >
+                  {copied ? (
+                    <>
+                      <Check className="h-4 w-4 text-[#d9bd91]" />
+                      Скопировано
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="h-4 w-4" />
+                      Скопировать карту дня
+                    </>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <div className="space-y-6">
+              <div className="space-y-2 border-b border-[#18405a] pb-5">
+                <div className="flex flex-wrap items-center gap-2 text-xs text-[#9b91a4]">
+                  <span className="font-mono-nums text-[#d9bd91]">
+                    {formatRussianDate(savedCard.date)}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <span>
+                    {savedCard.isReversed ? 'Перевёрнутое положение' : 'Прямое положение'}
+                  </span>
+                </div>
+                <h2 className="font-display text-3xl font-semibold text-[#f0e5d2]">
+                  {card.name}
+                </h2>
+              </div>
+
+              {meaning && (
+                <div className="space-y-5 text-sm leading-relaxed">
+                  <div>
+                    <h3 className="text-xs font-semibold text-[#d9bd91]">Общее значение</h3>
+                    <p className="mt-1.5 text-[#d7cedf]">{meaning.general}</p>
+                  </div>
+
+                  <div>
+                    <h3 className="text-xs font-semibold text-[#d9bd91]">Совет карты</h3>
+                    <p className="mt-1.5 text-[#d7cedf]">
+                      {savedCard.isReversed ? meaning.reversed : meaning.upright}
+                    </p>
+                  </div>
+
+                  <div className="grid gap-4 border-t border-[#18405a] pt-4 sm:grid-cols-2">
+                    <div>
+                      <h3 className="text-xs font-semibold text-[#d9bd91]">Любовь и отношения</h3>
+                      <p className="mt-1.5 text-[#a89eb0]">{meaning.love}</p>
+                    </div>
+                    <div>
+                      <h3 className="text-xs font-semibold text-[#d9bd91]">Работа и карьера</h3>
+                      <p className="mt-1.5 text-[#a89eb0]">{meaning.career}</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              <p className="border-t border-[#18405a] pt-4 text-xs text-[#8f8599]">
+                Твоя карта сохранена на сегодня и записана в историю.
+              </p>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="daily-fan"
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={
+              shouldReduceMotion
+                ? { opacity: 0 }
+                : { opacity: 0, scale: 0.98, transition: { duration: 0.25 } }
+            }
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.3, 1] }}
+          >
+            <InteractiveDeckFan
+              deck={shuffledDeck}
+              pickedCount={0}
+              totalToPick={1}
+              promptTitle="Вытяни свою карту дня"
+              promptDescription="Прислушайся к себе, при желании перетасуй колоду и выбери одну карту из веера."
+              onPickCard={handlePickFromFan}
+              onShuffle={handleShuffle}
+              onAutoPickRemaining={drawDailyCard}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </section>
+  );
+}
