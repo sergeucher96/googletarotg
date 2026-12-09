@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import BottomNavigation from './components/BottomNavigation';
 import SpreadSession from './components/SpreadSession';
@@ -10,14 +11,74 @@ import HomePage from './pages/HomePage';
 import ProfilePage from './pages/ProfilePage';
 import SpreadsPage from './pages/SpreadsPage';
 import { useNavigationStore } from './store/useNavigationStore';
+import {
+  CARD_BACK_IMAGE,
+  DAILY_EMBLEM_IMAGE,
+  HERO_BANNER_IMAGE,
+  MAGIC_BALL_IMAGE,
+  RITUAL_CANDLE_IMAGE,
+  RITUAL_DO_DONTS_IMAGE,
+  RITUAL_TIPS_IMAGE,
+  SPREAD_BACKDROP_IMAGES,
+  SPREADS_STILL_LIFE_IMAGE,
+} from './data/cards';
+
+const PRELOAD_IMAGES = [
+  CARD_BACK_IMAGE,
+  HERO_BANNER_IMAGE,
+  DAILY_EMBLEM_IMAGE,
+  SPREADS_STILL_LIFE_IMAGE,
+  MAGIC_BALL_IMAGE,
+  RITUAL_TIPS_IMAGE,
+  RITUAL_CANDLE_IMAGE,
+  RITUAL_DO_DONTS_IMAGE,
+  ...Object.values(SPREAD_BACKDROP_IMAGES),
+];
 
 export default function App() {
+  const [ready, setReady] = useState(false);
   const shouldReduceMotion = useReducedMotion();
   const activeTab = useNavigationStore((s) => s.activeTab);
   const activeSpreadId = useNavigationStore((s) => s.activeSpreadId);
   const closeActiveSpread = useNavigationStore((s) => s.closeActiveSpread);
 
+  useEffect(() => {
+    let cancelled = false;
+    const start = Date.now();
+    const minDelay = 3500;
+    const promises = PRELOAD_IMAGES.map(
+      (src) =>
+        new Promise<void>((resolve) => {
+          const img = new Image();
+          img.onload = () => resolve();
+          img.onerror = () => resolve();
+          img.src = src;
+        }),
+    );
+    Promise.all(promises).then(() => {
+      const remaining = minDelay - (Date.now() - start);
+      setTimeout(() => {
+        if (!cancelled) setReady(true);
+      }, Math.max(0, remaining));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!ready) {
+    return (
+      <div className="relative flex min-h-screen items-center justify-center bg-[#061321] text-[#eaf0f4]">
+        <div className="flex flex-col items-center gap-6">
+          <div className="h-16 w-16 animate-spin rounded-full border-4 border-[#e6ca86]/30 border-t-[#e6ca86]" />
+          <p className="text-sm tracking-[0.3em] uppercase text-[#e6ca86]/80">Загрузка</p>
+        </div>
+      </div>
+    );
+  }
+
   const viewKey =
+    activeTab === 'spreads' && activeSpreadId ? `spreads-${activeSpreadId}` : activeTab;
     activeTab === 'spreads' && activeSpreadId ? `spreads-${activeSpreadId}` : activeTab;
 
   const renderContent = () => {
