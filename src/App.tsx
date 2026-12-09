@@ -1,15 +1,14 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import BottomNavigation from './components/BottomNavigation';
-import SpreadSession from './components/SpreadSession';
-import TopBar from './components/TopBar';
-import AstrologyPage from './pages/AstrologyPage';
-import DailyCardPage from './pages/DailyCardPage';
-import DeckPage from './pages/DeckPage';
-import HistoryPage from './pages/HistoryPage';
-import HomePage from './pages/HomePage';
-import ProfilePage from './pages/ProfilePage';
-import SpreadsPage from './pages/SpreadsPage';
+const AstrologyPage = lazy(() => import('./pages/AstrologyPage'));
+const DailyCardPage = lazy(() => import('./pages/DailyCardPage'));
+const DeckPage = lazy(() => import('./pages/DeckPage'));
+const HistoryPage = lazy(() => import('./pages/HistoryPage'));
+const HomePage = lazy(() => import('./pages/HomePage'));
+const ProfilePage = lazy(() => import('./pages/ProfilePage'));
+const SpreadsPage = lazy(() => import('./pages/SpreadsPage'));
+const SpreadSession = lazy(() => import('./components/SpreadSession'));
 import { useNavigationStore } from './store/useNavigationStore';
 import {
   CARD_BACK_IMAGE,
@@ -148,7 +147,7 @@ export default function App() {
             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
           >
-            {renderContent()}
+            <Suspense fallback={null}>{renderContent()}</Suspense>
           </motion.div>
         </AnimatePresence>
       </main>

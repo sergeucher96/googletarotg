@@ -8,8 +8,8 @@ interface TelegramWebApp {
   initDataUnsafe?: {
     user?: TelegramUser;
   };
-  ready?: () => void;
-  expand?: () => void;
+  setHeaderColor?: (color: string) => void;
+  setBottomBarColor?: (color: string) => void;
 }
 
 export function initTelegramWebApp(): void {
@@ -17,6 +17,8 @@ export function initTelegramWebApp(): void {
   const tg = (window as WindowWithTelegram).Telegram?.WebApp;
   tg?.ready?.();
   tg?.expand?.();
+  tg?.setHeaderColor?.('#061321');
+  tg?.setBottomBarColor?.('#061321');
 }
 
 type WindowWithTelegram = Window & {
