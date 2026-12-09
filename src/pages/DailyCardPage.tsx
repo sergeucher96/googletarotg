@@ -138,8 +138,6 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
                 >
                   Опубликовать в Story
                 </button>
-                  className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#1e4d69] px-4 py-2 text-xs font-medium text-[#a89eb0] transition-colors hover:border-[#d9bd91]/50 hover:text-[#d9bd91]"
-                >
                   {copied ? (
                     <>
                       <Check className="h-4 w-4 text-[#d9bd91]" />
