@@ -75,6 +75,11 @@ export default function ProfilePage() {
     const imageUrl = 'https://raw.githubusercontent.com/sergeucher96/googletarotg/main/src/assets/images/tarot_hero_banner_1796719912034.jpg';
     const tg = (window as any).Telegram?.WebApp;
     const chatId = tg?.initDataUnsafe?.user?.id;
+    if (!chatId) {
+      const fallbackText = encodeURIComponent(text + ' ' + imageUrl);
+      tg?.openTelegramLink?.(`https://t.me/share/url?text=${fallbackText}`);
+      return;
+    }
     try {
       const res = await fetch('https://tgtaro-roan.vercel.app/api/share', {
         method: 'POST',
