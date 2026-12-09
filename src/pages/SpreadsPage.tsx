@@ -106,6 +106,43 @@ export default function SpreadsPage() {
   const setSpreadCategoryFilter = useNavigationStore((s) => s.setSpreadCategoryFilter);
   const openSpread = useNavigationStore((s) => s.openSpread);
 
+  const handleOpenSpread = async (spreadId: any) => {
+    if (spreadId !== 'celtic') {
+      openSpread(spreadId);
+      return;
+    }
+    const tg = (window as any).Telegram?.WebApp;
+    const userId = tg?.initDataUnsafe?.user?.id;
+    if (userId) {
+      const r = await fetch(`https://tgtaro-roan.vercel.app/api/entitlement?userId=${userId}`);
+      const d = await r.json();
+      if (d.paid) {
+        openSpread(spreadId);
+        return;
+      }
+    }
+    // not paid -> create invoice
+    const inv = await fetch('https://tgtaro-roan.vercel.app/api/invoice', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId }),
+    });
+    const data = await inv.json();
+    if (data.result) {
+      tg?.openInvoice?.(data.result, (status: string) => {
+        if (status === 'paid') {
+          fetch('https://tgtaro-roan.vercel.app/api/entitlement', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId }),
+          }).then(() => openSpread(spreadId));
+        }
+      });
+    } else {
+      alert('Не удалось создать счёт');
+    }
+  };
+
   const visibleSpreads =
     spreadCategoryFilter === 'all' || spreadCategoryFilter === 'daily'
       ? SPREAD_DEFINITIONS
@@ -188,7 +225,7 @@ export default function SpreadsPage() {
             description="Главная энергия сегодняшнего дня, ориентация карты и практический совет."
             actionLabel="Открыть"
             featured
-            onOpen={openSpread}
+            onOpen={handleOpenSpread}
           />
         )}
 
@@ -218,7 +255,7 @@ export default function SpreadsPage() {
               description={spread.description}
               positionsSummary={`${positionPreview}${spread.positions.length > 4 ? ' …' : ''}`}
               actionLabel="Начать"
-              onOpen={openSpread}
+              onOpen={handleOpenSpread}
             />
           );
         })}
