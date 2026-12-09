@@ -68,31 +68,15 @@ export default function ProfilePage() {
   const [showSettings, setShowSettings] = useState(false);
   const [selectedShareSign, setSelectedShareSign] = useState(zodiacSign);
 
-  const handleShareHoroscope = async () => {
+  const handleShareHoroscope = () => {
     const sign = getZodiacSignById(selectedShareSign);
     const h = getDailyHoroscope(selectedShareSign);
     const text = `Гороскоп на сегодня для ${sign.symbol} ${sign.name}: ${h.focusLine} ${h.loveLine} ${h.workLine}`;
     const imageUrl = 'https://raw.githubusercontent.com/sergeucher96/googletarotg/main/src/assets/images/tarot_hero_banner_1796719912034.jpg';
     const tg = (window as any).Telegram?.WebApp;
-    const chatId = tg?.initDataUnsafe?.user?.id;
-    if (!chatId) {
-      const fallbackText = encodeURIComponent(text + ' ' + imageUrl);
-      tg?.openTelegramLink?.(`https://t.me/share/url?text=${fallbackText}`);
-      return;
-    }
-    try {
-      const res = await fetch('https://tgtaro-roan.vercel.app/api/share', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ chatId, text, imageUrl }),
-      });
-      const data = await res.json();
-      console.log('share result', data);
-      if (!data.ok) alert('Ошибка: ' + JSON.stringify(data));
-    } catch (e) {
-      console.error(e);
-      alert('Ошибка сети');
-    }
+    const url = encodeURIComponent(imageUrl);
+    const txt = encodeURIComponent(text);
+    tg?.openTelegramLink?.(`https://t.me/share/url?url=${url}&text=${txt}`);
   };
 
   const previewIso = useMemo(
