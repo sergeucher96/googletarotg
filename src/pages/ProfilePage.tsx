@@ -99,7 +99,7 @@ export default function ProfilePage() {
     );
     const tg = (window as any).Telegram?.WebApp;
     const userId = tg?.initDataUnsafe?.user?.id || 'me';
-    const url = encodeURIComponent(`https://t.me/your_bot?start=ref_${userId}`);
+    const url = encodeURIComponent(`https://t.me/tarocheck_bot?start=ref_${userId}`);
     tg?.openTelegramLink?.(`https://t.me/share/url?url=${url}&text=${text}`);
   };
 
