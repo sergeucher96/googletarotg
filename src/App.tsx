@@ -55,7 +55,11 @@ export default function App() {
           img.src = src;
         }),
     );
+    const fallback = setTimeout(() => {
+      if (!cancelled) setReady(true);
+    }, 5000);
     Promise.all(promises).then(() => {
+      clearTimeout(fallback);
       const remaining = minDelay - (Date.now() - start);
       setTimeout(() => {
         if (!cancelled) setReady(true);
