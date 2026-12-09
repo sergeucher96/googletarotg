@@ -241,36 +241,6 @@ export default function HistoryPage() {
                   </div>
                 </div>
 
-                <div className="mt-4 flex flex-wrap gap-2.5">
-                  {entry.cards.map((drawn, idx) => {
-                    const card = getCardById(drawn.cardId);
-                    if (!card) return null;
-                    return (
-                      <button
-                        key={`${entry.id}-${idx}`}
-                        type="button"
-                        onClick={() => openCardInDeck(card.id)}
-                        title={`${card.name} (${drawn.isReversed ? 'перевёрнутая' : 'прямая'})`}
-                        className="group flex items-center gap-2.5 rounded-xl border border-[#18405a] bg-[#071726] p-2 pr-3 text-left transition-colors hover:border-[#d9bd91]/50"
-                      >
-                        <TarotCardVisual
-                          card={card}
-                          isReversed={drawn.isReversed}
-                          size="xs"
-                        />
-                        <div>
-                          <p className="text-xs font-semibold text-[#f0e5d2] group-hover:text-[#d9bd91]">
-                            {card.name}
-                          </p>
-                          <p className="text-[11px] text-[#8f8599]">
-                            {drawn.isReversed ? 'Перевёрн.' : 'Прямая'}
-                          </p>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-
                 <AnimatePresence initial={false}>
                   {isExpanded && (
                     <motion.div
@@ -278,8 +248,38 @@ export default function HistoryPage() {
                       animate={{ opacity: 1, y: 0 }}
                       exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
                       transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                      className="mt-5 space-y-5 border-t border-[#18405a] pt-5"
+                      className="mt-4 space-y-4 border-t border-[#18405a] pt-4"
                     >
+                      <div className="flex flex-wrap gap-2.5">
+                        {entry.cards.map((drawn, idx) => {
+                          const card = getCardById(drawn.cardId);
+                          if (!card) return null;
+                          return (
+                            <button
+                              key={`${entry.id}-${idx}`}
+                              type="button"
+                              onClick={() => openCardInDeck(card.id)}
+                              title={`${card.name} (${drawn.isReversed ? 'перевёрнутая' : 'прямая'})`}
+                              className="group flex items-center gap-2.5 rounded-xl border border-[#18405a] bg-[#071726] p-2 pr-3 text-left transition-colors hover:border-[#d9bd91]/50"
+                            >
+                              <TarotCardVisual
+                                card={card}
+                                isReversed={drawn.isReversed}
+                                size="xs"
+                              />
+                              <div>
+                                <p className="text-xs font-semibold text-[#f0e5d2] group-hover:text-[#d9bd91]">
+                                  {card.name}
+                                </p>
+                                <p className="text-[11px] text-[#8f8599]">
+                                  {drawn.isReversed ? 'Перевёрн.' : 'Прямая'}
+                                </p>
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+
                       <div className="grid gap-5 sm:grid-cols-2">
                         {entry.cards.map((drawn, idx) => {
                           const card = getCardById(drawn.cardId);
