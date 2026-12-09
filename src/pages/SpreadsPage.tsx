@@ -120,7 +120,7 @@ export default function SpreadsPage() {
       }
       const Adsgram = (window as any).Adsgram;
       if (Adsgram) {
-        const ad = Adsgram.init({ blockId: 'YOUR_BLOCK_ID' });
+        const ad = Adsgram.init({ blockId: '64513' });
         ad.show().then(() => {
           if (userId) {
             fetch(`https://tgtaro-roan.vercel.app/api/reward-status?userId=${userId}`).then(() => openSpread(spreadId));
