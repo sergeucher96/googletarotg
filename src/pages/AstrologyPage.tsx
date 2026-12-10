@@ -22,6 +22,7 @@ const SECTION_TABS: ReadonlyArray<{ id: AstrologySection; label: string }> = [
   { id: 'horoscope', label: 'Гороскоп дня' },
   { id: 'constellations', label: 'Созвездия и Арканы' },
   { id: 'birth-arcana', label: 'Аркан по дате' },
+  { id: 'synastry', label: 'Синастрия' },
 ];
 
 export function LunarDisc({ phaseRatio }: { phaseRatio: number }) {
@@ -533,6 +534,18 @@ export default function AstrologyPage() {
               })}
             </div>
           )}
+        </div>
+      )}
+
+      {astrologySection === 'synastry' && (
+        <div className="space-y-6 rounded-2xl border border-[#18405a] bg-[#0b2136] p-6">
+          <h2 className="font-display text-2xl font-semibold text-[#f0e5d2]">Синастрия</h2>
+          <p className="text-sm text-[#9cb1c0]">
+            Выбери два знака зодиака, чтобы получить базовую оценку совместимости.
+          </p>
+          <p className="text-xs text-[#8ea5b6]">
+            Функция в разработке — скоро появится подробный разбор.
+          </p>
         </div>
       )}
 

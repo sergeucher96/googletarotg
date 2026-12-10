@@ -6,7 +6,7 @@ export type DeckFilter = 'all' | 'major' | SuitType | 'favorites';
 
 export type AppTab = 'home' | 'spreads' | 'astrology' | 'deck' | 'history' | 'profile';
 
-export type AstrologySection = 'horoscope' | 'constellations' | 'birth-arcana';
+export type AstrologySection = 'horoscope' | 'constellations' | 'birth-arcana' | 'synastry';
 
 export type ZodiacSignId =
   | 'aries'
