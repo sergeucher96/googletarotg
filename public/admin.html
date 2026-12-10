@@ -5,12 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Админ гороскопов</title>
   <style>
-    body { font-family: sans-serif; background:#061321; color:#eaf0f4; padding:20px; max-width:900px; margin:0 auto; }
+    body { font-family: sans-serif; background:#061321; color:#eaf0f4; padding:20px; max-width:1000px; margin:0 auto; }
     label { display:block; margin:8px 0 4px; font-size:13px; color:#d9bd91; }
     input, select, textarea { width:100%; padding:10px; border-radius:8px; border:1px solid #1e4d69; background:#0b2136; color:#eaf0f4; }
     button { padding:10px 16px; border-radius:8px; border:none; background:#d9bd91; color:#061321; font-weight:600; cursor:pointer; margin-right:6px; }
     .row { display:grid; gap:12px; margin-bottom:16px; }
     #status { margin-top:12px; font-size:14px; }
+    .calendar { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:20px; }
+    .day { background:#0b2136; border:1px solid #1e4d69; border-radius:8px; padding:6px; min-height:60px; font-size:11px; }
+    .day.filled { border-color:#d9bd91; }
+    .signs { margin-top:4px; }
+    .sign { display:inline-block; margin:1px; padding:2px 4px; border-radius:4px; background:#1e4d69; }
   </style>
 </head>
 <body>
@@ -48,7 +53,11 @@
   </div>
   <p id="status"></p>
 
+  <h2>Календарь заполнения</h2>
+  <div id="calendar" class="calendar"></div>
+
   <script>
+    const signsShort = { aries:'Ов', taurus:'Тл', gemini:'Бл', cancer:'Рк', leo:'Лв', virgo:'Дв', libra:'Вс', scorpio:'Ск', sagittarius:'Ст', capricorn:'Кз', aquarius:'Вд', pisces:'Ры' };
     function wrap(tag) {
       const el = document.getElementById('text');
       const start = el.selectionStart;
@@ -67,7 +76,31 @@
       });
       const data = await res.json();
       document.getElementById('status').textContent = data.ok ? 'Сохранено успешно' : JSON.stringify(data);
+      loadCalendar();
     }
+    async function loadCalendar() {
+      const res = await fetch('https://tgtaro-roan.vercel.app/api/horoscopes');
+      const data = await res.json();
+      const byDate = {};
+      (data.entries || []).forEach((e) => {
+        if (!byDate[e.date]) byDate[e.date] = [];
+        byDate[e.date].push(e.sign);
+      });
+      const cal = document.getElementById('calendar');
+      cal.innerHTML = '';
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const days = new Date(year, month + 1, 0).getDate();
+      for (let d = 1; d <= days; d++) {
+        const dateStr = `${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+        const div = document.createElement('div');
+        div.className = 'day' + (byDate[dateStr] ? ' filled' : '');
+        div.innerHTML = '<strong>' + d + '</strong><div class="signs">' + (byDate[dateStr] || []).map((s) => '<span class="sign">' + (signsShort[s]||s) + '</span>').join('') + '</div>';
+        cal.appendChild(div);
+      }
+    }
+    loadCalendar();
   </script>
 </body>
 </html>
