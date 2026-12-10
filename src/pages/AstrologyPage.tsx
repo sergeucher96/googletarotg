@@ -1,5 +1,5 @@
 import { ArrowRight, Calendar, Check, Compass, Moon, Sparkles, Star, X } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useEffect } from 'react';
 import ConstellationMap from '../components/ConstellationMap';
 import FlipCard from '../components/FlipCard';
 import {
