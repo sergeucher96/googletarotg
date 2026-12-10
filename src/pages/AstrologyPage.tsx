@@ -74,6 +74,14 @@ export default function AstrologyPage() {
   const todayIso = getTodayIsoDate();
   const lunar = useMemo(() => getLunarPhaseInfo(), []);
   const horoscope = useMemo(() => getDailyHoroscope(zodiacSign), [zodiacSign]);
+  const [customHoroscope, setCustomHoroscope] = useState<string | null>(null);
+  useEffect(() => {
+    const today = new Date().toISOString().slice(0, 10);
+    fetch(`https://tgtaro-roan.vercel.app/api/horoscope?date=${today}&sign=${zodiacSign}`)
+      .then((r) => r.json())
+      .then((d) => setCustomHoroscope(d.text))
+      .catch(() => {});
+  }, [zodiacSign]);
   const horoscopeCard = getCardById(horoscope.cardId);
 
   const activeConstellationId: ZodiacSignId = selectedConstellationId ?? zodiacSign;
@@ -237,7 +245,7 @@ export default function AstrologyPage() {
               </div>
 
               <div className="space-y-4 text-sm leading-relaxed">
-                <p className="text-[#e6deec]">{horoscope.focusLine}</p>
+                <p className="text-[#e6deec]">{customHoroscope || horoscope.focusLine}</p>
 
                 <div className="grid gap-4 border-t border-[#18405a] pt-4 sm:grid-cols-2">
                   <div>
