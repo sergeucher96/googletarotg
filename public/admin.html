@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Админ гороскопов</title>
+  <style>
+    body { font-family: sans-serif; background:#061321; color:#eaf0f4; padding:20px; }
+    input, select, textarea { width:100%; margin:6px 0; padding:8px; border-radius:8px; border:1px solid #1e4d69; background:#0b2136; color:#eaf0f4; }
+    button { padding:10px 16px; border-radius:8px; border:none; background:#d9bd91; color:#061321; font-weight:600; cursor:pointer; }
+    .row { display:grid; grid-template-columns:1fr 1fr 2fr auto; gap:8px; align-items:end; margin-bottom:12px; }
+  </style>
+</head>
+<body>
+  <h1>Гороскопы</h1>
+  <div class="row">
+    <input id="date" type="date" />
+    <select id="sign">
+      <option value="aries">Овен</option>
+      <option value="taurus">Телец</option>
+      <option value="gemini">Близнецы</option>
+      <option value="cancer">Рак</option>
+      <option value="leo">Лев</option>
+      <option value="virgo">Дева</option>
+      <option value="libra">Весы</option>
+      <option value="scorpio">Скорпион</option>
+      <option value="sagittarius">Стрелец</option>
+      <option value="capricorn">Козерог</option>
+      <option value="aquarius">Водолей</option>
+      <option value="pisces">Рыбы</option>
+    </select>
+    <textarea id="text" rows="2" placeholder="Текст гороскопа"></textarea>
+    <button onclick="save()">Сохранить</button>
+  </div>
+  <p id="status"></p>
+  <script>
+    async function save() {
+      const date = document.getElementById('date').value;
+      const sign = document.getElementById('sign').value;
+      const text = document.getElementById('text').value;
+      const res = await fetch('https://tgtaro-roan.vercel.app/api/horoscope', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ date, sign, text }),
+      });
+      const data = await res.json();
+      document.getElementById('status').textContent = data.ok ? 'Сохранено' : JSON.stringify(data);
+    }
+  </script>
+</body>
+</html>
