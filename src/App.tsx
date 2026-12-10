@@ -36,7 +36,17 @@ const PRELOAD_IMAGES = [
 ];
 
 export default function App() {
-  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const tg = (window as any).Telegram?.WebApp;
+    const userId = tg?.initDataUnsafe?.user?.id;
+    if (userId) {
+      fetch('https://tgtaro-roan.vercel.app/api/register-user', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId }),
+      }).catch(() => {});
+    }
+  }, []);
   const shouldReduceMotion = useReducedMotion();
   const activeTab = useNavigationStore((s) => s.activeTab);
   const activeSpreadId = useNavigationStore((s) => s.activeSpreadId);
