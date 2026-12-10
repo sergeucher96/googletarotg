@@ -29,11 +29,22 @@
       <option value="aquarius">Водолей</option>
       <option value="pisces">Рыбы</option>
     </select>
-    <textarea id="text" rows="2" placeholder="Текст гороскопа"></textarea>
+    <div style="margin-bottom:8px;">
+    <button onclick="wrap('b')">B</button>
+    <button onclick="wrap('i')">I</button>
+  </div>
+  <textarea id="text" rows="4" placeholder="Текст гороскопа"></textarea>
     <button onclick="save()">Сохранить</button>
   </div>
   <p id="status"></p>
   <script>
+    function wrap(tag) {
+      const el = document.getElementById('text');
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      const val = el.value;
+      el.value = val.slice(0, start) + '<' + tag + '>' + val.slice(start, end) + '</' + tag + '>' + val.slice(end);
+    }
     async function save() {
       const date = document.getElementById('date').value;
       const sign = document.getElementById('sign').value;
