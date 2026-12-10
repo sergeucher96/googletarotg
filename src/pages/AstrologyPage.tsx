@@ -65,6 +65,8 @@ export default function AstrologyPage() {
 
   const [typingBirthInput, setTypingBirthInput] = useState<string | null>(null);
   const [birthDateError, setBirthDateError] = useState<string | null>(null);
+  const [synA, setSynA] = useState<ZodiacSignId>(ZODIAC_SIGNS[0].id);
+  const [synB, setSynB] = useState<ZodiacSignId>(ZODIAC_SIGNS[1].id);
 
   const draftBirthInput =
     typingBirthInput ?? (birthDate ? formatIsoToRussianDate(birthDate) : '14.05.1996');
@@ -540,11 +542,35 @@ export default function AstrologyPage() {
       {astrologySection === 'synastry' && (
         <div className="space-y-6 rounded-2xl border border-[#18405a] bg-[#0b2136] p-6">
           <h2 className="font-display text-2xl font-semibold text-[#f0e5d2]">Синастрия</h2>
-          <p className="text-sm text-[#9cb1c0]">
-            Выбери два знака зодиака, чтобы получить базовую оценку совместимости.
-          </p>
-          <p className="text-xs text-[#8ea5b6]">
-            Функция в разработке — скоро появится подробный разбор.
+          <div className="flex flex-wrap gap-3">
+            <select
+              value={synA}
+              onChange={(e) => setSynA(e.target.value as ZodiacSignId)}
+              className="min-h-[40px] rounded-xl border border-[#1e4d69] bg-[#071726] px-3 text-sm text-[#f0e5d2]"
+            >
+              {ZODIAC_SIGNS.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.symbol} {s.name}
+                </option>
+              ))}
+            </select>
+            <select
+              value={synB}
+              onChange={(e) => setSynB(e.target.value as ZodiacSignId)}
+              className="min-h-[40px] rounded-xl border border-[#1e4d69] bg-[#071726] px-3 text-sm text-[#f0e5d2]"
+            >
+              {ZODIAC_SIGNS.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.symbol} {s.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <p className="text-sm text-[#d7cedf]">
+            {ZODIAC_SIGNS.find((s) => s.id === synA)?.element ===
+            ZODIAC_SIGNS.find((s) => s.id === synB)?.element
+              ? 'Совместимость высокая: одинаковая стихия усиливает понимание.'
+              : 'Разные стихии: отношения потребуют адаптации, но дают рост.'}
           </p>
         </div>
       )}
