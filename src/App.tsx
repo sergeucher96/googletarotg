@@ -152,7 +152,15 @@ export default function App() {
             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
           >
-            <Suspense fallback={null}>{renderContent()}</Suspense>
+            <Suspense
+              fallback={
+                <div className="flex min-h-[40vh] items-center justify-center">
+                  <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#e6ca86]/30 border-t-[#e6ca86]" />
+                </div>
+              }
+            >
+              {renderContent()}
+            </Suspense>
           </motion.div>
         </AnimatePresence>
       </main>
