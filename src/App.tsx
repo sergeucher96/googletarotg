@@ -36,6 +36,7 @@ const PRELOAD_IMAGES = [
 ];
 
 export default function App() {
+  const [ready, setReady] = useState(false);
   useEffect(() => {
     const tg = (window as any).Telegram?.WebApp;
     const userId = tg?.initDataUnsafe?.user?.id;
