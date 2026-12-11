@@ -104,7 +104,18 @@ export default function HomePage() {
   ];
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4 pb-4 sm:space-y-5">
+      <div className="mx-auto max-w-4xl space-y-4 pb-4 sm:space-y-5">
+        <div className="rounded-2xl border border-[#d9bd91]/40 bg-[#0b2136] p-4 text-center">
+          <p className="text-sm text-[#e6ca86]">
+            {new Date().getHours() < 12 ? 'Доброе утро' : new Date().getHours() < 18 ? 'Добрый день' : 'Добрый вечер'}, {userName}! Готов к сегодняшнему раскладу?
+          </p>
+          <button
+            onClick={() => (savedDaily ? navigateToTab('history') : openSpread('daily'))}
+            className="mt-2 inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#d9bd91] px-5 py-2 text-xs font-semibold text-[#061321] hover:bg-[#ead5a9]"
+          >
+            {savedDaily ? 'Смотреть карту дня' : 'Вытянуть карту дня'}
+          </button>
+        </div>
       {/* Top Personal Greeting Bar (Reference Header Row) */}
       <div className="flex items-center justify-between gap-3">
         <button
