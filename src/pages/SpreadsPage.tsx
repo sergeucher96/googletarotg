@@ -281,4 +281,5 @@ export default function SpreadsPage() {
         </div>
       )}
     </section>
+  );
 }
