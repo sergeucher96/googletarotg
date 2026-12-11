@@ -45,7 +45,8 @@ export default function HomePage() {
   const birthDate = useTarotStore((s) => s.birthDate);
   const getTodayDailyCard = useTarotStore((s) => s.getTodayDailyCard);
 
-  const savedDaily = getTodayDailyCard();
+  const dailyCardState = useTarotStore((s) => s.dailyCard);
+  const savedDaily = dailyCardState && dailyCardState.date === todayIso ? dailyCardState : getTodayDailyCard();
   const dailyCard = savedDaily ? getCardById(savedDaily.cardId) : undefined;
 
   const todayIso = getTodayIsoDate();
