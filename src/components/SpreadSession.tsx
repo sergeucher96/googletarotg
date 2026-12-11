@@ -729,7 +729,15 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
 
                     <button
                       type="button"
-                      onClick={startSpread}
+                      onClick={() => {
+                        const Adsgram = (window as any).Adsgram;
+                        if (Adsgram && spreadDef.id !== 'celtic') {
+                          const ad = Adsgram.init({ blockId: '64513' });
+                          ad.show().then(() => startSpread()).catch(() => {});
+                        } else {
+                          startSpread();
+                        }
+                      }}
                       className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#d9bd91] px-5 py-2.5 text-sm font-semibold text-[#061321] transition-colors hover:bg-[#ead5a9]"
                     >
                       Новый расклад
