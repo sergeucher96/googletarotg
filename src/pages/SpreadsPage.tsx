@@ -102,6 +102,7 @@ function SpreadListRow({
 
 export default function SpreadsPage() {
   const [stillLifeError, setStillLifeError] = useState(false);
+  const [adLoading, setAdLoading] = useState(false);
   const spreadCategoryFilter = useNavigationStore((s) => s.spreadCategoryFilter);
   const setSpreadCategoryFilter = useNavigationStore((s) => s.setSpreadCategoryFilter);
   const openSpread = useNavigationStore((s) => s.openSpread);
@@ -110,13 +111,16 @@ export default function SpreadsPage() {
     if (spreadId !== 'celtic') {
       const Adsgram = (window as any).Adsgram;
       if (Adsgram) {
+        setAdLoading(true);
         const ad = Adsgram.init({ blockId: '64513' });
         try {
           await ad.show();
         } catch {
+          setAdLoading(false);
           alert('Реклама не просмотрена');
           return;
         }
+        setAdLoading(false);
       }
       openSpread(spreadId);
       return;
@@ -270,6 +274,11 @@ export default function SpreadsPage() {
           );
         })}
       </div>
+      {adLoading && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
+          <div className="h-12 w-12 animate-spin rounded-full border-4 border-[#e6ca86]/30 border-t-[#e6ca86]" />
+          <span className="ml-3 text-sm text-[#e6ca86]">Загрузка рекламы…</span>
+        </div>
+      )}
     </section>
-  );
 }
