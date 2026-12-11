@@ -105,17 +105,25 @@ export default function HomePage() {
 
   return (
       <div className="mx-auto max-w-4xl space-y-4 pb-4 sm:space-y-5">
-        <div className="rounded-2xl border border-[#d9bd91]/40 bg-[#0b2136] p-4 text-center">
-          <p className="text-sm text-[#e6ca86]">
-            {new Date().getHours() < 12 ? 'Доброе утро' : new Date().getHours() < 18 ? 'Добрый день' : 'Добрый вечер'}, {userName}! Готов к сегодняшнему раскладу?
-          </p>
-          <button
-            onClick={() => openSpread('daily')}
-            className="mt-2 inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#d9bd91] px-5 py-2 text-xs font-semibold text-[#061321] hover:bg-[#ead5a9]"
-          >
-            {savedDaily ? 'Смотреть карту дня' : 'Вытянуть карту дня'}
-          </button>
-        </div>
+      <div className="rounded-2xl border border-[#d9bd91]/40 bg-[#0b2136] p-4">
+        {savedDaily && dailyCard ? (
+          <div className="text-center">
+            <p className="text-sm text-[#e6ca86]">Карта дня</p>
+            <p className="mt-1 font-display text-xl font-semibold text-[#f0e5d2]">{dailyCard.name}</p>
+            <p className="mt-1 text-xs text-[#9cb1c0]">{savedDaily.isReversed ? 'Перевёрнутая' : 'Прямая'}</p>
+          </div>
+        ) : (
+          <div className="text-center">
+            <p className="text-sm text-[#e6ca86]">Готов к сегодняшнему раскладу?</p>
+            <button
+              onClick={() => openSpread('daily')}
+              className="mt-2 inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#d9bd91] px-5 py-2 text-xs font-semibold text-[#061321] hover:bg-[#ead5a9]"
+            >
+              Вытянуть карту дня
+            </button>
+          </div>
+        )}
+      </div>
       {/* Top Personal Greeting Bar (Reference Header Row) */}
       <div className="flex items-center justify-between gap-3">
         <button
