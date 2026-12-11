@@ -45,11 +45,10 @@ export default function HomePage() {
   const birthDate = useTarotStore((s) => s.birthDate);
   const getTodayDailyCard = useTarotStore((s) => s.getTodayDailyCard);
 
+  const todayIso = getTodayIsoDate();
   const dailyCardState = useTarotStore((s) => s.dailyCard);
   const savedDaily = dailyCardState && dailyCardState.date === todayIso ? dailyCardState : getTodayDailyCard();
   const dailyCard = savedDaily ? getCardById(savedDaily.cardId) : undefined;
-
-  const todayIso = getTodayIsoDate();
   const horoscope = useMemo(() => getDailyHoroscope(zodiacSign), [zodiacSign]);
   const lunar = useMemo(() => getLunarPhaseInfo(), []);
   const ritualGuidance = useMemo(

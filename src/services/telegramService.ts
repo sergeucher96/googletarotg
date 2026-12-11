@@ -8,6 +8,8 @@ interface TelegramWebApp {
   initDataUnsafe?: {
     user?: TelegramUser;
   };
+  ready?: () => void;
+  expand?: () => void;
   setHeaderColor?: (color: string) => void;
   setBottomBarColor?: (color: string) => void;
 }

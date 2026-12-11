@@ -108,7 +108,6 @@ export default function SpreadsPage() {
 
   const handleOpenSpread = async (spreadId: any) => {
     if (spreadId === 'love') {
-      const tg = (window as any).Telegram?.WebApp;
       const Adsgram = (window as any).Adsgram;
       if (Adsgram) {
         const ad = Adsgram.init({ blockId: '64513' });
