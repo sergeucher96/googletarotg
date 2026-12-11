@@ -110,7 +110,7 @@ export default function HomePage() {
             {new Date().getHours() < 12 ? 'Доброе утро' : new Date().getHours() < 18 ? 'Добрый день' : 'Добрый вечер'}, {userName}! Готов к сегодняшнему раскладу?
           </p>
           <button
-            onClick={() => (savedDaily ? navigateToTab('history') : openSpread('daily'))}
+            onClick={() => openSpread('daily')}
             className="mt-2 inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#d9bd91] px-5 py-2 text-xs font-semibold text-[#061321] hover:bg-[#ead5a9]"
           >
             {savedDaily ? 'Смотреть карту дня' : 'Вытянуть карту дня'}
