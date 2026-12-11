@@ -107,17 +107,17 @@ export default function SpreadsPage() {
   const openSpread = useNavigationStore((s) => s.openSpread);
 
   const handleOpenSpread = async (spreadId: any) => {
-    if (spreadId === 'love') {
+    if (spreadId !== 'celtic') {
       const Adsgram = (window as any).Adsgram;
       if (Adsgram) {
         const ad = Adsgram.init({ blockId: '64513' });
-        ad.show().then(() => openSpread(spreadId)).catch(() => {
+        try {
+          await ad.show();
+        } catch {
           alert('Реклама не просмотрена');
-        });
-        return;
+          return;
+        }
       }
-    }
-    if (spreadId !== 'celtic') {
       openSpread(spreadId);
       return;
     }
@@ -233,7 +233,7 @@ export default function SpreadsPage() {
             meta="Ежедневный фокус · 1 карта · ~1 мин · Для любого уровня"
             title="Карта дня"
             description="Главная энергия сегодняшнего дня, ориентация карты и практический совет."
-            actionLabel="Открыть"
+            actionLabel="Открыть 📺"
             featured
             onOpen={handleOpenSpread}
           />
@@ -264,7 +264,7 @@ export default function SpreadsPage() {
               title={spread.title}
               description={spread.description}
               positionsSummary={`${positionPreview}${spread.positions.length > 4 ? ' …' : ''}`}
-              actionLabel="Начать"
+              actionLabel={spread.id === 'celtic' ? 'Начать ⭐' : 'Начать 📺'}
               onOpen={handleOpenSpread}
             />
           );
