@@ -1,4 +1,5 @@
 import { ArrowRight, Gem, SlidersHorizontal, Sparkles, User } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import TarotCardVisual from '../components/TarotCardVisual';
 import DailyInsightModal, { type DailyGuidanceSection } from '../components/DailyInsightModal';
 import MagicBallModal from '../components/MagicBallModal';
