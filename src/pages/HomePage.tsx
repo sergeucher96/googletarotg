@@ -1,5 +1,5 @@
 import { ArrowRight, Gem, SlidersHorizontal, Sparkles, User } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import TarotCardVisual from '../components/TarotCardVisual';
 import DailyInsightModal, { type DailyGuidanceSection } from '../components/DailyInsightModal';
 import MagicBallModal from '../components/MagicBallModal';
 import QuickSetupModal from '../components/QuickSetupModal';
@@ -107,10 +107,15 @@ export default function HomePage() {
       <div className="mx-auto max-w-4xl space-y-4 pb-4 sm:space-y-5">
       <div className="rounded-2xl border border-[#d9bd91]/40 bg-[#0b2136] p-4">
         {savedDaily && dailyCard ? (
-          <div className="text-center">
-            <p className="text-sm text-[#e6ca86]">Карта дня</p>
-            <p className="mt-1 font-display text-xl font-semibold text-[#f0e5d2]">{dailyCard.name}</p>
-            <p className="mt-1 text-xs text-[#9cb1c0]">{savedDaily.isReversed ? 'Перевёрнутая' : 'Прямая'}</p>
+          <div className="flex items-center gap-4">
+            <TarotCardVisual card={dailyCard} isReversed={savedDaily.isReversed} size="sm" />
+            <div>
+              <p className="text-sm text-[#e6ca86]">Карта дня</p>
+              <p className="font-display text-xl font-semibold text-[#f0e5d2]">{dailyCard.name}</p>
+              <p className="mt-1 text-xs text-[#9cb1c0]">
+                {savedDaily.isReversed ? 'Перевёрнутая' : 'Прямая'} · {cardMeanings[dailyCard.id]?.general?.slice(0, 80)}
+              </p>
+            </div>
           </div>
         ) : (
           <div className="text-center">
