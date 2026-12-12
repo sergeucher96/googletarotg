@@ -163,8 +163,8 @@ export default function HomePage() {
               </p>
             </div>
             {savedDaily && dailyCard ? (
-              <div className="pointer-events-none absolute -right-1 -top-12 z-20 rotate-[7deg] drop-shadow-[0_16px_24px_rgba(0,0,0,0.55)] sm:-top-14">
-                <div className="scale-[1.4] sm:scale-[1.6]">
+              <div className="pointer-events-none absolute -right-1 -top-8 z-20 rotate-[7deg] drop-shadow-[0_16px_24px_rgba(0,0,0,0.55)] sm:-top-10">
+                <div className="scale-100 sm:scale-110">
                   <TarotCardVisual card={dailyCard} isReversed={savedDaily.isReversed} size="sm" />
                 </div>
               </div>
