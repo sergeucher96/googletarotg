@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { SPREADS_STILL_LIFE_IMAGE, SPREAD_BACKDROP_IMAGES } from '../data/cards';
 import { SPREAD_DEFINITIONS } from '../data/spreads';
 import { useNavigationStore } from '../store/useNavigationStore';
+import { useTarotStore } from '../store/useTarotStore';
 import { trackEvent } from '../services/analytics';
 import type { SpreadCategory, SpreadId } from '../types/tarot';
 
@@ -107,6 +108,7 @@ export default function SpreadsPage() {
   const spreadCategoryFilter = useNavigationStore((s) => s.spreadCategoryFilter);
   const setSpreadCategoryFilter = useNavigationStore((s) => s.setSpreadCategoryFilter);
   const openSpreadStore = useNavigationStore((s) => s.openSpread);
+  const streakDays = useTarotStore((s) => s.streakDays);
   const openSpread = (id: any) => {
     trackEvent('spread_start');
     openSpreadStore(id);
@@ -133,9 +135,21 @@ export default function SpreadsPage() {
     const tg = (window as any).Telegram?.WebApp;
     const userId = tg?.initDataUnsafe?.user?.id;
     if (userId) {
-      const r = await fetch(`https://tgtaro-roan.vercel.app/api/entitlement?userId=${userId}`);
+      const r = await fetch(
+        `https://tgtaro-roan.vercel.app/api/entitlement?userId=${userId}&streak=${streakDays}`,
+      );
       const d = await r.json();
       if (d.paid) {
+        openSpread(spreadId);
+        return;
+      }
+      if (d.freeAvailable) {
+        await fetch('https://tgtaro-roan.vercel.app/api/entitlement', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, action: 'useFree' }),
+        }).catch(() => {});
+        trackEvent('celtic_free_used');
         openSpread(spreadId);
         return;
       }

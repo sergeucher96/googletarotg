@@ -10,15 +10,29 @@ export default async function handler(req, res) {
 
   if (req.method === 'GET') {
     const userId = req.query.userId;
-    const r = await fetch(`${url}/get/paid:${userId}`, { headers: { Authorization: `Bearer ${token}` } });
-    const data = await r.json();
-    res.status(200).json({ paid: data.result === '1' });
+    const streak = Number(req.query.streak || 0);
+    const headers = { Authorization: `Bearer ${token}` };
+    const paidRes = await fetch(`${url}/get/paid:${userId}`, { headers });
+    const paidData = await paidRes.json();
+    const usedRes = await fetch(`${url}/get/celtic_free_used:${userId}`, { headers });
+    const usedData = await usedRes.json();
+    const freeUsed = usedData.result === '1';
+    res.status(200).json({
+      paid: paidData.result === '1',
+      freeAvailable: streak >= 7 && !freeUsed,
+      freeUsed,
+    });
     return;
   }
 
   if (req.method === 'POST') {
-    const { userId } = req.body || {};
-    await fetch(`${url}/set/paid:${userId}/1`, { headers: { Authorization: `Bearer ${token}` } });
+    const { userId, action } = req.body || {};
+    const headers = { Authorization: `Bearer ${token}` };
+    if (action === 'useFree') {
+      await fetch(`${url}/set/celtic_free_used:${userId}/1`, { headers });
+    } else {
+      await fetch(`${url}/set/paid:${userId}/1`, { headers });
+    }
     res.status(200).json({ ok: true });
     return;
   }

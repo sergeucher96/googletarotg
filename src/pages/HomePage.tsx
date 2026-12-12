@@ -221,6 +221,26 @@ export default function HomePage() {
       </section>
 
 
+      <section className="rounded-3xl border border-[#18405a] bg-[#0b2136] p-4 sm:p-5">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="font-display text-lg font-semibold text-[#f0e5d2]">Серия карты дня</p>
+            <p className="text-xs text-[#9cb1c0]">
+              {streakDays >= 7
+                ? 'Бесплатный Кельтский крест (1 раз) доступен в раскладах'
+                : `До бесплатного Кельтского креста: ${Math.max(0, 7 - streakDays)} дн.`}
+            </p>
+          </div>
+          <p className="font-display text-2xl font-semibold text-[#e6ca86]">{streakDays} дн.</p>
+        </div>
+        <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#071726]">
+          <div
+            className="h-full rounded-full bg-[#d9bd91] transition-all duration-500"
+            style={{ width: `${Math.min(100, (streakDays / 7) * 100)}%` }}
+          />
+        </div>
+      </section>
+
       {/* Row 2: Hero Horoscope Card (Reference Centerpiece) */}
       <section className="relative hidden overflow-hidden rounded-3xl border border-[#18405a] bg-gradient-to-br from-[#0e2942] via-[#0b2136] to-[#061321] p-4 shadow-[0_10px_40px_rgba(0,0,0,0.35)] sm:p-6">
         <CardCornerWave />
