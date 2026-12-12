@@ -5,7 +5,7 @@ import FlipCard from '../components/FlipCard';
 import InteractiveDeckFan from '../components/InteractiveDeckFan';
 import { getCardById } from '../data/cards';
 import { cardMeanings } from '../data/cardMeanings';
-import { createShuffledDeck, formatRussianDate } from '../services/deckService';
+import { createShuffledDeck, formatRussianDate, getTodayIsoDate } from '../services/deckService';
 import { useNavigationStore } from '../store/useNavigationStore';
 import { useTarotStore } from '../store/useTarotStore';
 import { trackEvent } from '../services/analytics';
@@ -19,7 +19,7 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
   const shouldReduceMotion = useReducedMotion();
 
   const allowReversedCards = useTarotStore((s) => s.settings.allowReversedCards);
-  const getTodayDailyCard = useTarotStore((s) => s.getTodayDailyCard);
+  const dailyCardState = useTarotStore((s) => s.dailyCard);
   const pickDailyCard = useTarotStore((s) => s.pickDailyCard);
   const drawDailyCard = useTarotStore((s) => s.drawDailyCard);
   const favoriteCardIds = useTarotStore((s) => s.favoriteCardIds);
@@ -31,7 +31,8 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
   );
   const [copied, setCopied] = useState(false);
 
-  const savedCard = getTodayDailyCard();
+  const savedCard =
+    dailyCardState && dailyCardState.date === getTodayIsoDate() ? dailyCardState : null;
   const card = savedCard ? getCardById(savedCard.cardId) : undefined;
   const meaning = card ? cardMeanings[card.id] : undefined;
   const isFavorite = card ? favoriteCardIds.includes(card.id) : false;
