@@ -115,7 +115,7 @@ export default function SpreadsPage() {
   };
 
   const handleOpenSpread = async (spreadId: any) => {
-    if (spreadId !== 'celtic') {
+    if (spreadId !== 'celtic' && spreadId !== 'daily') {
       const Adsgram = (window as any).Adsgram;
       if (Adsgram) {
         setAdLoading(true);
@@ -129,6 +129,10 @@ export default function SpreadsPage() {
         }
         setAdLoading(false);
       }
+      openSpread(spreadId);
+      return;
+    }
+    if (spreadId === 'daily') {
       openSpread(spreadId);
       return;
     }
@@ -256,7 +260,7 @@ export default function SpreadsPage() {
             meta="Ежедневный фокус · 1 карта · ~1 мин · Для любого уровня"
             title="Карта дня"
             description="Главная энергия сегодняшнего дня, ориентация карты и практический совет."
-            actionLabel="Открыть 📺"
+            actionLabel="Открыть"
             featured
             onOpen={handleOpenSpread}
           />
