@@ -115,14 +115,14 @@ export default function HomePage() {
           title="Настроить имя, знак зодиака или дату рождения"
           className="group flex min-h-[40px] items-center gap-2.5 text-left transition-colors"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#1d4862] bg-[#0b2136] text-[#e6ca86] transition-colors group-hover:border-[#4ec6bc]">
-            <User className="h-4 w-4" />
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#1d4862] bg-[#0b2136] text-[#e6ca86] transition-colors group-hover:border-[#4ec6bc]">
+            <User className="h-5 w-5" />
           </span>
           <div>
-            <p className="font-display text-lg font-semibold text-[#e6ca86] transition-colors group-hover:text-[#f5dfa6] sm:text-2xl">
+            <p className="font-display text-2xl font-semibold text-[#e6ca86] transition-colors group-hover:text-[#f5dfa6] sm:text-4xl">
               Привет, {userName}
             </p>
-            <p className="font-mono-nums text-[11px] text-[#8ea5b6]">
+            <p className="font-mono-nums text-xs text-[#8ea5b6] sm:text-sm">
               {horoscope.sign.symbol} {horoscope.sign.name} · {formatRussianDate(todayIso)}
             </p>
           </div>
@@ -143,27 +143,31 @@ export default function HomePage() {
         <button
           type="button"
           onClick={() => openSpread('daily')}
-          className="group relative flex min-h-[120px] w-full items-end overflow-hidden rounded-3xl border border-[#d9bd91]/50 bg-[#0b2136] text-left shadow-[0_10px_40px_rgba(0,0,0,0.35)] transition-transform duration-200 hover:-translate-y-0.5 sm:min-h-[140px]"
+          className="group relative mt-6 flex min-h-[132px] w-full items-end rounded-3xl border border-[#d9bd91]/50 bg-[#0b2136] text-left shadow-[0_10px_40px_rgba(0,0,0,0.35)] transition-transform duration-200 hover:-translate-y-0.5 sm:min-h-[148px]"
         >
           <img
             src={DAILY_EMBLEM_IMAGE}
             alt=""
             aria-hidden="true"
             referrerPolicy="no-referrer"
-            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-50 transition-transform duration-500 group-hover:scale-105"
+            className="pointer-events-none absolute inset-0 h-full w-full rounded-3xl object-cover opacity-50 transition-transform duration-500 group-hover:scale-105"
           />
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05111d]/95 via-[#05111d]/45 to-transparent" />
+          <div className="pointer-events-none absolute inset-0 rounded-3xl bg-gradient-to-t from-[#05111d]/95 via-[#05111d]/45 to-transparent" />
           <div className="relative z-10 flex w-full items-end justify-between gap-3 p-4 sm:p-5">
             <div className="min-w-0">
               <p className="font-display text-2xl font-semibold text-[#f0e5d2]">Карта дня</p>
-              <p className="mt-0.5 line-clamp-2 text-xs text-[#d7e3ea] sm:text-sm">
+              <p className="mt-0.5 truncate text-xs text-[#d7e3ea] sm:text-sm">
                 {savedDaily && dailyCard
-                  ? `${dailyCard.name} · ${savedDaily.isReversed ? 'перевёрнута' : 'прямая'}${streakDays > 0 ? ` · серия ${streakDays} дн.` : ''} — ${cardMeanings[dailyCard.id]?.general ?? ''}`
+                  ? `${dailyCard.name} · ${savedDaily.isReversed ? 'перевёрнута' : 'прямая'}`
                   : 'Вытянуть карту на сегодня'}
               </p>
             </div>
             {savedDaily && dailyCard ? (
-              <TarotCardVisual card={dailyCard} isReversed={savedDaily.isReversed} size="sm" />
+              <div className="pointer-events-none absolute -right-1 -top-12 z-20 rotate-[7deg] drop-shadow-[0_16px_24px_rgba(0,0,0,0.55)] sm:-top-14">
+                <div className="scale-[1.4] sm:scale-[1.6]">
+                  <TarotCardVisual card={dailyCard} isReversed={savedDaily.isReversed} size="sm" />
+                </div>
+              </div>
             ) : (
               <span className="inline-flex min-h-[36px] shrink-0 items-center rounded-xl bg-[#d9bd91] px-3 py-1.5 text-xs font-semibold text-[#061321]">
                 Открыть
@@ -186,9 +190,8 @@ export default function HomePage() {
           />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05111d]/95 via-[#05111d]/45 to-transparent" />
           <div className="relative z-10 w-full p-4 sm:p-5">
-            <p className="font-display text-2xl font-semibold text-[#f0e5d2]">Гороскоп</p>
-            <p className="mt-0.5 truncate text-xs text-[#d7e3ea] sm:text-sm">
-              {horoscope.sign.symbol} {horoscope.sign.name} · {horoscope.focusLine}
+            <p className="font-display text-xl font-semibold text-[#f0e5d2] sm:text-2xl">
+              {horoscope.sign.symbol} {horoscope.sign.name} · {formatRussianDate(todayIso)}
             </p>
           </div>
         </button>
