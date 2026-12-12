@@ -155,9 +155,9 @@ export default function HomePage() {
           <div className="relative z-10 flex w-full items-end justify-between gap-3 p-4 sm:p-5">
             <div className="min-w-0">
               <p className="font-display text-2xl font-semibold text-[#f0e5d2]">Карта дня</p>
-              <p className="mt-0.5 truncate text-xs text-[#d7e3ea] sm:text-sm">
+              <p className="mt-0.5 line-clamp-2 text-xs text-[#d7e3ea] sm:text-sm">
                 {savedDaily && dailyCard
-                  ? `${dailyCard.name} · ${savedDaily.isReversed ? 'перевёрнута' : 'прямая'}`
+                  ? `${dailyCard.name} · ${savedDaily.isReversed ? 'перевёрнута' : 'прямая'} — ${cardMeanings[dailyCard.id]?.general ?? ''}`
                   : 'Вытянуть карту на сегодня'}
               </p>
             </div>
