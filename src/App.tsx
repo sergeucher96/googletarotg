@@ -11,6 +11,7 @@ const ProfilePage = lazy(() => import('./pages/ProfilePage'));
 const SpreadsPage = lazy(() => import('./pages/SpreadsPage'));
 const SpreadSession = lazy(() => import('./components/SpreadSession'));
 import { useNavigationStore } from './store/useNavigationStore';
+import { trackEvent } from './services/analytics';
 import {
   CARD_BACK_IMAGE,
   DAILY_EMBLEM_IMAGE,
@@ -46,6 +47,7 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ userId }),
       }).catch(() => {});
+      trackEvent('open');
     }
   }, []);
   const shouldReduceMotion = useReducedMotion();

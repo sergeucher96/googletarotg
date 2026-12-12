@@ -8,6 +8,7 @@ import { cardMeanings } from '../data/cardMeanings';
 import { createShuffledDeck, formatRussianDate } from '../services/deckService';
 import { useNavigationStore } from '../store/useNavigationStore';
 import { useTarotStore } from '../store/useTarotStore';
+import { trackEvent } from '../services/analytics';
 import type { DrawnCard } from '../types/tarot';
 
 interface DailyCardPageProps {
@@ -48,9 +49,12 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
 
   const handleShareStory = () => {
     const tg = (window as any).Telegram?.WebApp;
+    const userId = tg?.initDataUnsafe?.user?.id || 'me';
     const mediaUrl = 'https://raw.githubusercontent.com/sergeucher96/googletarotg/main/src/assets/images/tarot_daily_emblem_1796719912443.jpg';
     const text = card ? `Карта дня: ${card.name}` : 'Карта дня';
-    tg?.shareToStory?.(mediaUrl, { text });
+    const widgetLink = `https://t.me/tarocheck_bot/app?startapp=ref_${userId}`;
+    tg?.shareToStory?.(mediaUrl, { text, widget_link: widgetLink });
+    trackEvent('share_story');
   };
   const handleCopyDaily = async () => {
     if (!card || !savedCard || !meaning) return;

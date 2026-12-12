@@ -42,6 +42,7 @@ export default function HomePage() {
   const zodiacSign = useTarotStore((s) => s.zodiacSign);
   const birthDate = useTarotStore((s) => s.birthDate);
   const getTodayDailyCard = useTarotStore((s) => s.getTodayDailyCard);
+  const streakDays = useTarotStore((s) => s.streakDays);
 
   const todayIso = getTodayIsoDate();
   const dailyCardState = useTarotStore((s) => s.dailyCard);
@@ -157,7 +158,7 @@ export default function HomePage() {
               <p className="font-display text-2xl font-semibold text-[#f0e5d2]">Карта дня</p>
               <p className="mt-0.5 line-clamp-2 text-xs text-[#d7e3ea] sm:text-sm">
                 {savedDaily && dailyCard
-                  ? `${dailyCard.name} · ${savedDaily.isReversed ? 'перевёрнута' : 'прямая'} — ${cardMeanings[dailyCard.id]?.general ?? ''}`
+                  ? `${dailyCard.name} · ${savedDaily.isReversed ? 'перевёрнута' : 'прямая'}${streakDays > 0 ? ` · серия ${streakDays} дн.` : ''} — ${cardMeanings[dailyCard.id]?.general ?? ''}`
                   : 'Вытянуть карту на сегодня'}
               </p>
             </div>

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { SPREADS_STILL_LIFE_IMAGE, SPREAD_BACKDROP_IMAGES } from '../data/cards';
 import { SPREAD_DEFINITIONS } from '../data/spreads';
 import { useNavigationStore } from '../store/useNavigationStore';
+import { trackEvent } from '../services/analytics';
 import type { SpreadCategory, SpreadId } from '../types/tarot';
 
 const CATEGORY_TABS: ReadonlyArray<{ id: SpreadCategory; label: string }> = [
@@ -105,7 +106,11 @@ export default function SpreadsPage() {
   const [adLoading, setAdLoading] = useState(false);
   const spreadCategoryFilter = useNavigationStore((s) => s.spreadCategoryFilter);
   const setSpreadCategoryFilter = useNavigationStore((s) => s.setSpreadCategoryFilter);
-  const openSpread = useNavigationStore((s) => s.openSpread);
+  const openSpreadStore = useNavigationStore((s) => s.openSpread);
+  const openSpread = (id: any) => {
+    trackEvent('spread_start');
+    openSpreadStore(id);
+  };
 
   const handleOpenSpread = async (spreadId: any) => {
     if (spreadId !== 'celtic') {
