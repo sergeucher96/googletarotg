@@ -1,6 +1,7 @@
 import { ArrowRight, Calendar, Check, Compass, Moon, Sparkles, Star, X } from 'lucide-react';
 import { useMemo, useState, useEffect } from 'react';
 import ConstellationMap from '../components/ConstellationMap';
+import LunarCalendar from '../components/LunarCalendar';
 import FlipCard from '../components/FlipCard';
 import {
   ZODIAC_SIGNS,
@@ -314,6 +315,8 @@ export default function AstrologyPage() {
           </div>
         </div>
       )}
+
+      {astrologySection === 'horoscope' && <LunarCalendar />}
 
       {astrologySection === 'constellations' && (
         <div className="space-y-8">
