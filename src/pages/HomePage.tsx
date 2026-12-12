@@ -162,16 +162,17 @@ export default function HomePage() {
                   : 'Вытянуть карту на сегодня'}
               </p>
             </div>
-            {savedDaily && dailyCard ? (
-              <div className="pointer-events-none absolute right-3 top-1/2 z-20 -translate-y-1/2 rotate-[7deg] drop-shadow-[0_16px_24px_rgba(0,0,0,0.55)]">
-                <TarotCardVisual card={dailyCard} isReversed={savedDaily.isReversed} size="xs" />
-              </div>
-            ) : (
+            {!savedDaily || !dailyCard ? (
               <span className="inline-flex min-h-[36px] shrink-0 items-center rounded-xl bg-[#d9bd91] px-3 py-1.5 text-xs font-semibold text-[#061321]">
                 Открыть
               </span>
-            )}
+            ) : null}
           </div>
+          {savedDaily && dailyCard ? (
+            <div className="pointer-events-none absolute right-3 top-1/2 z-20 -translate-y-1/2 rotate-[7deg] drop-shadow-[0_16px_24px_rgba(0,0,0,0.55)]">
+              <TarotCardVisual card={dailyCard} isReversed={savedDaily.isReversed} size="xs" />
+            </div>
+          ) : null}
         </button>
 
         <button
