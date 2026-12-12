@@ -1,5 +1,5 @@
 import { cardMeanings } from '../data/cardMeanings';
-import { ArrowRight, Gem, SlidersHorizontal, Sparkles, User } from 'lucide-react';
+import { ArrowRight, Gem, SlidersHorizontal, User } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import TarotCardVisual from '../components/TarotCardVisual';
 import DailyInsightModal, { type DailyGuidanceSection } from '../components/DailyInsightModal';
@@ -21,9 +21,6 @@ import {
   DAILY_EMBLEM_IMAGE,
   HERO_BANNER_IMAGE,
   MAGIC_BALL_IMAGE,
-  RITUAL_CANDLE_IMAGE,
-  RITUAL_DO_DONTS_IMAGE,
-  RITUAL_TIPS_IMAGE,
   SPREADS_STILL_LIFE_IMAGE,
   getCardById,
 } from '../data/cards';
@@ -72,39 +69,6 @@ export default function HomePage() {
     setFailedImages((prev) => ({ ...prev, [key]: true }));
   };
 
-  const quickStoryCards: ReadonlyArray<{
-    id: string;
-    label: string;
-    sublabel?: string;
-    image: string;
-    onClick: () => void;
-  }> = [
-    {
-      id: 'daily-card',
-      label: 'Карта дня',
-      sublabel: dailyCard ? dailyCard.name : undefined,
-      image: HERO_BANNER_IMAGE,
-      onClick: () => openSpread('daily'),
-    },
-    {
-      id: 'daily-tips',
-      label: 'Совет дня',
-      image: RITUAL_TIPS_IMAGE,
-      onClick: () => setActiveGuidance('tips'),
-    },
-    {
-      id: 'rituals',
-      label: 'Ритуалы',
-      image: RITUAL_CANDLE_IMAGE,
-      onClick: () => setActiveGuidance('rituals'),
-    },
-    {
-      id: 'do-donts',
-      label: 'Можно и нельзя',
-      image: RITUAL_DO_DONTS_IMAGE,
-      onClick: () => setActiveGuidance('do-donts'),
-    },
-  ];
 
   return (
       <div className="mx-auto flex max-w-4xl flex-col gap-4 pb-4 sm:gap-5">
@@ -255,50 +219,6 @@ export default function HomePage() {
         </button>
       </section>
 
-      {/* Row 1: 4 Framed Visual Daily Story Cards */}
-      <section aria-label="Ежедневные практики" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
-        {quickStoryCards.map((item) => (
-          <button
-            key={item.id}
-            type="button"
-            onClick={item.onClick}
-            className="group relative flex h-28 items-end overflow-hidden rounded-3xl border-[1.5px] border-[#4ec6bc]/80 bg-[#0b2136] p-3 text-left shadow-[0_8px_24px_rgba(0,0,0,0.3)] transition-transform duration-200 hover:-translate-y-0.5 hover:border-[#78dfd6] sm:h-36 sm:p-3.5"
-          >
-            {!failedImages[item.id] ? (
-              <img
-                src={item.image}
-                alt={item.label}
-                referrerPolicy="no-referrer"
-                onError={() => markImageFailed(item.id)}
-                className="pointer-events-none absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-              />
-            ) : (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#0f2c44] to-[#061321]"
-              >
-                <Sparkles className="h-5 w-5 text-[#4ec6bc]/60" />
-              </div>
-            )}
-
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05111d]/95 via-[#05111d]/35 to-transparent"
-            />
-
-            <div className="relative z-10 min-w-0">
-              {item.sublabel && (
-                <p className="truncate text-[10px] font-medium text-[#e6ca86] sm:text-[11px]">
-                  {item.sublabel}
-                </p>
-              )}
-              <p className="truncate text-xs font-medium text-[#eaf0f4] sm:text-sm">
-                {item.label}
-              </p>
-            </div>
-          </button>
-        ))}
-      </section>
 
       {/* Row 2: Hero Horoscope Card (Reference Centerpiece) */}
       <section className="relative overflow-hidden rounded-3xl border border-[#18405a] bg-gradient-to-br from-[#0e2942] via-[#0b2136] to-[#061321] p-4 shadow-[0_10px_40px_rgba(0,0,0,0.35)] sm:p-6">
