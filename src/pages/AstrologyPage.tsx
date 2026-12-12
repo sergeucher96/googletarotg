@@ -1,7 +1,6 @@
-import { ArrowRight, Calendar, Check, Compass, Moon, Sparkles, Star, X } from 'lucide-react';
+import { ArrowRight, Calendar, Compass, Moon, Star, X } from 'lucide-react';
 import { useMemo, useState, useEffect } from 'react';
 import ConstellationMap from '../components/ConstellationMap';
-import LunarCalendar from '../components/LunarCalendar';
 import FlipCard from '../components/FlipCard';
 import {
   ZODIAC_SIGNS,
@@ -61,8 +60,6 @@ export default function AstrologyPage() {
   const setZodiacSign = useTarotStore((s) => s.setZodiacSign);
   const birthDate = useTarotStore((s) => s.birthDate);
   const setBirthDate = useTarotStore((s) => s.setBirthDate);
-  const plusInterestRecorded = useTarotStore((s) => s.plusInterestRecorded);
-  const togglePlusInterest = useTarotStore((s) => s.togglePlusInterest);
 
   const [typingBirthInput, setTypingBirthInput] = useState<string | null>(null);
   const [birthDateError, setBirthDateError] = useState<string | null>(null);
@@ -315,8 +312,6 @@ export default function AstrologyPage() {
           </div>
         </div>
       )}
-
-      {astrologySection === 'horoscope' && <LunarCalendar />}
 
       {astrologySection === 'constellations' && (
         <div className="space-y-8">
@@ -586,42 +581,6 @@ export default function AstrologyPage() {
         </div>
       )}
 
-      {/* Clean Membership / Future Monetization Architecture */}
-      <section className="rounded-2xl border border-[#1e4d69] bg-gradient-to-br from-[#0e2942] via-[#0b2136] to-[#061321] p-6 sm:p-8">
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-center">
-          <div className="max-w-2xl space-y-2.5">
-            <div className="flex items-center gap-2 text-xs font-semibold text-[#d9bd91]">
-              <Sparkles className="h-4 w-4" />
-              <span>Клуб Аркана Плюс</span>
-            </div>
-            <h2 className="font-display text-2xl font-semibold text-[#f0e5d2] sm:text-3xl">
-              Персональный астро-таро календарь и совместимость
-            </h2>
-            <p className="text-sm leading-relaxed text-[#b8aec0]">
-              Сейчас открыты ежедневный гороскоп, атлас созвездий и расчёт трёх личных Арканов. В расширенном доступе появятся: годовой прогноз по месяцам, синастрия совместимости двух дат и углублённые авторские разборы раскладов.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={togglePlusInterest}
-            className={`inline-flex min-h-[46px] shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-xl px-5 py-3 text-sm font-semibold transition-colors ${
-              plusInterestRecorded
-                ? 'border border-[#d9bd91] bg-[#d9bd91]/15 text-[#d9bd91]'
-                : 'bg-[#d9bd91] text-[#061321] hover:bg-[#ead5a9]'
-            }`}
-          >
-            {plusInterestRecorded ? (
-              <>
-                <Check className="h-4 w-4" />
-                Вы в списке раннего доступа
-              </>
-            ) : (
-              'Получить ранний доступ'
-            )}
-          </button>
-        </div>
-      </section>
     </section>
   );
 }
