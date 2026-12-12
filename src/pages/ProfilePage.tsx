@@ -466,7 +466,7 @@ export default function ProfilePage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => openAstrology('constellations', zodiac.id)}
+                    onClick={() => openAstrology('horoscope', zodiac.id)}
                     className="text-[#9b91a4] transition-colors hover:text-[#f0e5d2]"
                   >
                     Созвездие на карте неба
