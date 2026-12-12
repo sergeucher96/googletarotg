@@ -189,7 +189,8 @@ export default function HomePage() {
           />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05111d]/95 via-[#05111d]/45 to-transparent" />
           <div className="relative z-10 w-full p-4 sm:p-5">
-            <p className="font-display text-xl font-semibold text-[#f0e5d2] sm:text-2xl">
+            <p className="font-display text-2xl font-semibold text-[#f0e5d2]">Гороскоп</p>
+            <p className="mt-0.5 text-xs text-[#d7e3ea] sm:text-sm">
               {horoscope.sign.symbol} {horoscope.sign.name} · {formatRussianDate(todayIso)}
             </p>
           </div>
