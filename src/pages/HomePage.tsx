@@ -18,6 +18,7 @@ import {
   getZodiacSignById,
 } from '../data/astrology';
 import {
+  DAILY_EMBLEM_IMAGE,
   HERO_BANNER_IMAGE,
   MAGIC_BALL_IMAGE,
   RITUAL_CANDLE_IMAGE,
@@ -107,7 +108,7 @@ export default function HomePage() {
 
   return (
       <div className="mx-auto flex max-w-4xl flex-col gap-4 pb-4 sm:gap-5">
-      <div className="relative overflow-hidden rounded-3xl border border-[#d9bd91]/50 bg-[#0b2136] p-5 shadow-[0_10px_40px_rgba(0,0,0,0.35)] sm:p-6">
+      <div className="relative hidden overflow-hidden rounded-3xl border border-[#d9bd91]/50 bg-[#0b2136] p-5 shadow-[0_10px_40px_rgba(0,0,0,0.35)] sm:p-6">
         <img
           src={HERO_BANNER_IMAGE}
           alt=""
@@ -172,6 +173,87 @@ export default function HomePage() {
           <span className="hidden sm:inline">Аркана Плюс</span>
         </button>
       </div>
+
+      <section aria-label="Главные разделы" className="space-y-3">
+        <button
+          type="button"
+          onClick={() => openSpread('daily')}
+          className="group relative flex min-h-[120px] w-full items-end overflow-hidden rounded-3xl border border-[#d9bd91]/50 bg-[#0b2136] text-left shadow-[0_10px_40px_rgba(0,0,0,0.35)] transition-transform duration-200 hover:-translate-y-0.5 sm:min-h-[140px]"
+        >
+          <img
+            src={DAILY_EMBLEM_IMAGE}
+            alt=""
+            aria-hidden="true"
+            referrerPolicy="no-referrer"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-50 transition-transform duration-500 group-hover:scale-105"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05111d]/95 via-[#05111d]/45 to-transparent" />
+          <div className="relative z-10 flex w-full items-end justify-between gap-3 p-4 sm:p-5">
+            <div className="min-w-0">
+              <p className="font-display text-2xl font-semibold text-[#f0e5d2]">Карта дня</p>
+              <p className="mt-0.5 truncate text-xs text-[#d7e3ea] sm:text-sm">
+                {savedDaily && dailyCard
+                  ? `${dailyCard.name} · ${savedDaily.isReversed ? 'перевёрнута' : 'прямая'}`
+                  : 'Вытянуть карту на сегодня'}
+              </p>
+            </div>
+            {savedDaily && dailyCard ? (
+              <TarotCardVisual card={dailyCard} isReversed={savedDaily.isReversed} size="sm" />
+            ) : (
+              <span className="inline-flex min-h-[36px] shrink-0 items-center rounded-xl bg-[#d9bd91] px-3 py-1.5 text-xs font-semibold text-[#061321]">
+                Открыть
+              </span>
+            )}
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => openAstrology('horoscope')}
+          className="group relative flex min-h-[120px] w-full items-end overflow-hidden rounded-3xl border border-[#18405a] bg-[#0b2136] text-left shadow-[0_10px_40px_rgba(0,0,0,0.35)] transition-transform duration-200 hover:-translate-y-0.5 sm:min-h-[140px]"
+        >
+          <img
+            src={HERO_BANNER_IMAGE}
+            alt=""
+            aria-hidden="true"
+            referrerPolicy="no-referrer"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-45 transition-transform duration-500 group-hover:scale-105"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05111d]/95 via-[#05111d]/45 to-transparent" />
+          <div className="relative z-10 w-full p-4 sm:p-5">
+            <p className="font-display text-2xl font-semibold text-[#f0e5d2]">Гороскоп</p>
+            <p className="mt-0.5 truncate text-xs text-[#d7e3ea] sm:text-sm">
+              {horoscope.sign.symbol} {horoscope.sign.name} · {horoscope.focusLine}
+            </p>
+          </div>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => navigateToTab('spreads')}
+          className="group relative flex min-h-[120px] w-full items-end overflow-hidden rounded-3xl border border-[#18405a] bg-[#0b2136] text-left shadow-[0_10px_40px_rgba(0,0,0,0.35)] transition-transform duration-200 hover:-translate-y-0.5 sm:min-h-[140px]"
+        >
+          <img
+            src={SPREADS_STILL_LIFE_IMAGE}
+            alt=""
+            aria-hidden="true"
+            referrerPolicy="no-referrer"
+            className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-45 transition-transform duration-500 group-hover:scale-105"
+          />
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05111d]/95 via-[#05111d]/45 to-transparent" />
+          <div className="relative z-10 flex w-full items-end justify-between gap-3 p-4 sm:p-5">
+            <div className="min-w-0">
+              <p className="font-display text-2xl font-semibold text-[#f0e5d2]">Все расклады</p>
+              <p className="mt-0.5 truncate text-xs text-[#d7e3ea] sm:text-sm">
+                Любовь, вопрос, карьера, время и Кельтский крест
+              </p>
+            </div>
+            <span className="inline-flex min-h-[36px] shrink-0 items-center rounded-xl bg-[#d9bd91] px-3 py-1.5 text-xs font-semibold text-[#061321]">
+              Открыть
+            </span>
+          </div>
+        </button>
+      </section>
 
       {/* Row 1: 4 Framed Visual Daily Story Cards */}
       <section aria-label="Ежедневные практики" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-3">
@@ -305,7 +387,7 @@ export default function HomePage() {
       <button
         type="button"
         onClick={() => navigateToTab('spreads')}
-        className="group relative flex min-h-[72px] w-full items-center justify-between gap-3 overflow-hidden rounded-3xl border border-[#d9bd91]/50 bg-gradient-to-r from-[#12324a] to-[#0b2136] p-4 text-left shadow-[0_10px_30px_rgba(0,0,0,0.3)] transition-transform duration-200 hover:-translate-y-0.5 sm:p-5"
+        className="group relative hidden min-h-[72px] w-full items-center justify-between gap-3 overflow-hidden rounded-3xl border border-[#d9bd91]/50 bg-gradient-to-r from-[#12324a] to-[#0b2136] p-4 text-left shadow-[0_10px_30px_rgba(0,0,0,0.3)] transition-transform duration-200 hover:-translate-y-0.5 sm:p-5"
       >
         <div>
           <p className="font-display text-lg font-semibold text-[#f0e5d2] sm:text-xl">Все расклады</p>
