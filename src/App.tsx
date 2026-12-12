@@ -36,6 +36,32 @@ const PRELOAD_IMAGES = [
   ...Object.values(SPREAD_BACKDROP_IMAGES),
 ];
 
+import { Component, type ReactNode } from 'react';
+
+class ChunkErrorBoundary extends Component<{ children: ReactNode }, { hasError: boolean }> {
+  state = { hasError: false };
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+  componentDidCatch() {
+    const key = 'chunk-reload-attempted';
+    if (!sessionStorage.getItem(key)) {
+      sessionStorage.setItem(key, '1');
+      window.location.reload();
+    }
+  }
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3">
+          <p className="text-sm text-[#d7e3ea]">Загрузка устарела, обновляем…</p>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
@@ -165,7 +191,8 @@ export default function App() {
             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
           >
-            <Suspense
+            <ChunkErrorBoundary>
+              <Suspense
               fallback={
                 <div className="flex min-h-[40vh] items-center justify-center">
                   <div className="h-10 w-10 animate-spin rounded-full border-4 border-[#e6ca86]/30 border-t-[#e6ca86]" />
@@ -173,7 +200,8 @@ export default function App() {
               }
             >
               {renderContent()}
-            </Suspense>
+              </Suspense>
+            </ChunkErrorBoundary>
           </motion.div>
         </AnimatePresence>
       </main>
