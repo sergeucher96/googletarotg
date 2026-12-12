@@ -221,7 +221,7 @@ export default function HomePage() {
 
 
       {/* Row 2: Hero Horoscope Card (Reference Centerpiece) */}
-      <section className="relative overflow-hidden rounded-3xl border border-[#18405a] bg-gradient-to-br from-[#0e2942] via-[#0b2136] to-[#061321] p-4 shadow-[0_10px_40px_rgba(0,0,0,0.35)] sm:p-6">
+      <section className="relative hidden overflow-hidden rounded-3xl border border-[#18405a] bg-gradient-to-br from-[#0e2942] via-[#0b2136] to-[#061321] p-4 shadow-[0_10px_40px_rgba(0,0,0,0.35)] sm:p-6">
         <CardCornerWave />
 
         <div className="relative z-10 space-y-4">
@@ -320,7 +320,7 @@ export default function HomePage() {
       </button>
 
       {/* Row 3: Readings Section (Tarot + Magic Ball) */}
-      <section className="space-y-3">
+      <section className="hidden space-y-3">
         <div className="flex items-baseline justify-between gap-4 border-b border-[#18405a] pb-2">
           <h2 className="font-display text-lg font-medium text-[#d7e3ea] sm:text-2xl">
             Гадания
@@ -419,7 +419,7 @@ export default function HomePage() {
       </section>
 
       {/* Row 4: NATAL CHART Card */}
-      <section className="relative overflow-hidden rounded-2xl border border-[#18405a] bg-[#0b2136] p-4 sm:p-5">
+      <section className="relative hidden overflow-hidden rounded-2xl border border-[#18405a] bg-[#0b2136] p-4 sm:p-5">
         <CardCornerWave />
 
         <div className="relative z-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
