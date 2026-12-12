@@ -1,4 +1,4 @@
-﻿import { ArrowRight, Calendar, Moon, X } from 'lucide-react';
+﻿import { ArrowRight, Calendar, X } from 'lucide-react';
 import { useMemo, useState, useEffect } from 'react';
 import ConstellationMap from '../components/ConstellationMap';
 import FlipCard from '../components/FlipCard';
@@ -53,7 +53,6 @@ export default function AstrologyPage() {
   const selectedConstellationId = useNavigationStore((s) => s.selectedConstellationId);
   const setSelectedConstellationId = useNavigationStore((s) => s.setSelectedConstellationId);
   const openCardInDeck = useNavigationStore((s) => s.openCardInDeck);
-  const openSpread = useNavigationStore((s) => s.openSpread);
 
   const zodiacSign = useTarotStore((s) => s.zodiacSign);
   const setZodiacSign = useTarotStore((s) => s.setZodiacSign);
@@ -274,16 +273,6 @@ export default function AstrologyPage() {
                 </p>
               </div>
 
-              <div className="flex flex-wrap gap-3 pt-1">
-                <button
-                  type="button"
-                  onClick={() => openSpread(horoscope.sign.recommendedSpreadId)}
-                  className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#d9bd91] px-5 py-2.5 text-sm font-semibold text-[#061321] transition-colors hover:bg-[#ead5a9]"
-                >
-                  Сделать тематический расклад
-                  <ArrowRight className="h-4 w-4" />
-                </button>
-              </div>
             </div>
           </div>
 
@@ -306,14 +295,6 @@ export default function AstrologyPage() {
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => openSpread(lunar.recommendedSpreadId)}
-              className="inline-flex min-h-[44px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-[#1e4d69] bg-[#071726] px-4 py-2.5 text-xs font-semibold text-[#f0e5d2] transition-colors hover:border-[#d9bd91]/60 hover:text-[#d9bd91]"
-            >
-              <Moon className="h-3.5 w-3.5 text-[#d9bd91]" />
-              Расклад по фазе Луны
-            </button>
           </div>
         </div>
       )}
