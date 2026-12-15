@@ -31,6 +31,7 @@ interface TarotState {
   setZodiacSign: (sign: ZodiacSignId) => void;
   setBirthDate: (birthDate: string | null) => void;
   togglePlusInterest: () => void;
+  resetStreak: () => void;
   getTodayDailyCard: () => SavedDailyCard | null;
   pickDailyCard: (drawn: DrawnCard) => SavedDailyCard;
   drawDailyCard: () => SavedDailyCard;
@@ -146,10 +147,12 @@ export const useTarotStore = create<TarotState>()(
           zodiacSign: birthDate ? getZodiacSignByDate(birthDate) : state.zodiacSign,
         })),
 
-      togglePlusInterest: () =>
-        set((state) => ({
-          plusInterestRecorded: !state.plusInterestRecorded,
-        })),
+  togglePlusInterest: () =>
+    set((state) => ({
+      plusInterestRecorded: !state.plusInterestRecorded,
+    })),
+
+  resetStreak: () => set({ streakDays: 0 }),
 
       getTodayDailyCard: () => {
         const current = get().dailyCard;

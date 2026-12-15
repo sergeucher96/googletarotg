@@ -43,6 +43,7 @@ export default function HomePage() {
   const birthDate = useTarotStore((s) => s.birthDate);
   const getTodayDailyCard = useTarotStore((s) => s.getTodayDailyCard);
   const streakDays = useTarotStore((s) => s.streakDays);
+  const resetStreak = useTarotStore((s) => s.resetStreak);
 
   const todayIso = getTodayIsoDate();
   const dailyCardState = useTarotStore((s) => s.dailyCard);
@@ -54,6 +55,20 @@ export default function HomePage() {
     () => getDailyRitualGuidance(zodiacSign, lunar),
     [zodiacSign, lunar],
   );
+
+  const handleOpenFreeCeltic = async () => {
+    const tg = (window as any).Telegram?.WebApp;
+    const userId = tg?.initDataUnsafe?.user?.id;
+    if (userId) {
+      await fetch('https://tgtaro-roan.vercel.app/api/entitlement', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId, action: 'useFree' }),
+      }).catch(() => {});
+    }
+    resetStreak();
+    openSpread('celtic');
+  };
 
   const shadowSignA = getZodiacSignById(horoscope.sign.shadowSigns[0]);
   const shadowSignB = getZodiacSignById(horoscope.sign.shadowSigns[1]);
@@ -242,6 +257,16 @@ export default function HomePage() {
             style={{ width: `${Math.min(100, (streakDays / 7) * 100)}%` }}
           />
         </div>
+        {streakDays >= 7 && (
+          <button
+            type="button"
+            onClick={handleOpenFreeCeltic}
+            className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#d9bd91]/30 bg-[#061321]/75 px-5 py-2.5 text-xs font-semibold text-[#d9bd91] transition-colors hover:bg-[#d9bd91] hover:text-[#061321]"
+          >
+            <Gem className="h-4 w-4" />
+            Расклад кельский крест
+          </button>
+        )}
       </section>
 
       {/* Row 2: Hero Horoscope Card (Reference Centerpiece) */}
