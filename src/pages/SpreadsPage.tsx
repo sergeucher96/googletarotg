@@ -1,18 +1,19 @@
 import { ArrowRight, Sparkles } from 'lucide-react';
 import { useState } from 'react';
+import { useLanguage, t, type UiKey } from '../i18n';
+import { useLocalizedData } from '../i18n/useLocalizedData';
 import { SPREADS_STILL_LIFE_IMAGE, SPREAD_BACKDROP_IMAGES } from '../data/cards';
-import { SPREAD_DEFINITIONS } from '../data/spreads';
 import { useNavigationStore } from '../store/useNavigationStore';
 import { useTarotStore } from '../store/useTarotStore';
 import { trackEvent } from '../services/analytics';
 import type { SpreadCategory, SpreadId } from '../types/tarot';
 
-const CATEGORY_TABS: ReadonlyArray<{ id: SpreadCategory; label: string }> = [
-  { id: 'all', label: 'Все' },
-  { id: 'love', label: 'Отношения' },
-  { id: 'career', label: 'Финансы' },
-  { id: 'growth', label: 'Развитие' },
-  { id: 'question', label: 'Вопрос' },
+const CATEGORY_TABS: ReadonlyArray<{ id: SpreadCategory; labelKey: UiKey }> = [
+  { id: 'all', labelKey: 'spreads.all' },
+  { id: 'love', labelKey: 'spreads.love' },
+  { id: 'career', labelKey: 'spreads.career' },
+  { id: 'growth', labelKey: 'spreads.growth' },
+  { id: 'question', labelKey: 'spreads.question' },
 ];
 
 interface SpreadListRowProps {
@@ -109,6 +110,8 @@ export default function SpreadsPage() {
   const setSpreadCategoryFilter = useNavigationStore((s) => s.setSpreadCategoryFilter);
   const openSpreadStore = useNavigationStore((s) => s.openSpread);
   const streakDays = useTarotStore((s) => s.streakDays);
+  const { language } = useLanguage();
+  const { spreads: localizedSpreads } = useLocalizedData();
   const openSpread = (id: any) => {
     trackEvent('spread_start');
     openSpreadStore(id);
@@ -123,9 +126,9 @@ export default function SpreadsPage() {
         try {
           await ad.show();
         } catch {
-          setAdLoading(false);
-          alert('Реклама не просмотрена');
-          return;
+        setAdLoading(false);
+        alert(t('spreads.adsNotViewed', language));
+        return;
         }
         setAdLoading(false);
       }
@@ -176,14 +179,14 @@ export default function SpreadsPage() {
         }
       });
     } else {
-      alert('Не удалось создать счёт');
+      alert(t('spreads.invoiceError', language));
     }
   };
 
-  const visibleSpreads =
+    const visibleSpreads =
     spreadCategoryFilter === 'all' || spreadCategoryFilter === 'daily'
-      ? SPREAD_DEFINITIONS
-      : SPREAD_DEFINITIONS.filter((spread) => spread.category === spreadCategoryFilter);
+      ? localizedSpreads
+      : localizedSpreads.filter((spread) => spread.category === spreadCategoryFilter);
 
   const showDaily = spreadCategoryFilter === 'all' || spreadCategoryFilter === 'daily';
   const totalShown = visibleSpreads.length + (showDaily ? 1 : 0);
@@ -193,13 +196,13 @@ export default function SpreadsPage() {
       <header className="flex items-center justify-between gap-4 border-b border-[#18405a] pb-4">
         <div className="space-y-1">
           <p className="text-xs font-medium tracking-wider text-[#d9bd91]">
-            Каталог раскладов
+            {t('spreads.title', language)}
           </p>
           <h1 className="font-display text-2xl font-semibold text-[#f0e5d2] sm:text-3xl">
-            Выбери структуру для вопроса
+            {t('spreads.heading', language)}
           </h1>
           <p className="max-w-xl text-xs text-[#9cb1c0] sm:text-sm">
-            От быстрой карты дня до Кельтского креста — каждый расклад сохраняется в истории.
+            {t('spreads.subtitle', language)}
           </p>
         </div>
 
@@ -241,14 +244,14 @@ export default function SpreadsPage() {
                     : 'text-[#9cb1c0] hover:text-[#f0e5d2]'
                 }`}
               >
-                {tab.label}
+                {t(tab.labelKey, language)}
               </button>
             );
           })}
         </div>
 
         <span className="font-mono-nums text-xs text-[#8ea5b6]">
-          Доступно: {totalShown}
+          {t('spreads.available', language)}: {totalShown}
         </span>
       </div>
 
@@ -257,10 +260,10 @@ export default function SpreadsPage() {
           <SpreadListRow
             spreadId="daily"
             number="00"
-            meta="Ежедневный фокус · 1 карта · ~1 мин · Для любого уровня"
-            title="Карта дня"
-            description="Главная энергия сегодняшнего дня, ориентация карты и практический совет."
-            actionLabel="Открыть"
+            meta={t('spreads.dailyMeta', language)}
+            title={t('spreads.daily', language)}
+            description={t('spreads.dailyDesc', language)}
+            actionLabel={t('spreads.open', language)}
             featured
             onOpen={handleOpenSpread}
           />
@@ -271,14 +274,7 @@ export default function SpreadsPage() {
             .slice(0, 4)
             .map((pos) => pos.title)
             .join(' · ');
-          const pacingLabel =
-            spread.cardCount <= 1
-              ? '~1 мин · Простой'
-              : spread.cardCount <= 3
-                ? '~3 мин · Для новичка'
-                : spread.cardCount <= 5
-                  ? '~5 мин · Подробный'
-                  : '~8 мин · Глубокий разбор';
+          const pacingLabel = `${t('common.minutesShort', language)} · ${spread.cardCount}`;
 
           return (
             <SpreadListRow
@@ -286,12 +282,16 @@ export default function SpreadsPage() {
               spreadId={spread.id}
               number={spread.number}
               meta={`${spread.categoryLabel} · ${spread.cardCount} карт · ${pacingLabel}${
-                spread.requiresQuestion ? ' · С вопросом' : ''
+                spread.requiresQuestion ? ` · ${t('common.questions', language)}` : ''
               }`}
               title={spread.title}
               description={spread.description}
               positionsSummary={`${positionPreview}${spread.positions.length > 4 ? ' …' : ''}`}
-              actionLabel={spread.id === 'celtic' ? 'Начать ⭐' : 'Начать 📺'}
+              actionLabel={
+                spread.id === 'celtic'
+                  ? `${t('common.start', language)} ⭐`
+                  : `${t('common.start', language)} 📺`
+              }
               onOpen={handleOpenSpread}
             />
           );
@@ -300,7 +300,7 @@ export default function SpreadsPage() {
       {adLoading && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60">
           <div className="h-12 w-12 animate-spin rounded-full border-4 border-[#e6ca86]/30 border-t-[#e6ca86]" />
-          <span className="ml-3 text-sm text-[#e6ca86]">Загрузка рекламы…</span>
+          <span className="ml-3 text-sm text-[#e6ca86]">{t('spreads.adsLoading', language)}</span>
         </div>
       )}
     </section>

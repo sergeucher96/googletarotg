@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import { useMemo, useState, useEffect } from 'react';
+import { useLanguage, t, SUPPORTED, type Language } from '../i18n';
 import TarotCardVisual from '../components/TarotCardVisual';
 import {
   calculateBirthArcana,
@@ -47,6 +48,7 @@ export default function ProfilePage() {
   const navigateToTab = useNavigationStore((s) => s.navigateToTab);
   const openCardInDeck = useNavigationStore((s) => s.openCardInDeck);
   const openAstrology = useNavigationStore((s) => s.openAstrology);
+  const { language, setLanguage } = useLanguage();
 
   const zodiac = useMemo(() => getZodiacSignById(zodiacSign), [zodiacSign]);
   const birthProfile = useMemo(
@@ -399,6 +401,21 @@ export default function ProfilePage() {
                 <Edit3 className="h-3.5 w-3.5" />
                 Редактировать профиль
               </button>
+
+              <div className="flex items-center gap-2">
+                <label className="text-xs text-[#9b91a4] hidden sm:block">{t('profile.language', language)}</label>
+                <select
+                  value={language}
+                  onChange={(event) => setLanguage(event.target.value as Language)}
+                  className="min-h-[36px] rounded-xl border border-[#1e4d69] bg-[#071726] px-3 py-1 text-xs font-medium text-[#f0e5d2] transition-colors focus:border-[#4ec6bc] focus:outline-none"
+                >
+                  {SUPPORTED.map((lang) => (
+                    <option key={lang} value={lang}>
+                      {lang === 'ru' ? t('profile.languageRu', language) : lang === 'en' ? t('profile.languageEn', language) : t('profile.languageEs', language)}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
 
             {birthProfile && birthCard && soulCard && yearCard ? (

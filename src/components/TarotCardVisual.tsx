@@ -1,5 +1,7 @@
 import { useState } from 'react';
-import { CARD_BACK_IMAGE, SUIT_LABELS } from '../data/cards';
+import { useLanguage, t } from '../i18n';
+import { useLocalizedData } from '../i18n/useLocalizedData';
+import { CARD_BACK_IMAGE } from '../data/cards';
 import type { TarotCard } from '../types/tarot';
 import ArcanaArtwork from './ArcanaArtwork';
 
@@ -25,10 +27,15 @@ export default function TarotCardVisual({
   size = 'md',
   className = '',
 }: TarotCardVisualProps) {
+  const { language } = useLanguage();
+  const { cards, suitLabels } = useLocalizedData();
   const [backImgError, setBackImgError] = useState(false);
   const sizeClass = SIZE_CLASSES[size];
 
-  if (faceDown || !card) {
+  const localizedCard = card ? (cards.find((c) => c.id === card.id) ?? card) : undefined;
+  const localizedName = localizedCard?.name ?? card?.name ?? '';
+
+  if (faceDown || !card || !localizedCard) {
     return (
       <div
         className={`relative overflow-hidden border border-[#6e5a42]/80 bg-[#14121b] shadow-[0_12px_28px_rgba(0,0,0,0.5)] select-none ${sizeClass} ${className}`}
@@ -60,8 +67,12 @@ export default function TarotCardVisual({
 
   const isCompact = size === 'xs';
   const isSmall = size === 'sm';
-  const isMajor = card.arcana === 'major';
-  const suitCaption = isMajor ? 'Аркан' : card.suit ? SUIT_LABELS[card.suit] : '';
+  const isMajor = localizedCard.arcana === 'major';
+  const suitCaption = isMajor
+    ? t('deck.major', language)
+    : localizedCard.suit
+      ? suitLabels[localizedCard.suit] ?? ''
+      : '';
 
   return (
     <div
@@ -113,7 +124,7 @@ export default function TarotCardVisual({
                 isSmall ? 'text-[11px] leading-tight' : 'text-xs sm:text-sm'
               }`}
             >
-              {card.name}
+              {localizedName}
             </p>
           </div>
         )}

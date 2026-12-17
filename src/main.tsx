@@ -4,6 +4,7 @@ import App from './App.tsx';
 import './index.css';
 import { validateCardDatabase } from './services/validateDeck.ts';
 import { initTelegramWebApp } from './services/telegramService.ts';
+import { LanguageProvider } from './i18n/LanguageProvider.tsx';
 initTelegramWebApp();
 
 if (import.meta.env.DEV) {
@@ -21,6 +22,8 @@ if ('serviceWorker' in navigator) {
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App />
+    <LanguageProvider>
+      <App />
+    </LanguageProvider>
   </StrictMode>,
 );
