@@ -1,6 +1,7 @@
 import { ArrowRight, BookOpen, Check, ChevronDown, ChevronUp, Copy, Trash2 } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useMemo, useState } from 'react';
+import { useLanguage, t } from '../i18n';
 import TarotCardVisual from '../components/TarotCardVisual';
 import { getCardById } from '../data/cards';
 import { cardMeanings } from '../data/cardMeanings';
@@ -9,18 +10,19 @@ import { useNavigationStore } from '../store/useNavigationStore';
 import { useTarotStore } from '../store/useTarotStore';
 import type { SpreadHistoryEntry, SpreadId } from '../types/tarot';
 
-const HISTORY_FILTERS: ReadonlyArray<{ id: 'all' | SpreadId; label: string }> = [
-  { id: 'all', label: 'Все записи' },
-  { id: 'daily', label: 'Карта дня' },
-  { id: 'love', label: 'Любовь' },
-  { id: 'question', label: 'Вопрос' },
-  { id: 'career', label: 'Карьера' },
-  { id: 'time', label: 'Время' },
-  { id: 'celtic', label: 'Большой расклад' },
+const HISTORY_FILTERS: ReadonlyArray<{ id: 'all' | SpreadId; labelKey: string }> = [
+  { id: 'all', labelKey: 'history.all' },
+  { id: 'daily', labelKey: 'history.daily' },
+  { id: 'love', labelKey: 'history.love' },
+  { id: 'question', labelKey: 'history.question' },
+  { id: 'career', labelKey: 'history.career' },
+  { id: 'time', labelKey: 'history.time' },
+  { id: 'celtic', labelKey: 'history.celtic' },
 ];
 
 export default function HistoryPage() {
   const shouldReduceMotion = useReducedMotion();
+  const { language } = useLanguage();
   const history = useTarotStore((s) => s.history);
   const deleteReading = useTarotStore((s) => s.deleteReading);
   const clearHistory = useTarotStore((s) => s.clearHistory);
@@ -41,14 +43,14 @@ export default function HistoryPage() {
 
   const handleCopyEntry = async (entry: SpreadHistoryEntry) => {
     const lines = [
-      `${entry.spreadTitle} — ${formatRussianDateTime(entry.completedAt)}`,
-      entry.question ? `Вопрос: ${entry.question}` : '',
+      `${entry.spreadTitle} — ${formatRussianDateTime(entry.completedAt, language)}`,
+      entry.question ? `${t('history.question', language)}: ${entry.question}` : '',
       '',
       ...entry.cards.map((drawn, idx) => {
         const card = getCardById(drawn.cardId);
-        return `${idx + 1}. ${card?.name ?? 'Карта'} (${drawn.isReversed ? 'перевёрнутая' : 'прямая'})`;
+        return `${idx + 1}. ${card?.name ?? t('deck.noCards', language)} (${drawn.isReversed ? t('common.reversed', language) : t('common.upright', language)})`;
       }),
-      entry.note?.trim() ? `\nЗаметка: ${entry.note.trim()}` : '',
+      entry.note?.trim() ? `\n${t('history.note', language)}: ${entry.note.trim()}` : '',
     ].filter(Boolean);
 
     try {
@@ -64,12 +66,12 @@ export default function HistoryPage() {
     <section className="space-y-5 pb-6">
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#18405a] pb-4">
         <div className="space-y-1">
-          <p className="text-xs font-medium tracking-wider text-[#d9bd91]">Личный дневник</p>
+          <p className="text-xs font-medium tracking-wider text-[#d9bd91]">{t('history.title', language)}</p>
           <h1 className="font-display text-2xl font-semibold text-[#f0e5d2] sm:text-3xl">
-            История раскладов
+            {t('history.heading', language)}
           </h1>
           <p className="max-w-xl text-xs text-[#9cb1c0] sm:text-sm">
-            Все завершённые расклады и карты дня с возможностью оставлять собственные заметки и возвращаться к картам.
+            {t('history.subtitle', language)}
           </p>
         </div>
 
@@ -85,14 +87,14 @@ export default function HistoryPage() {
                   }}
                   className="min-h-[38px] rounded-lg border border-red-400/50 bg-red-500/15 px-3 py-1.5 text-xs font-semibold text-red-200 transition-colors hover:bg-red-500/25"
                 >
-                  Подтвердить очистку
+                  {t('history.confirmClear', language)}
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmClear(false)}
                   className="min-h-[38px] rounded-lg border border-[#1e4d69] px-3 py-1.5 text-xs font-medium text-[#9cb1c0] hover:text-[#f0e5d2]"
                 >
-                  Отмена
+                  {t('history.cancel', language)}
                 </button>
               </>
             ) : (
@@ -102,7 +104,7 @@ export default function HistoryPage() {
                 className="inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-[#1e4d69] px-3 py-1.5 text-xs font-medium text-[#9cb1c0] transition-colors hover:border-red-400/40 hover:text-red-200"
               >
                 <Trash2 className="h-3.5 w-3.5" />
-                Очистить историю
+                {t('history.clear', language)}
               </button>
             )}
           </div>
@@ -131,14 +133,14 @@ export default function HistoryPage() {
                       : 'text-[#9cb1c0] hover:text-[#f0e5d2]'
                   }`}
                 >
-                  {item.label}
+                    {t(item.labelKey, language)}
                 </button>
               );
             })}
           </div>
 
           <span className="font-mono-nums text-xs text-[#8ea5b6]">
-            Записей: {filteredHistory.length}
+            {t('history.entries', language)}: {filteredHistory.length}
           </span>
         </div>
       )}
@@ -150,12 +152,12 @@ export default function HistoryPage() {
           </div>
           <div className="max-w-md space-y-1.5">
             <h2 className="font-display text-2xl font-semibold text-[#f0e5d2]">
-              {history.length === 0 ? 'История пока пуста' : 'Нет записей в этом фильтре'}
+              {history.length === 0 ? t('history.empty', language) : t('history.emptyFilter', language)}
             </h2>
             <p className="text-xs leading-relaxed text-[#9cb1c0] sm:text-sm">
               {history.length === 0
-                ? 'Когда ты вытянешь карту дня или завершишь любой расклад, он появится здесь с карточками и личными заметками.'
-                : 'Попробуй выбрать другой тип расклада.'}
+                ? t('history.emptyHint', language)
+                : t('history.emptyFilterHint', language)}
             </p>
           </div>
           {history.length === 0 && (
@@ -164,7 +166,7 @@ export default function HistoryPage() {
               onClick={() => navigateToTab('spreads')}
               className="inline-flex min-h-[42px] items-center gap-2 rounded-xl bg-[#d9bd91] px-5 py-2 text-sm font-semibold text-[#061321] transition-colors hover:bg-[#ead5a9]"
             >
-              Перейти к раскладам
+              {t('history.goToSpreads', language)}
               <ArrowRight className="h-4 w-4" />
             </button>
           )}
@@ -183,16 +185,16 @@ export default function HistoryPage() {
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2 text-xs text-[#9b91a4]">
                       <span className="font-mono-nums text-[#d9bd91]">
-                        {formatRussianDateTime(entry.completedAt)}
+                        {formatRussianDateTime(entry.completedAt, language)}
                       </span>
                       <span aria-hidden="true">·</span>
-                      <span className="font-mono-nums">{entry.cards.length} карт</span>
+                      <span className="font-mono-nums">{entry.cards.length} {t('common.cards', language)}</span>
                     </div>
                     <h2 className="font-display text-2xl font-semibold text-[#f0e5d2]">
                       {entry.spreadTitle}
                     </h2>
                     {entry.question && (
-                      <p className="text-sm text-[#b8aec0]">Вопрос: «{entry.question}»</p>
+                      <p className="text-sm text-[#b8aec0]">{t('history.question', language)}: «{entry.question}»</p>
                     )}
                   </div>
 
@@ -206,12 +208,12 @@ export default function HistoryPage() {
                       {isCopied ? (
                         <>
                           <Check className="h-3.5 w-3.5 text-[#d9bd91]" />
-                          <span className="hidden sm:inline text-[#d9bd91]">Скопировано</span>
+                          <span className="hidden sm:inline text-[#d9bd91]">{t('common.copied', language)}</span>
                         </>
                       ) : (
                         <>
                           <Copy className="h-3.5 w-3.5" />
-                          <span className="hidden sm:inline">Копировать</span>
+                          <span className="hidden sm:inline">{t('history.copyEntry', language)}</span>
                         </>
                       )}
                     </button>
@@ -222,7 +224,7 @@ export default function HistoryPage() {
                       aria-expanded={isExpanded}
                       className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#1e4d69] px-3.5 py-2 text-xs font-medium text-[#f0e5d2] transition-colors hover:border-[#d9bd91]/50 hover:text-[#d9bd91]"
                     >
-                      {isExpanded ? 'Свернуть' : 'Подробнее'}
+                      {isExpanded ? t('history.collapse', language) : t('history.expand', language)}
                       {isExpanded ? (
                         <ChevronUp className="h-3.5 w-3.5" />
                       ) : (
@@ -272,7 +274,7 @@ export default function HistoryPage() {
                                   {card.name}
                                 </p>
                                 <p className="text-[11px] text-[#8f8599]">
-                                  {drawn.isReversed ? 'Перевёрн.' : 'Прямая'}
+                                  {drawn.isReversed ? t('common.reversed', language) : t('common.upright', language)}
                                 </p>
                               </div>
                             </button>
@@ -302,20 +304,20 @@ export default function HistoryPage() {
                       </div>
 
                       <div className="space-y-2 border-t border-[#18405a] pt-4">
-                        <label
-                          htmlFor={`note-${entry.id}`}
-                          className="block text-xs font-medium text-[#d9bd91]"
-                        >
-                          Личная заметка к раскладу
-                        </label>
-                        <textarea
-                          id={`note-${entry.id}`}
-                          rows={2}
-                          value={entry.note ?? ''}
-                          onChange={(event) => updateReadingNote(entry.id, event.target.value)}
-                          placeholder="Запиши свои мысли или как проигрались карты позже..."
-                          className="w-full rounded-xl border border-[#18405a] bg-[#071726] px-3.5 py-2.5 text-sm text-[#f0e5d2] placeholder:text-[#6e6478] focus:border-[#d9bd91] focus:outline-none"
-                        />
+                          <label
+                            htmlFor={`note-${entry.id}`}
+                            className="block text-xs font-medium text-[#d9bd91]"
+                          >
+                            {t('history.note', language)}
+                          </label>
+                          <textarea
+                            id={`note-${entry.id}`}
+                            rows={2}
+                            value={entry.note ?? ''}
+                            onChange={(event) => updateReadingNote(entry.id, event.target.value)}
+                            placeholder={t('history.notePlaceholder', language)}
+                            className="w-full rounded-xl border border-[#18405a] bg-[#071726] px-3.5 py-2.5 text-sm text-[#f0e5d2] placeholder:text-[#6e6478] focus:border-[#d9bd91] focus:outline-none"
+                          />
                       </div>
                     </motion.div>
                   )}

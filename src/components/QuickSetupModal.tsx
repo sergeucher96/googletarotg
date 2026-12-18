@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { Calendar, Check, User, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useLanguage, t } from '../i18n';
 import {
   ZODIAC_SIGNS,
   formatIsoToRussianDate,
@@ -67,6 +68,7 @@ function QuickSetupDialog({
   const setUserName = useTarotStore((s) => s.setUserName);
   const setZodiacSign = useTarotStore((s) => s.setZodiacSign);
   const setBirthDate = useTarotStore((s) => s.setBirthDate);
+  const { language } = useLanguage();
 
   const [draftName, setDraftName] = useState(userName);
   const [draftBirthInput, setDraftBirthInput] = useState(() =>
@@ -96,17 +98,17 @@ function QuickSetupDialog({
 
     setDraftBirthInput(formatted);
 
-    if (digits.length === 8) {
-      const iso = parseRussianBirthDateToIso(formatted);
-      if (iso) {
-        setBirthError(null);
-        setDraftZodiac(getZodiacSignByDate(iso));
+      if (digits.length === 8) {
+        const iso = parseRussianBirthDateToIso(formatted);
+        if (iso) {
+          setBirthError(null);
+          setDraftZodiac(getZodiacSignByDate(iso));
+        } else {
+          setBirthError(t('astrology.birthInvalid', language));
+        }
       } else {
-        setBirthError('Проверь корректность даты рождения');
+        setBirthError(null);
       }
-    } else {
-      setBirthError(null);
-    }
   };
 
   const handleSave = () => {
@@ -120,12 +122,12 @@ function QuickSetupDialog({
       setBirthDate(null);
       setZodiacSign(draftZodiac);
     } else if (digits.length < 8) {
-      setBirthError('Введи все 8 цифр даты или оставь поле пустым');
+      setBirthError(t('astrology.birthShort', language));
       return;
     } else {
       const iso = parseRussianBirthDateToIso(draftBirthInput);
       if (!iso) {
-        setBirthError('Проверь корректность даты рождения');
+        setBirthError(t('astrology.birthCorrect', language));
         return;
       }
       setBirthDate(iso);
@@ -154,13 +156,13 @@ function QuickSetupDialog({
             >
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-1">
-                  <p className="text-xs font-medium text-[#4ec6bc]">Быстрая настройка</p>
-                  <h2 className="font-display text-2xl font-semibold text-[#e6ca86] sm:text-3xl">
-                    Настрой прогноз под себя
-                  </h2>
-                  <p className="text-xs text-[#9cb1c0]">
-                    Укажи дату рождения — знак зодиака, гороскоп и личные Арканы подберутся сами.
-                  </p>
+                <p className="text-xs font-medium text-[#4ec6bc]">{t('quicksetup.eyebrow', language)}</p>
+                <h2 className="font-display text-2xl font-semibold text-[#e6ca86] sm:text-3xl">
+                  {t('quicksetup.title', language)}
+                </h2>
+                <p className="text-xs text-[#9cb1c0]">
+                  {t('quicksetup.birth', language)}
+                </p>
                 </div>
 
                 <button
@@ -175,40 +177,40 @@ function QuickSetupDialog({
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <label
-                    htmlFor="quick-setup-name"
-                    className="flex items-center gap-1.5 text-xs font-medium text-[#e6ca86]"
-                  >
-                    <User className="h-3.5 w-3.5" />
-                    Как к тебе обращаться
-                  </label>
-                  <input
-                    id="quick-setup-name"
-                    type="text"
-                    value={draftName}
-                    maxLength={30}
-                    onChange={(event) => setDraftName(event.target.value)}
-                    placeholder="Твоё имя"
-                    className="min-h-[44px] w-full rounded-xl border border-[#1d4a64] bg-[#071726] px-3.5 text-sm text-[#eaf0f4] placeholder:text-[#6b8698] focus:border-[#4ec6bc] focus:outline-none"
-                  />
+                    <label
+                      htmlFor="quick-setup-name"
+                      className="flex items-center gap-1.5 text-xs font-medium text-[#e6ca86]"
+                    >
+                      <User className="h-3.5 w-3.5" />
+                      {t('quicksetup.name', language)}
+                    </label>
+                    <input
+                      id="quick-setup-name"
+                      type="text"
+                      value={draftName}
+                      maxLength={30}
+                      onChange={(event) => setDraftName(event.target.value)}
+                      placeholder={t('quicksetup.namePlaceholder', language)}
+                      className="min-h-[44px] w-full rounded-xl border border-[#1d4a64] bg-[#071726] px-3.5 text-sm text-[#eaf0f4] placeholder:text-[#6b8698] focus:border-[#4ec6bc] focus:outline-none"
+                    />
                 </div>
 
                 <div className="space-y-1.5">
-                  <label
-                    htmlFor="quick-setup-birth"
-                    className="flex items-center gap-1.5 text-xs font-medium text-[#e6ca86]"
-                  >
-                    <Calendar className="h-3.5 w-3.5" />
-                    Дата рождения (необязательно)
-                  </label>
-                  <div className="relative flex items-center">
-                    <input
-                      id="quick-setup-birth"
-                      type="text"
-                      inputMode="numeric"
-                      value={draftBirthInput}
-                      onChange={(event) => handleBirthChange(event.target.value)}
-                      placeholder="ДД.ММ.ГГГГ"
+                    <label
+                      htmlFor="quick-setup-birth"
+                      className="flex items-center gap-1.5 text-xs font-medium text-[#e6ca86]"
+                    >
+                      <Calendar className="h-3.5 w-3.5" />
+                      {t('quicksetup.birth', language)}
+                    </label>
+                    <div className="relative flex items-center">
+                      <input
+                        id="quick-setup-birth"
+                        type="text"
+                        inputMode="numeric"
+                        value={draftBirthInput}
+                        onChange={(event) => handleBirthChange(event.target.value)}
+                        placeholder={t('quicksetup.placeholder', language)}
                       aria-invalid={Boolean(birthError)}
                       className={`font-mono-nums min-h-[44px] w-full rounded-xl border bg-[#071726] pr-9 pl-3.5 text-sm text-[#eaf0f4] placeholder:font-sans placeholder:text-[#6b8698] focus:outline-none ${
                         birthError
@@ -246,7 +248,7 @@ function QuickSetupDialog({
 
               <div className="space-y-2">
                 <p className="text-xs font-medium text-[#9cb1c0]">
-                  Знак зодиака · <span className="text-[#e6ca86]">{activeSignProfile.symbol} {activeSignProfile.name}</span> ({activeSignProfile.dateRange})
+                  {t('quicksetup.sign', language)} · <span className="text-[#e6ca86]">{activeSignProfile.symbol} {activeSignProfile.name}</span> ({activeSignProfile.dateRange})
                 </p>
                 <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
                   {ZODIAC_SIGNS.map((sign) => {
@@ -276,14 +278,14 @@ function QuickSetupDialog({
                   onClick={onClose}
                   className="inline-flex min-h-[42px] items-center rounded-xl border border-[#1d4a64] px-4 py-2 text-xs font-medium text-[#9cb1c0] transition-colors hover:text-[#eaf0f4]"
                 >
-                  Отмена
+                  {t('quicksetup.cancel', language)}
                 </button>
                 <button
                   type="submit"
                   className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#195364] px-5 py-2 text-xs font-semibold text-[#eef7f9] transition-colors hover:bg-[#22697d]"
                 >
                   <Check className="h-4 w-4" />
-                  Применить
+                  {t('quicksetup.apply', language)}
                 </button>
               </div>
       </form>

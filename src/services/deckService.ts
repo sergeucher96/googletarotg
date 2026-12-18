@@ -1,4 +1,5 @@
 import { getCardById, tarotCards } from '../data/cards';
+import { getLanguage } from '../i18n/lang';
 import type { DrawnCard, ResolvedSpreadCard } from '../types/tarot';
 
 export function getTodayIsoDate(): string {
@@ -9,7 +10,13 @@ export function getTodayIsoDate(): string {
   return `${year}-${month}-${day}`;
 }
 
-export function formatRussianDate(isoOrDate: string): string {
+const LOCALE_MAP: Record<string, string> = {
+  ru: 'ru-RU',
+  en: 'en-US',
+  es: 'es-ES',
+};
+
+export function formatRussianDate(isoOrDate: string, language?: string): string {
   const date = isoOrDate.includes('T')
     ? new Date(isoOrDate)
     : (() => {
@@ -21,20 +28,22 @@ export function formatRussianDate(isoOrDate: string): string {
     return isoOrDate;
   }
 
-  return date.toLocaleDateString('ru-RU', {
+  const locale = LOCALE_MAP[language ?? getLanguage()] ?? 'ru-RU';
+  return date.toLocaleDateString(locale, {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
   });
 }
 
-export function formatRussianDateTime(isoString: string): string {
+export function formatRussianDateTime(isoString: string, language?: string): string {
   const date = new Date(isoString);
   if (Number.isNaN(date.getTime())) {
     return isoString;
   }
 
-  return date.toLocaleString('ru-RU', {
+  const locale = LOCALE_MAP[language ?? getLanguage()] ?? 'ru-RU';
+  return date.toLocaleString(locale, {
     day: 'numeric',
     month: 'short',
     year: 'numeric',

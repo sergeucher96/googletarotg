@@ -1,6 +1,7 @@
 import { ArrowLeft, BookOpen, Check, Copy, Heart } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useState } from 'react';
+import { useLanguage, t } from '../i18n';
 import FlipCard from '../components/FlipCard';
 import InteractiveDeckFan from '../components/InteractiveDeckFan';
 import { getCardById } from '../data/cards';
@@ -17,6 +18,7 @@ interface DailyCardPageProps {
 
 export default function DailyCardPage({ onBack }: DailyCardPageProps) {
   const shouldReduceMotion = useReducedMotion();
+  const { language } = useLanguage();
 
   const allowReversedCards = useTarotStore((s) => s.settings.allowReversedCards);
   const dailyCardState = useTarotStore((s) => s.dailyCard);
@@ -52,7 +54,7 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
     const tg = (window as any).Telegram?.WebApp;
     const userId = tg?.initDataUnsafe?.user?.id || 'me';
     const mediaUrl = 'https://raw.githubusercontent.com/sergeucher96/googletarotg/main/src/assets/images/tarot_daily_emblem_1796719912443.jpg';
-    const text = card ? `Карта дня: ${card.name}` : 'Карта дня';
+    const text = card ? t('daily.copy', language, { name: card.name }) : t('daily.title', language);
     const widgetLink = `https://t.me/tarocheck_bot/app?startapp=ref_${userId}`;
     tg?.shareToStory?.(mediaUrl, { text, widget_link: widgetLink });
     trackEvent('share_story');
@@ -60,11 +62,11 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
   const handleCopyDaily = async () => {
     if (!card || !savedCard || !meaning) return;
     const text = [
-      `Карта дня (${formatRussianDate(savedCard.date)}): ${card.name}`,
-      savedCard.isReversed ? 'Положение: перевёрнутое' : 'Положение: прямое',
+      `${t('daily.title', language)} (${formatRussianDate(savedCard.date, language)}): ${card.name}`,
+      savedCard.isReversed ? t('common.reversedPosition', language) : t('common.uprightPosition', language),
       '',
-      `Общее значение: ${meaning.general}`,
-      `Совет карты: ${savedCard.isReversed ? meaning.reversed : meaning.upright}`,
+      `${t('deck.general', language)}: ${meaning.general}`,
+      `${t('daily.advice', language)}: ${savedCard.isReversed ? meaning.reversed : meaning.upright}`,
     ].join('\n');
     try {
       await navigator.clipboard.writeText(text);
@@ -84,19 +86,19 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
           className="inline-flex min-h-[40px] items-center gap-2 text-sm font-medium text-[#9cb1c0] transition-colors hover:text-[#d9bd91]"
         >
           <ArrowLeft className="h-4 w-4" />
-          Назад к раскладам
+          {t('spread.session.back', language)}
         </button>
       </div>
 
       <header className="space-y-2 border-b border-[#18405a] pb-4">
         <p className="text-xs font-medium tracking-wider text-[#d9bd91]">
-          Ежедневная практика
+          {t('daily.eyebrow', language)}
         </p>
         <h1 className="font-display text-2xl font-semibold text-[#f0e5d2] sm:text-3xl">
-          Карта дня
+          {t('daily.title', language)}
         </h1>
         <p className="max-w-xl text-xs leading-relaxed text-[#9cb1c0] sm:text-sm">
-          Сосредоточься на сегодняшнем дне и выбери свою карту из колоды — она станет твоим смысловым ориентиром до вечера.
+          {t('daily.subtitle', language)}
         </p>
       </header>
 
@@ -125,7 +127,7 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
                   }`}
                 >
                   <Heart className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} />
-                  {isFavorite ? 'В избранном' : 'В избранное'}
+                  {isFavorite ? t('common.favorited', language) : t('common.favorite', language)}
                 </button>
 
                 <button
@@ -134,7 +136,7 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
                   className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#1e4d69] px-4 py-2 text-xs font-medium text-[#f0e5d2] transition-colors hover:border-[#d9bd91]/50 hover:text-[#d9bd91]"
                 >
                   <BookOpen className="h-4 w-4" />
-                  Открыть в колоде
+                  {t('daily.openInDeck', language)}
                 </button>
 
                 <button
@@ -142,7 +144,7 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
                   onClick={handleShareStory}
                   className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#1e4d69] px-4 py-2 text-xs font-medium text-[#a89eb0] transition-colors hover:border-[#d9bd91]/50 hover:text-[#d9bd91]"
                 >
-                  Опубликовать в Story
+                  {t('daily.shareStory', language)}
                 </button>
                 <button
                   type="button"
@@ -152,12 +154,12 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
                   {copied ? (
                     <>
                       <Check className="h-4 w-4 text-[#d9bd91]" />
-                      Скопировано
+                      {t('common.copied', language)}
                     </>
                   ) : (
                     <>
                       <Copy className="h-4 w-4" />
-                      Скопировать карту дня
+                      {t('daily.copy', language)}
                     </>
                   )}
                 </button>
@@ -168,11 +170,11 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
               <div className="space-y-2 border-b border-[#18405a] pb-5">
                 <div className="flex flex-wrap items-center gap-2 text-xs text-[#9b91a4]">
                   <span className="font-mono-nums text-[#d9bd91]">
-                    {formatRussianDate(savedCard.date)}
+                    {formatRussianDate(savedCard.date, language)}
                   </span>
                   <span aria-hidden="true">·</span>
                   <span>
-                    {savedCard.isReversed ? 'Перевёрнутое положение' : 'Прямое положение'}
+                    {savedCard.isReversed ? t('common.reversedPosition', language) : t('common.uprightPosition', language)}
                   </span>
                 </div>
                 <h2 className="font-display text-3xl font-semibold text-[#f0e5d2]">
@@ -183,12 +185,12 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
               {meaning && (
                 <div className="space-y-5 text-sm leading-relaxed">
                   <div>
-                    <h3 className="text-xs font-semibold text-[#d9bd91]">Общее значение</h3>
+                    <h3 className="text-xs font-semibold text-[#d9bd91]">{t('deck.general', language)}</h3>
                     <p className="mt-1.5 text-[#d7cedf]">{meaning.general}</p>
                   </div>
 
                   <div>
-                    <h3 className="text-xs font-semibold text-[#d9bd91]">Совет карты</h3>
+                    <h3 className="text-xs font-semibold text-[#d9bd91]">{t('daily.advice', language)}</h3>
                     <p className="mt-1.5 text-[#d7cedf]">
                       {savedCard.isReversed ? meaning.reversed : meaning.upright}
                     </p>
@@ -196,11 +198,11 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
 
                   <div className="grid gap-4 border-t border-[#18405a] pt-4 sm:grid-cols-2">
                     <div>
-                      <h3 className="text-xs font-semibold text-[#d9bd91]">Любовь и отношения</h3>
+                      <h3 className="text-xs font-semibold text-[#d9bd91]">{t('deck.love', language)}</h3>
                       <p className="mt-1.5 text-[#a89eb0]">{meaning.love}</p>
                     </div>
                     <div>
-                      <h3 className="text-xs font-semibold text-[#d9bd91]">Работа и карьера</h3>
+                      <h3 className="text-xs font-semibold text-[#d9bd91]">{t('deck.career', language)}</h3>
                       <p className="mt-1.5 text-[#a89eb0]">{meaning.career}</p>
                     </div>
                   </div>
@@ -208,7 +210,7 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
               )}
 
               <p className="border-t border-[#18405a] pt-4 text-xs text-[#8f8599]">
-                Твоя карта сохранена на сегодня и записана в историю.
+                {t('daily.saved', language)}
               </p>
             </div>
           </motion.div>
@@ -228,8 +230,8 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
               deck={shuffledDeck}
               pickedCount={0}
               totalToPick={1}
-              promptTitle="Вытяни свою карту дня"
-              promptDescription="Прислушайся к себе, при желании перетасуй колоду и выбери одну карту из веера."
+              promptTitle={t('daily.pickPrompt', language)}
+              promptDescription={t('daily.pickHint', language)}
               onPickCard={handlePickFromFan}
               onShuffle={handleShuffle}
               onAutoPickRemaining={drawDailyCard}

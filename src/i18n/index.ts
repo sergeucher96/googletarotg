@@ -9,9 +9,9 @@ function substitute(text: string, params?: Record<string, string | number>): str
   }, text);
 }
 
-export function t(key: UiKey, language: Language, params?: Record<string, string | number>): string {
+export function t(key: string, language: Language, params?: Record<string, string | number>): string {
   const dictionary = ui[language];
-  const translated = dictionary[key] ?? dictionary[key as keyof typeof ui.ru] ?? key;
+  const translated = (dictionary as Record<string, string>)[key] ?? key;
   return substitute(translated, params);
 }
 

@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, Heart, RotateCw, Search, Shuffle, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { useLanguage, t } from '../i18n';
 import FlipCard from '../components/FlipCard';
 import TarotCardVisual from '../components/TarotCardVisual';
 import { SUIT_LABELS, getCardById, tarotCards } from '../data/cards';
@@ -10,14 +11,14 @@ import { useNavigationStore } from '../store/useNavigationStore';
 import { useTarotStore } from '../store/useTarotStore';
 import type { DeckFilter } from '../types/tarot';
 
-const DECK_FILTERS: ReadonlyArray<{ id: DeckFilter; label: string }> = [
-  { id: 'all', label: 'Все карты' },
-  { id: 'major', label: 'Старшие арканы' },
-  { id: 'wands', label: 'Жезлы' },
-  { id: 'cups', label: 'Кубки' },
-  { id: 'swords', label: 'Мечи' },
-  { id: 'pentacles', label: 'Пентакли' },
-  { id: 'favorites', label: 'Избранные' },
+const DECK_FILTERS: ReadonlyArray<{ id: DeckFilter; labelKey: string }> = [
+  { id: 'all', labelKey: 'deck.all' },
+  { id: 'major', labelKey: 'deck.major' },
+  { id: 'wands', labelKey: 'deck.wands' },
+  { id: 'cups', labelKey: 'deck.cups' },
+  { id: 'swords', labelKey: 'deck.swords' },
+  { id: 'pentacles', labelKey: 'deck.pentacles' },
+  { id: 'favorites', labelKey: 'deck.favorites' },
 ];
 
 export default function DeckPage() {
@@ -32,6 +33,7 @@ export default function DeckPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [previewReversed, setPreviewReversed] = useState(false);
   const [previewFlipped, setPreviewFlipped] = useState(true);
+  const { language } = useLanguage();
 
   const selectedCard = useMemo(
     () => (selectedDeckCardId !== null ? (getCardById(selectedDeckCardId) ?? null) : null),
@@ -100,7 +102,7 @@ export default function DeckPage() {
             className="inline-flex min-h-[44px] items-center gap-2 text-sm font-medium text-[#a89eb0] transition-colors hover:text-[#d9bd91]"
           >
             <ArrowLeft className="h-4 w-4" />
-            Назад к колоде
+            {t('deck.back', language)}
           </button>
         </div>
 
@@ -108,8 +110,8 @@ export default function DeckPage() {
           <div className="flex flex-wrap items-center gap-2 text-xs text-[#9b91a4]">
             <span className="text-[#d9bd91]">
               {selectedCard.arcana === 'major'
-                ? 'Старший аркан'
-                : `Младший аркан · ${selectedCard.suit ? SUIT_LABELS[selectedCard.suit] : ''}`}
+                ? t('deck.major', language)
+                : `${t('deck.minor', language)} · ${selectedCard.suit ? SUIT_LABELS[selectedCard.suit] : ''}`}
             </span>
             <span aria-hidden="true">·</span>
             <span className="font-mono-nums">
@@ -134,7 +136,7 @@ export default function DeckPage() {
               isFlipped={previewFlipped}
               size="lg"
               onClick={() => setPreviewFlipped((prev) => !prev)}
-              title="Нажми, чтобы перевернуть карту рубашкой"
+              title={t('deck.flip', language)}
             />
 
             <div className="flex w-full flex-col gap-2">
@@ -149,7 +151,7 @@ export default function DeckPage() {
                   }`}
                 >
                   <RotateCw className="h-3.5 w-3.5" />
-                  {previewReversed ? 'Прямо' : 'Перевернуть'}
+                  {previewReversed ? t('deck.rightSide', language) : t('deck.flip', language)}
                 </button>
 
                 <button
@@ -157,7 +159,7 @@ export default function DeckPage() {
                   onClick={() => setPreviewFlipped((prev) => !prev)}
                   className="inline-flex min-h-[40px] items-center justify-center rounded-xl border border-[#1e4d69] px-3 py-2 text-xs font-medium text-[#a89eb0] transition-colors hover:border-[#d9bd91]/50 hover:text-[#f0e5d2]"
                 >
-                  {previewFlipped ? 'Рубашка' : 'Лицо'}
+                  {previewFlipped ? t('deck.flipBack', language) : t('deck.face', language)}
                 </button>
               </div>
 
@@ -172,30 +174,30 @@ export default function DeckPage() {
                 }`}
               >
                 <Heart className={`h-4 w-4 ${isFavorite ? 'fill-current' : ''}`} />
-                {isFavorite ? 'В избранном' : 'В избранное'}
+                {isFavorite ? t('common.favorited', language) : t('common.favorite', language)}
               </button>
             </div>
           </div>
 
           <div className="divide-y divide-[#18405a]">
             <div className="pb-6">
-              <h2 className="text-xs font-semibold text-[#d9bd91]">Общее значение</h2>
+              <h2 className="text-xs font-semibold text-[#d9bd91]">{t('deck.general', language)}</h2>
               <p className="mt-2.5 max-w-prose text-sm leading-relaxed text-[#e6deec] sm:text-base">
-                {meaning?.general ?? 'Описание готовится.'}
+                {meaning?.general ?? t('deck.preparing', language)}
               </p>
             </div>
 
             {meaning && (
               <div className="grid gap-6 py-6 sm:grid-cols-2">
                 <div>
-                  <h3 className="text-xs font-semibold text-[#d9bd91]">Прямое положение</h3>
+                  <h3 className="text-xs font-semibold text-[#d9bd91]">{t('deck.upright', language)}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-[#c6bdd0]">
                     {meaning.upright}
                   </p>
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-semibold text-[#d9bd91]">Перевёрнутое положение</h3>
+                  <h3 className="text-xs font-semibold text-[#d9bd91]">{t('deck.reversed', language)}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-[#c6bdd0]">
                     {meaning.reversed}
                   </p>
@@ -206,12 +208,12 @@ export default function DeckPage() {
             {meaning && (
               <div className="grid gap-6 pt-6 sm:grid-cols-2">
                 <div>
-                  <h3 className="text-xs font-semibold text-[#d9bd91]">Любовь и отношения</h3>
+                  <h3 className="text-xs font-semibold text-[#d9bd91]">{t('deck.love', language)}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-[#a89eb0]">{meaning.love}</p>
                 </div>
 
                 <div>
-                  <h3 className="text-xs font-semibold text-[#d9bd91]">Работа и карьера</h3>
+                  <h3 className="text-xs font-semibold text-[#d9bd91]">{t('deck.career', language)}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-[#a89eb0]">{meaning.career}</p>
                 </div>
               </div>
@@ -230,7 +232,7 @@ export default function DeckPage() {
             className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#18405a] bg-[#0b2136] px-4 py-2 text-xs font-medium text-[#f0e5d2] transition-colors hover:border-[#d9bd91]/50 disabled:cursor-not-allowed disabled:opacity-35"
           >
             <ArrowLeft className="h-4 w-4" />
-            {previousCard ? previousCard.name : 'Начало колоды'}
+            {previousCard ? previousCard.name : t('deck.startOfDeck', language)}
           </button>
 
           <span className="font-mono-nums text-xs text-[#9b91a4]">
@@ -243,7 +245,7 @@ export default function DeckPage() {
             onClick={() => nextCard && handleSelectCard(nextCard.id)}
             className="inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[#18405a] bg-[#0b2136] px-4 py-2 text-xs font-medium text-[#f0e5d2] transition-colors hover:border-[#d9bd91]/50 disabled:cursor-not-allowed disabled:opacity-35"
           >
-            {nextCard ? nextCard.name : 'Конец колоды'}
+            {nextCard ? nextCard.name : t('deck.endOfDeck', language)}
             <ArrowRight className="h-4 w-4" />
           </button>
         </nav>
@@ -256,13 +258,13 @@ export default function DeckPage() {
       <header className="flex flex-wrap items-end justify-between gap-4 border-b border-[#18405a] pb-4">
         <div className="space-y-1">
           <p className="text-xs font-medium tracking-wider text-[#d9bd91]">
-            Классическая колода · 78 карт
+            {t('deck.title', language)}
           </p>
           <h1 className="font-display text-2xl font-semibold text-[#f0e5d2] sm:text-3xl">
-            Энциклопедия Арканов
+            {t('deck.heading', language)}
           </h1>
           <p className="max-w-xl text-xs text-[#9cb1c0] sm:text-sm">
-            22 Старших и 56 Младших Арканов с подробными толкованиями для прямого, перевёрнутого положения, любви и карьеры.
+            {t('deck.subtitle', language)}
           </p>
         </div>
 
@@ -273,15 +275,15 @@ export default function DeckPage() {
               type="search"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
-              placeholder="Поиск по названию карты..."
-              aria-label="Поиск карты по названию"
+              placeholder={t('deck.searchPlaceholder', language)}
+              aria-label={t('deck.searchAria', language)}
               className="min-h-[44px] w-full rounded-xl border border-[#18405a] bg-[#0b2136] pr-9 pl-10 text-sm text-[#f0e5d2] placeholder:text-[#6b8698] focus:border-[#4ec6bc] focus:outline-none"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                aria-label="Очистить поиск"
+                aria-label={t('deck.clearSearch', language)}
                 className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-[#8ea5b6] hover:text-[#f0e5d2]"
               >
                 <X className="h-3.5 w-3.5" />
@@ -295,7 +297,7 @@ export default function DeckPage() {
             className="inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-xl bg-[#195364] px-4 py-2 text-xs font-semibold text-[#eef7f9] transition-colors hover:bg-[#22697d]"
           >
             <Shuffle className="h-3.5 w-3.5" />
-            Случайная карта
+            {t('deck.random', language)}
           </button>
         </div>
       </header>
@@ -322,29 +324,29 @@ export default function DeckPage() {
                       : 'text-[#9cb1c0] hover:text-[#f0e5d2]'
                   }`}
                 >
-                  {filter.label}
+                    {t(filter.labelKey, language)}
                 </button>
               );
             })}
           </div>
 
           <span className="font-mono-nums text-xs text-[#8ea5b6]">
-            Показано: {visibleCards.length}
+            {t('deck.showing', language)}: {visibleCards.length}
           </span>
         </div>
 
         <p className="text-xs text-[#8ea5b6]">
-          Подсказка: Старшие арканы говорят о важных жизненных уроках и поворотных моментах, а масти (Жезлы, Кубки, Мечи, Пентакли) показывают события и настроения каждого дня.
+          {t('deck.hint', language)}
         </p>
       </div>
 
       {visibleCards.length === 0 ? (
         <div className="rounded-2xl border border-[#18405a] bg-[#0b2136] px-6 py-12 text-center">
-          <p className="font-display text-2xl text-[#f0e5d2]">Карты не найдены</p>
+          <p className="font-display text-2xl text-[#f0e5d2]">{t('deck.noCards', language)}</p>
           <p className="mt-2 text-sm text-[#9b91a4]">
             {activeFilter === 'favorites'
-              ? 'У тебя пока нет избранных карт. Открой любую карту и добавь её в избранное.'
-              : 'Попробуй изменить поисковый запрос или выбрать другой раздел.'}
+              ? t('deck.noCardsFavorites', language)
+              : t('deck.noCardsHint', language)}
           </p>
         </div>
       ) : (

@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowRight, Check, Copy, RotateCcw, Sparkles } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useLanguage, t } from '../i18n';
 import { cardMeanings } from '../data/cardMeanings';
 import { getSpreadById } from '../data/spreads';
 import { createShuffledDeck, resolveDrawnCards } from '../services/deckService';
@@ -22,10 +23,10 @@ interface SpreadSessionProps {
 }
 
 const STARTER_QUESTIONS: readonly string[] = [
-  'Что поможет мне сдвинуться с места в этом вопросе?',
-  'На чём сосредоточиться в ближайшие две недели?',
-  'Какой шаг будет самым верным и бережным сейчас?',
-  'Что я сейчас упускаю в этой ситуации?',
+  'What can help me move forward with this question?',
+  'What should I focus on in the next two weeks?',
+  'What is the best and most careful step right now?',
+  'What am I missing in this situation?',
 ];
 
 interface TableSlotProps {
@@ -118,6 +119,7 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
   const [sessionToken, setSessionToken] = useState(0);
   const [question, setQuestion] = useState('');
   const [isSessionStarted, setIsSessionStarted] = useState(false);
+  const { language } = useLanguage();
   const [shuffledDeck, setShuffledDeck] = useState<DrawnCard[]>([]);
   const [drawnCards, setDrawnCards] = useState<DrawnCard[]>([]);
   const [focusedIndex, setFocusedIndex] = useState<number>(0);
@@ -236,12 +238,12 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
     if (!reading) return;
     const lines: string[] = [
       `${spreadDef.title} (${spreadDef.subtitle})`,
-      question.trim() ? `Вопрос: ${question.trim()}` : '',
+      question.trim() ? `${t('history.question', language)}: ${question.trim()}` : '',
       '',
       ...spreadDef.positions.map((pos, idx) => {
         const card = resolvedCards[idx];
         if (!card) return '';
-        return `${idx + 1}. ${pos.title}: ${card.card.name} (${card.isReversed ? 'перевёрнутая' : 'прямая'})`;
+        return `${idx + 1}. ${pos.title}: ${card.card.name} (${card.isReversed ? t('common.reversed', language) : t('common.upright', language)})`;
       }),
       '',
       ...reading.sections.flatMap((section) => [section.title, ...section.paragraphs, '']),
@@ -271,7 +273,7 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
           className="inline-flex min-h-[40px] items-center gap-2 text-sm font-medium text-[#9cb1c0] transition-colors hover:text-[#d9bd91]"
         >
           <ArrowLeft className="h-4 w-4" />
-          Назад к раскладам
+          {t('spread.session.back', language)}
         </button>
       </div>
 
@@ -291,7 +293,7 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
         <div className="grid gap-5 lg:grid-cols-[1.15fr_0.85fr]">
           <div className="space-y-3 rounded-2xl border border-[#18405a] bg-[#0b2136] p-4 sm:p-5">
             <h2 className="font-display text-xl font-semibold text-[#f0e5d2] sm:text-2xl">
-              Позиции расклада
+              {t('spread.session.result', language)}
             </h2>
 
             <ol className="divide-y divide-[#18405a]">
@@ -314,12 +316,12 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
           <div className="flex flex-col justify-between space-y-4 rounded-2xl border border-[#18405a] bg-[#0b2136] p-4 sm:p-5">
             <div className="space-y-3">
               <h2 className="font-display text-xl font-semibold text-[#f0e5d2] sm:text-2xl">
-                Подготовка к раскладу
+                {t('spread.session.question', language)}
               </h2>
               <p className="text-xs leading-relaxed text-[#9cb1c0] sm:text-sm">
                 {spreadDef.requiresQuestion
-                  ? 'Сформулируй открытый личный вопрос — карты лучше всего отвечают на «что», «как» и «на чём сосредоточиться».'
-                  : 'Сделай спокойный вдох, сосредоточься на ситуации и вытяни карты из колоды самостоятельно.'}
+                  ? t('spread.session.questionPlaceholder', language)
+                  : t('daily.pickHint', language)}
               </p>
 
               {spreadDef.requiresQuestion && (
@@ -328,7 +330,7 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
                     htmlFor="spread-question-input"
                     className="block text-xs font-medium text-[#d9bd91]"
                   >
-                    Твой вопрос
+                    {t('spread.session.question', language)}
                   </label>
                   <textarea
                     id="spread-question-input"
@@ -339,10 +341,10 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
                     placeholder={spreadDef.questionPlaceholder}
                     className="w-full rounded-xl border border-[#1e4d69] bg-[#071726] px-4 py-3 text-sm text-[#eaf0f4] placeholder:text-[#6b8698] focus:border-[#4ec6bc] focus:outline-none"
                   />
-                  <div className="flex items-center justify-between gap-2 text-[11px] text-[#8ea5b6]">
-                    <span>Можно выбрать готовый шаблон ниже</span>
-                    <span className="font-mono-nums">{question.length} / 300</span>
-                  </div>
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-[#8ea5b6]">
+                      <span>{t('daily.pickHint', language)}</span>
+                      <span className="font-mono-nums">{question.length} / 300</span>
+                    </div>
 
                   <div className="space-y-1.5 pt-1">
                     {STARTER_QUESTIONS.map((sample) => (
@@ -366,7 +368,7 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
               disabled={spreadDef.requiresQuestion && !question.trim()}
               className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-[#d9bd91] px-6 py-3 text-sm font-semibold text-[#061321] transition-colors hover:bg-[#ead5a9] disabled:cursor-not-allowed disabled:opacity-45"
             >
-              Перейти к выбору карт
+              {t('spread.session.start', language)}
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
@@ -375,7 +377,7 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
         <div className="space-y-5">
           {spreadDef.requiresQuestion && question.trim() && (
             <div className="border-b border-[#18405a] pb-3">
-              <p className="text-xs font-medium text-[#d9bd91]">Твой вопрос</p>
+              <p className="text-xs font-medium text-[#d9bd91]">{t('spread.session.question', language)}</p>
               <p className="font-display mt-0.5 text-lg text-[#f0e5d2] sm:text-xl">
                 «{question}»
               </p>
@@ -386,7 +388,7 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
             <div className="min-w-[180px] flex-1 space-y-1.5">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-medium text-[#9cb1c0]">
-                  {isFinished ? 'Все карты вытянуты' : 'Выбор карт из колоды'}
+                  {isFinished ? t('deck.endOfDeck', language) : t('deck.random', language)}
                 </span>
                 <span className="font-mono-nums font-semibold text-[#d9bd91]">
                   {pickedCount} / {total} ({progressPercent}%)
@@ -412,7 +414,7 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
               className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-[#1e4d69] px-3.5 py-1.5 text-xs font-medium text-[#9cb1c0] transition-colors hover:text-[#eaf0f4]"
             >
               <RotateCcw className="h-3.5 w-3.5" />
-              К описанию
+                {t('spread.session.new', language)}
             </button>
           </div>
 
@@ -446,10 +448,10 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
           {/* Spatial Reading Mat */}
           <div className="relative overflow-hidden rounded-2xl border border-[#18405a] bg-gradient-to-b from-[#0b2136] via-[#091c2d] to-[#071726] p-4 sm:p-6">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-[#18405a]/70 pb-3">
-              <p className="text-xs font-medium text-[#d9bd91]">Стол расклада</p>
+              <p className="text-xs font-medium text-[#d9bd91]">{t('spread.session.result', language)}</p>
               {resolvedCards.length > 0 && (
                 <p className="text-xs text-[#8ea5b6]">
-                  Нажми на открытую карту, чтобы рассмотреть её позицию ниже
+                  {t('spread.session.advice', language)}
                 </p>
               )}
             </div>

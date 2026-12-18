@@ -2,6 +2,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, RotateCcw, Sparkles, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { useLanguage, t } from '../i18n';
 import { MAGIC_BALL_ANSWERS, type MagicBallPrediction } from '../data/astrology';
 import { MAGIC_BALL_IMAGE } from '../data/cards';
 import { CardCornerWave } from './ReferenceEmblems';
@@ -18,6 +19,7 @@ export default function MagicBallModal({
   onOpenTarotQuestion,
 }: MagicBallModalProps) {
   const shouldReduceMotion = useReducedMotion();
+  const { language } = useLanguage();
   const [question, setQuestion] = useState('');
   const [isDivining, setIsDivining] = useState(false);
   const [prediction, setPrediction] = useState<MagicBallPrediction | null>(null);
@@ -58,7 +60,7 @@ export default function MagicBallModal({
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label="Шар судьбы"
+          aria-label={t('magicball.title', language)}
           initial={shouldReduceMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -79,9 +81,9 @@ export default function MagicBallModal({
             <div className="relative z-10 space-y-4">
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-0.5">
-                  <p className="text-xs font-medium text-[#4ec6bc]">Интерактивный оракул</p>
+                  <p className="text-xs font-medium text-[#4ec6bc]">{t('magicball.eyebrow', language)}</p>
                   <h2 className="font-display text-2xl font-semibold text-[#e6ca86]">
-                    Шар судьбы
+                    {t('magicball.title', language)}
                   </h2>
                 </div>
 
@@ -117,13 +119,13 @@ export default function MagicBallModal({
                   )}
                   <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#061321]/80 via-transparent to-transparent" />
                   <span className="pointer-events-none absolute bottom-3 text-[11px] font-medium text-[#eaf0f4]">
-                    {isDivining ? 'Сфера отзывается…' : 'Коснись шара'}
+                    {isDivining ? t('magicball.divining', language) : t('magicball.tap', language)}
                   </span>
                 </button>
 
                 <div className="w-full space-y-2">
                   <label htmlFor="magic-ball-question" className="sr-only">
-                    Твой вопрос (необязательно)
+                    {t('magicball.questionLabel', language)}
                   </label>
                   <input
                     id="magic-ball-question"
@@ -134,7 +136,7 @@ export default function MagicBallModal({
                     onKeyDown={(event) => {
                       if (event.key === 'Enter') handleAskSphere();
                     }}
-                    placeholder="Сформулируй вопрос или оставь пустым для совета…"
+                    placeholder={t('magicball.placeholder', language)}
                     className="min-h-[44px] w-full rounded-xl border border-[#1d4a64] bg-[#071726] px-4 text-sm text-[#eaf0f4] placeholder:text-[#6b8698] focus:border-[#4ec6bc] focus:outline-none"
                   />
                 </div>
@@ -155,7 +157,7 @@ export default function MagicBallModal({
                           : 'text-[#e6ca86]'
                     }`}
                   >
-                    Знак сферы
+                    {t('magicball.sign', language)}
                   </p>
                   <h3 className="font-display text-2xl font-semibold text-[#eaf0f4]">
                     {prediction.headline}
@@ -171,7 +173,7 @@ export default function MagicBallModal({
                   disabled={isDivining}
                   className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#195364] px-5 py-2.5 text-sm font-semibold text-[#eef7f9] transition-colors hover:bg-[#22697d] disabled:opacity-60"
                 >
-                  {prediction ? 'Спросить ещё раз' : 'Получить ответ'}
+                  {prediction ? t('magicball.again', language) : t('magicball.getAnswer', language)}
                 </button>
 
                 {prediction && (
@@ -192,7 +194,7 @@ export default function MagicBallModal({
                       }}
                       className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[#1d4a64] bg-[#071726] px-4 py-2 text-xs font-semibold text-[#e6ca86] transition-colors hover:border-[#e6ca86]/60"
                     >
-                      Разбор на Таро
+                      {t('magicball.readTarot', language)}
                       <ArrowRight className="h-3.5 w-3.5" />
                     </button>
                   </>

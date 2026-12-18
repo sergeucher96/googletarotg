@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import type { DailyRitualGuidance } from '../data/astrology';
 import type { LunarPhaseInfo, ZodiacSignProfile } from '../types/tarot';
 import { CardCornerWave } from './ReferenceEmblems';
+import { useLanguage, t } from '../i18n';
 
 export type DailyGuidanceSection = 'tips' | 'rituals' | 'do-donts';
 
@@ -18,10 +19,10 @@ interface DailyInsightModalProps {
   guidance: DailyRitualGuidance;
 }
 
-const TABS: ReadonlyArray<{ id: DailyGuidanceSection; label: string }> = [
-  { id: 'tips', label: 'Совет дня' },
-  { id: 'rituals', label: 'Ритуалы' },
-  { id: 'do-donts', label: 'Можно и нельзя' },
+const TABS: ReadonlyArray<{ id: DailyGuidanceSection; labelKey: string }> = [
+  { id: 'tips', labelKey: 'dailyinsight.tips' },
+  { id: 'rituals', labelKey: 'dailyinsight.rituals' },
+  { id: 'do-donts', labelKey: 'dailyinsight.doDonts' },
 ];
 
 export default function DailyInsightModal({
@@ -34,6 +35,7 @@ export default function DailyInsightModal({
   guidance,
 }: DailyInsightModalProps) {
   const shouldReduceMotion = useReducedMotion();
+  const { language } = useLanguage();
 
   useEffect(() => {
     if (!activeSection) return;
@@ -74,10 +76,10 @@ export default function DailyInsightModal({
               <div className="flex items-start justify-between gap-4">
                 <div className="space-y-1">
                   <p className="text-xs font-medium text-[#4ec6bc]">
-                    {sign.symbol} {sign.name} · {lunar.lunarDay}-й лунный день
+                    {sign.symbol} {sign.name} · {lunar.lunarDay} {t('common.day', language)}
                   </p>
                   <h2 className="font-display text-2xl font-semibold text-[#e6ca86] sm:text-3xl">
-                    Ежедневная настройка
+                    {t('dailyinsight.title', language)}
                   </h2>
                 </div>
 
@@ -111,7 +113,7 @@ export default function DailyInsightModal({
                           : 'text-[#8ea5b6] hover:text-[#eaf0f4]'
                       }`}
                     >
-                      {tab.label}
+                      {t(tab.labelKey, language)}
                     </button>
                   );
                 })}
@@ -119,10 +121,10 @@ export default function DailyInsightModal({
 
               {activeSection === 'tips' && (
                 <div className="space-y-3 rounded-xl border border-[#184058] bg-[#071726]/80 p-5">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-[#e6ca86]">
-                    <Sparkles className="h-4 w-4" />
-                    <span>Фокус стихии · {sign.element}</span>
-                  </div>
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[#e6ca86]">
+                      <Sparkles className="h-4 w-4" />
+                      <span>{t('dailyinsight.focus', language, { element: sign.element })}</span>
+                    </div>
                   <h3 className="font-display text-2xl font-semibold text-[#eaf0f4]">
                     {guidance.tipTitle}
                   </h3>
@@ -132,10 +134,10 @@ export default function DailyInsightModal({
 
               {activeSection === 'rituals' && (
                 <div className="space-y-4 rounded-xl border border-[#184058] bg-[#071726]/80 p-5">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-[#e6ca86]">
-                    <Flame className="h-4 w-4" />
-                    <span>{guidance.ritualTitle}</span>
-                  </div>
+                    <div className="flex items-center gap-2 text-xs font-semibold text-[#e6ca86]">
+                      <Flame className="h-4 w-4" />
+                      <span>{t('dailyinsight.rituals', language)}</span>
+                    </div>
                   <ol className="space-y-3">
                     {guidance.ritualSteps.map((step, index) => (
                       <li key={step} className="flex items-start gap-3 text-sm text-[#c7d6df]">
@@ -154,7 +156,7 @@ export default function DailyInsightModal({
                   <div className="space-y-2.5 rounded-xl border border-[#1f5646] bg-[#092124]/80 p-4">
                     <p className="flex items-center gap-1.5 text-xs font-semibold text-[#66c97a]">
                       <CheckCircle2 className="h-4 w-4" />
-                      Благоприятно сегодня
+                      {t('dailyinsight.favorable', language)}
                     </p>
                     <ul className="space-y-2 text-xs leading-relaxed text-[#cfe2dc]">
                       {guidance.doList.map((item) => (
@@ -166,7 +168,7 @@ export default function DailyInsightModal({
                   <div className="space-y-2.5 rounded-xl border border-[#562b34] bg-[#1c1321]/80 p-4">
                     <p className="flex items-center gap-1.5 text-xs font-semibold text-[#d87a7a]">
                       <XCircle className="h-4 w-4" />
-                      Лучше отложить
+                      {t('dailyinsight.postpone', language)}
                     </p>
                     <ul className="space-y-2 text-xs leading-relaxed text-[#dfc9ce]">
                       {guidance.dontList.map((item) => (
@@ -186,7 +188,7 @@ export default function DailyInsightModal({
                   }}
                   className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#195364] px-5 py-2.5 text-sm font-semibold text-[#eef7f9] transition-colors hover:bg-[#22697d]"
                 >
-                  Открыть карту дня
+                  {t('dailyinsight.openDaily', language)}
                   <ArrowRight className="h-4 w-4" />
                 </button>
               </div>

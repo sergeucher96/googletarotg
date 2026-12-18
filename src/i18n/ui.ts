@@ -75,6 +75,7 @@ export const ui = {
     'deck.subtitle': '22 Старших и 56 Младших Арканов с подробными толкованиями для прямого, перевёрнутого положения, любви и карьеры.',
     'deck.all': 'Все карты',
     'deck.major': 'Старшие арканы',
+    'deck.minor': 'Младший аркан',
     'deck.wands': 'Жезлы',
     'deck.cups': 'Кубки',
     'deck.swords': 'Мечи',
@@ -101,6 +102,7 @@ export const ui = {
     'deck.rightSide': 'Прямо',
     'deck.startOfDeck': 'Начало колоды',
     'deck.endOfDeck': 'Конец колоды',
+    'deck.openInDeck': 'Открыть в колоде',
     'deck.preparing': 'Описание готовится.',
     'deck.hint': 'Подсказка: Старшие арканы говорят о важных жизненных уроках и поворотных моментах, а масти (Жезлы, Кубки, Мечи, Пентакли) показывают события и настроения каждого дня.',
 
@@ -320,6 +322,7 @@ export const ui = {
     'deck.subtitle': '22 Major and 56 Minor Arcana with detailed interpretations for upright, reversed, love and career positions.',
     'deck.all': 'All cards',
     'deck.major': 'Major arcana',
+    'deck.minor': 'Minor arcana',
     'deck.wands': 'Wands',
     'deck.cups': 'Cups',
     'deck.swords': 'Swords',
@@ -346,6 +349,7 @@ export const ui = {
     'deck.rightSide': 'Upright',
     'deck.startOfDeck': 'Start of deck',
     'deck.endOfDeck': 'End of deck',
+    'deck.openInDeck': 'Open in deck',
     'deck.preparing': 'Description is coming.',
     'deck.hint': 'Tip: Major arcana speak of important life lessons and turning points, while suits (Wands, Cups, Swords, Pentacles) show events and moods of each day.',
 
@@ -565,6 +569,7 @@ export const ui = {
     'deck.subtitle': '22 Arcana Mayores y 56 Menores con interpretaciones detalladas para posición derecha, girada, amor y carrera.',
     'deck.all': 'Todas las cartas',
     'deck.major': 'Arcana Mayores',
+    'deck.minor': 'Arcana Menores',
     'deck.wands': 'Bastos',
     'deck.cups': 'Copas',
     'deck.swords': 'Espadas',
@@ -591,6 +596,7 @@ export const ui = {
     'deck.rightSide': 'Derecha',
     'deck.startOfDeck': 'Inicio del mazo',
     'deck.endOfDeck': 'Final del mazo',
+    'deck.openInDeck': 'Abrir en el mazo',
     'deck.preparing': 'La descripción se está preparando.',
     'deck.hint': 'Consejo: los Arcana Mayores hablan de lecciones vitales importantes y momentos de giro, mientras que las palos (Bastos, Copas, Espadas, Oros) muestran eventos y estados de ánimo de cada día.',
 

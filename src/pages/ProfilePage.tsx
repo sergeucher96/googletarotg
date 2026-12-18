@@ -204,7 +204,7 @@ export default function ProfilePage() {
       lines.push('История раскладов пока пуста.');
     } else {
       for (const entry of history) {
-        lines.push(`## ${entry.spreadTitle} (${formatRussianDateTime(entry.completedAt)})`);
+        lines.push(`## ${entry.spreadTitle} (${formatRussianDateTime(entry.completedAt, language)})`);
         if (entry.question) {
           lines.push(`**Вопрос:** ${entry.question}`);
         }

@@ -1,6 +1,7 @@
 import { cardMeanings } from '../data/cardMeanings';
 import { ArrowRight, Gem, SlidersHorizontal, User } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { useLanguage, t } from '../i18n';
 import TarotCardVisual from '../components/TarotCardVisual';
 import DailyInsightModal, { type DailyGuidanceSection } from '../components/DailyInsightModal';
 import MagicBallModal from '../components/MagicBallModal';
@@ -44,6 +45,7 @@ export default function HomePage() {
   const getTodayDailyCard = useTarotStore((s) => s.getTodayDailyCard);
   const streakDays = useTarotStore((s) => s.streakDays);
   const resetStreak = useTarotStore((s) => s.resetStreak);
+  const { language } = useLanguage();
 
   const todayIso = getTodayIsoDate();
   const dailyCardState = useTarotStore((s) => s.dailyCard);
@@ -102,21 +104,21 @@ export default function HomePage() {
           <div className="flex items-center gap-4">
             <TarotCardVisual card={dailyCard} isReversed={savedDaily.isReversed} size="sm" />
             <div>
-              <p className="text-sm text-[#e6ca86]">Карта дня</p>
+              <p className="text-sm text-[#e6ca86]">{t('home.dailyTitle', language)}</p>
               <p className="font-display text-xl font-semibold text-[#f0e5d2]">{dailyCard.name}</p>
               <p className="mt-1 text-xs text-[#9cb1c0]">
-                {savedDaily.isReversed ? 'Перевёрнутая' : 'Прямая'} · {cardMeanings[dailyCard.id]?.general?.slice(0, 80)}
+                {savedDaily.isReversed ? t('common.reversed', language) : t('common.upright', language)} · {cardMeanings[dailyCard.id]?.general?.slice(0, 80)}
               </p>
             </div>
           </div>
         ) : (
           <div className="text-center">
-            <p className="text-sm text-[#e6ca86]">Готов к сегодняшнему раскладу?</p>
+            <p className="text-sm text-[#e6ca86]">{t('home.gotoSpreads', language)}</p>
             <button
               onClick={() => openSpread('daily')}
               className="mt-2 inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#d9bd91] px-5 py-2 text-xs font-semibold text-[#061321] hover:bg-[#ead5a9]"
             >
-              Вытянуть карту дня
+              {t('home.dailyCta', language)}
             </button>
           </div>
         )}
@@ -127,7 +129,7 @@ export default function HomePage() {
         <button
           type="button"
           onClick={() => setIsQuickSetupOpen(true)}
-          title="Настроить имя, знак зодиака или дату рождения"
+          title={t('quicksetup.birth', language)}
           className="group flex min-h-[40px] items-center gap-2.5 text-left transition-colors"
         >
           <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#1d4862] bg-[#0b2136] text-[#e6ca86] transition-colors group-hover:border-[#4ec6bc]">
@@ -135,10 +137,10 @@ export default function HomePage() {
           </span>
           <div>
             <p className="font-display text-2xl font-semibold text-[#e6ca86] transition-colors group-hover:text-[#f5dfa6] sm:text-4xl">
-              Привет, {userName}
+              {t('home.greeting', language, { name: userName })}
             </p>
             <p className="font-mono-nums text-xs text-[#8ea5b6] sm:text-sm">
-              {horoscope.sign.symbol} {horoscope.sign.name} · {formatRussianDate(todayIso)}
+              {horoscope.sign.symbol} {horoscope.sign.name} · {formatRussianDate(todayIso, language)}
             </p>
           </div>
         </button>
@@ -146,11 +148,11 @@ export default function HomePage() {
         <button
           type="button"
           onClick={() => openAstrology('horoscope')}
-          aria-label="Открыть астрологию и Клуб Аркана Плюс"
+          aria-label={t('home.insightsCta', language)}
           className="inline-flex min-h-[38px] items-center gap-2 rounded-xl border border-[#1d4862] bg-[#0b2136] px-3 py-1.5 text-xs font-medium text-[#e6ca86] transition-colors hover:border-[#4ec6bc]/70 hover:bg-[#0f2b45]"
         >
           <Gem className="h-4 w-4 fill-[#e6ca86]/20 text-[#e6ca86]" />
-          <span className="hidden sm:inline">Аркана Плюс</span>
+          <span className="hidden sm:inline">{t('home.arcanaPlus', language)}</span>
         </button>
       </div>
 
@@ -170,16 +172,16 @@ export default function HomePage() {
           <div className="pointer-events-none absolute inset-0 rounded-3xl bg-gradient-to-t from-[#05111d]/95 via-[#05111d]/45 to-transparent" />
           <div className="relative z-10 flex w-full items-end justify-between gap-3 p-4 sm:p-5">
             <div className="min-w-0">
-              <p className="font-display text-2xl font-semibold text-[#f0e5d2]">Карта дня</p>
+              <p className="font-display text-2xl font-semibold text-[#f0e5d2]">{t('home.dailyTitle', language)}</p>
               <p className="mt-0.5 truncate text-xs text-[#d7e3ea] sm:text-sm">
                 {savedDaily && dailyCard
-                  ? `${dailyCard.name} · ${savedDaily.isReversed ? 'перевёрнута' : 'прямая'}`
-                  : 'Вытянуть карту на сегодня'}
+                  ? `${dailyCard.name} · ${savedDaily.isReversed ? t('common.reversed', language) : t('common.upright', language)}`
+                  : t('home.dailySubtitle', language)}
               </p>
             </div>
             {!savedDaily || !dailyCard ? (
               <span className="inline-flex min-h-[36px] shrink-0 items-center rounded-xl bg-[#d9bd91] px-3 py-1.5 text-xs font-semibold text-[#061321]">
-                Открыть
+                {t('spreads.open', language)}
               </span>
             ) : null}
           </div>
@@ -204,9 +206,9 @@ export default function HomePage() {
           />
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05111d]/95 via-[#05111d]/45 to-transparent" />
           <div className="relative z-10 w-full p-4 sm:p-5">
-            <p className="font-display text-2xl font-semibold text-[#f0e5d2]">Гороскоп</p>
+            <p className="font-display text-2xl font-semibold text-[#f0e5d2]">{t('home.horoscopeTitle', language)}</p>
             <p className="mt-0.5 text-xs text-[#d7e3ea] sm:text-sm">
-              {horoscope.sign.symbol} {horoscope.sign.name} · {formatRussianDate(todayIso)}
+              {horoscope.sign.symbol} {horoscope.sign.name} · {formatRussianDate(todayIso, language)}
             </p>
           </div>
         </button>
@@ -226,13 +228,13 @@ export default function HomePage() {
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#05111d]/95 via-[#05111d]/45 to-transparent" />
           <div className="relative z-10 flex w-full items-end justify-between gap-3 p-4 sm:p-5">
             <div className="min-w-0">
-              <p className="font-display text-2xl font-semibold text-[#f0e5d2]">Все расклады</p>
+              <p className="font-display text-2xl font-semibold text-[#f0e5d2]">{t('home.spreadsTitle', language)}</p>
               <p className="mt-0.5 truncate text-xs text-[#d7e3ea] sm:text-sm">
-                Любовь, вопрос, карьера, время и Кельтский крест
+                {t('home.spreadsSubtitle', language)}
               </p>
             </div>
             <span className="inline-flex min-h-[36px] shrink-0 items-center rounded-xl bg-[#d9bd91] px-3 py-1.5 text-xs font-semibold text-[#061321]">
-              Открыть
+              {t('spreads.open', language)}
             </span>
           </div>
         </button>
@@ -242,14 +244,14 @@ export default function HomePage() {
       <section className="rounded-3xl border border-[#18405a] bg-[#0b2136] p-4 sm:p-5">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="font-display text-lg font-semibold text-[#f0e5d2]">Серия карты дня</p>
+            <p className="font-display text-lg font-semibold text-[#f0e5d2]">{t('home.streakTitle', language)}</p>
             <p className="text-xs text-[#9cb1c0]">
               {streakDays >= 7
-                ? 'Бесплатный Кельтский крест (1 раз) доступен в раскладах'
-                : `До бесплатного Кельтского креста: ${Math.max(0, 7 - streakDays)} дн.`}
+                ? t('home.streakFreeReady', language)
+                : t('home.streakFreeIn', language, { count: Math.max(0, 7 - streakDays) })}
             </p>
           </div>
-          <p className="font-display text-2xl font-semibold text-[#e6ca86]">{streakDays} дн.</p>
+          <p className="font-display text-2xl font-semibold text-[#e6ca86]">{streakDays} {t('common.day', language)}</p>
         </div>
         <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#071726]">
           <div
@@ -264,7 +266,7 @@ export default function HomePage() {
             className="mt-3 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border border-[#d9bd91]/30 bg-[#061321]/75 px-5 py-2.5 text-xs font-semibold text-[#d9bd91] transition-colors hover:bg-[#d9bd91] hover:text-[#061321]"
           >
             <Gem className="h-4 w-4" />
-            Расклад кельский крест
+            {t('home.streakCeltic', language)}
           </button>
         )}
       </section>
@@ -281,7 +283,7 @@ export default function HomePage() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-baseline gap-2">
                   <h1 className="font-display text-xl font-semibold tracking-wider text-[#e6ca86] sm:text-3xl">
-                    ГОРОСКОП
+                    {t('home.horoscopeTitle', language).toUpperCase()}
                   </h1>
                   <span className="text-xs font-medium text-[#8ea5b6]">
                     {horoscope.sign.symbol} {horoscope.sign.name}
@@ -294,7 +296,7 @@ export default function HomePage() {
                   className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-[#1d4862] bg-[#071726] px-2.5 py-1 text-[11px] font-medium text-[#9cb1c0] transition-colors hover:border-[#4ec6bc]/70 hover:text-[#eef7f9]"
                 >
                   <SlidersHorizontal className="h-3 w-3 text-[#4ec6bc]" />
-                  {birthDate ? 'Настроить' : 'Выбрать знак'}
+                  {birthDate ? t('home.configure', language) : t('home.selectSign', language)}
                 </button>
               </div>
 
@@ -307,8 +309,8 @@ export default function HomePage() {
           {/* 3-Column Insight Strip: Shadow Signs / Strengths / Weaknesses */}
           <div className="grid grid-cols-2 gap-3 border-t border-[#18405a]/75 pt-3.5 sm:grid-cols-3 sm:gap-4">
             <div className="col-span-2 space-y-0.5 sm:col-span-1">
-              <p className="text-xs font-medium text-[#8ea5b6]">Теневые знаки</p>
-              <p className="text-[11px] text-[#7591a3]">С кем сегодня бережнее</p>
+              <p className="text-xs font-medium text-[#8ea5b6]">{t('astrology.luck', language)}</p>
+              <p className="text-[11px] text-[#7591a3]">{t('astrology.support', language)}</p>
               <p className="text-sm font-medium text-[#d7e3ea] sm:text-base">
                 <span title={shadowSignA.name}>{shadowSignA.symbol}</span>{' '}
                 <span title={shadowSignB.name}>{shadowSignB.symbol}</span>
@@ -319,8 +321,8 @@ export default function HomePage() {
             </div>
 
             <div className="space-y-0.5">
-              <p className="text-xs font-semibold text-[#66c97a]">Сильные стороны</p>
-              <p className="text-[11px] text-[#7591a3]">Опора дня</p>
+              <p className="text-xs font-semibold text-[#66c97a]">{t('astrology.strengths', language)}</p>
+              <p className="text-[11px] text-[#7591a3]">{t('astrology.support', language)}</p>
               <p className="text-xs leading-relaxed text-[#d7e3ea]">
                 {horoscope.sign.strengths[0]}
                 <br />
@@ -329,8 +331,8 @@ export default function HomePage() {
             </div>
 
             <div className="space-y-0.5">
-              <p className="text-xs font-semibold text-[#d87a7a]">Слабые стороны</p>
-              <p className="text-[11px] text-[#7591a3]">Зона внимания</p>
+              <p className="text-xs font-semibold text-[#d87a7a]">{t('astrology.weaknesses', language)}</p>
+              <p className="text-[11px] text-[#7591a3]">{t('astrology.focus', language)}</p>
               <p className="text-xs leading-relaxed text-[#d7e3ea]">
                 {horoscope.sign.weaknesses[0]}
                 <br />
@@ -347,7 +349,7 @@ export default function HomePage() {
               onClick={() => openAstrology('horoscope')}
               className="inline-flex min-h-[42px] w-full items-center justify-center rounded-xl bg-[#195364] px-5 py-2 text-xs font-semibold text-[#eef7f9] transition-colors hover:bg-[#21677b] sm:text-sm"
             >
-              Больше звёздных инсайтов
+              {t('home.insightsCta', language)}
             </button>
           </div>
         </div>
@@ -359,11 +361,11 @@ export default function HomePage() {
         className="group relative hidden min-h-[72px] w-full items-center justify-between gap-3 overflow-hidden rounded-3xl border border-[#d9bd91]/50 bg-gradient-to-r from-[#12324a] to-[#0b2136] p-4 text-left shadow-[0_10px_30px_rgba(0,0,0,0.3)] transition-transform duration-200 hover:-translate-y-0.5 sm:p-5"
       >
         <div>
-          <p className="font-display text-lg font-semibold text-[#f0e5d2] sm:text-xl">Все расклады</p>
-          <p className="text-xs text-[#9cb1c0] sm:text-sm">Карта дня, любовь, вопрос, карьера и Кельтский крест</p>
+          <p className="font-display text-lg font-semibold text-[#f0e5d2] sm:text-xl">{t('home.spreadsTitle', language)}</p>
+          <p className="text-xs text-[#9cb1c0] sm:text-sm">{t('home.spreadsSubtitle', language)}</p>
         </div>
         <span className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl bg-[#d9bd91] px-4 py-2 text-xs font-semibold text-[#061321] transition-colors group-hover:bg-[#ead5a9]">
-          Открыть
+          {t('spreads.open', language)}
           <ArrowRight className="h-4 w-4" />
         </span>
       </button>
@@ -372,14 +374,14 @@ export default function HomePage() {
       <section className="hidden space-y-3">
         <div className="flex items-baseline justify-between gap-4 border-b border-[#18405a] pb-2">
           <h2 className="font-display text-lg font-medium text-[#d7e3ea] sm:text-2xl">
-            Гадания
+            {t('nav.spreads', language)}
           </h2>
           <button
             type="button"
             onClick={() => navigateToTab('spreads')}
             className="inline-flex min-h-[34px] items-center gap-1 text-xs font-medium text-[#e6ca86] transition-colors hover:text-[#f5dfa6]"
           >
-            Все 6 раскладов
+            {t('home.gotoSpreads', language)}
             <ArrowRight className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -392,10 +394,10 @@ export default function HomePage() {
             <div className="relative z-10 space-y-2.5">
               <div>
                 <h3 className="font-display text-lg font-semibold tracking-wider text-[#e6ca86] sm:text-2xl">
-                  ТАРО
+                  {t('nav.deck', language).toUpperCase()}
                 </h3>
                 <p className="truncate text-[11px] text-[#8ea5b6] sm:text-xs">
-                  78 Арканов и веер
+                  78 {t('common.cards', language)} {t('deck.major', language).toLowerCase()} {t('deck.wands', language).toLowerCase()} {t('deck.cups', language).toLowerCase()} {t('deck.swords', language).toLowerCase()} {t('deck.pentacles', language).toLowerCase()}
                 </p>
               </div>
 
@@ -403,14 +405,14 @@ export default function HomePage() {
                 {!failedImages.tarot ? (
                   <img
                     src={SPREADS_STILL_LIFE_IMAGE}
-                    alt="Колода карт Таро с золотым тиснением"
+                    alt={t('deck.title', language)}
                     referrerPolicy="no-referrer"
                     onError={() => markImageFailed('tarot')}
                     className="h-full w-full object-cover"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-xs text-[#8ea5b6]">
-                    Колода Таро
+                    {t('deck.title', language)}
                   </div>
                 )}
               </div>
@@ -421,7 +423,7 @@ export default function HomePage() {
               onClick={() => navigateToTab('spreads')}
               className="relative z-10 inline-flex min-h-[40px] w-full items-center justify-center rounded-xl bg-[#195364] px-3 py-2 text-xs font-semibold text-[#eef7f9] transition-colors hover:bg-[#21677b] sm:text-sm"
             >
-              Сделать расклад
+              {t('spreads.open', language)}
             </button>
           </article>
 
@@ -432,10 +434,10 @@ export default function HomePage() {
             <div className="relative z-10 space-y-2.5">
               <div>
                 <h3 className="font-display text-lg font-semibold tracking-wider text-[#e6ca86] sm:text-2xl">
-                  ШАР СУДЬЫ
+                  {t('magicball.title', language).toUpperCase()}
                 </h3>
                 <p className="truncate text-[11px] text-[#8ea5b6] sm:text-xs">
-                  Быстрый знак на вопрос
+                  {t('magicball.eyebrow', language)}
                 </p>
               </div>
 
@@ -443,14 +445,14 @@ export default function HomePage() {
                 {!failedImages['magic-ball'] ? (
                   <img
                     src={MAGIC_BALL_IMAGE}
-                    alt="Магический хрустальный шар на латунной подставке"
+                    alt={t('magicball.title', language)}
                     referrerPolicy="no-referrer"
                     onError={() => markImageFailed('magic-ball')}
                     className="h-full w-full object-cover"
                   />
                 ) : (
                   <div className="flex h-full w-full items-center justify-center text-xs text-[#8ea5b6]">
-                    Шар судьбы
+                    {t('magicball.title', language)}
                   </div>
                 )}
               </div>
@@ -461,7 +463,7 @@ export default function HomePage() {
               onClick={() => setIsMagicBallOpen(true)}
               className="relative z-10 inline-flex min-h-[40px] w-full items-center justify-center rounded-xl bg-[#195364] px-3 py-2 text-xs font-semibold text-[#eef7f9] transition-colors hover:bg-[#21677b] sm:text-sm"
             >
-              Задать вопрос
+              {t('magicball.getAnswer', language)}
             </button>
           </article>
         </div>
@@ -477,12 +479,12 @@ export default function HomePage() {
 
             <div className="min-w-0 space-y-1">
               <h2 className="font-display text-xl font-semibold tracking-wider text-[#e6ca86] sm:text-2xl">
-                НАТАЛЬНАЯ КАРТА
+                {t('astrology.birthHeading', language).toUpperCase()}
               </h2>
               <p className="max-w-xl text-xs leading-relaxed text-[#b9ccd6] sm:text-sm">
                 {birthProfile && personalArcana
-                  ? `Твой астрокод: ${horoscope.sign.symbol} ${horoscope.sign.name} · Аркан личности «${personalArcana.name}» · ${lunar.lunarDay}-й лунный день (${lunar.phaseName}).`
-                  : `Персональный расчёт знака, созвездия и личных Арканов по дате рождения.`}
+                  ? `${horoscope.sign.symbol} ${horoscope.sign.name} · ${t('astrology.personality', language)} «${personalArcana.name}» · ${lunar.lunarDay}-{t('common.day', language)} (${lunar.phaseName}).`
+                  : t('astrology.birthSubtitle', language)}
               </p>
             </div>
           </div>
@@ -492,7 +494,7 @@ export default function HomePage() {
             onClick={() => openAstrology('birth-arcana')}
             className="inline-flex min-h-[40px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#195364] px-5 py-2 text-xs font-semibold text-[#eef7f9] transition-colors hover:bg-[#21677b] sm:text-sm"
           >
-            {birthProfile ? 'Открыть карту' : 'Рассчитать'}
+            {birthProfile ? t('spreads.open', language) : t('astrology.birthHeading', language)}
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>

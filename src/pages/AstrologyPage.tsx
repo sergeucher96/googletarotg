@@ -1,5 +1,6 @@
 ﻿import { ArrowRight, Calendar, X } from 'lucide-react';
 import { useMemo, useState, useEffect } from 'react';
+import { useLanguage, t } from '../i18n';
 import ConstellationMap from '../components/ConstellationMap';
 import FlipCard from '../components/FlipCard';
 import {
@@ -18,10 +19,10 @@ import { useNavigationStore } from '../store/useNavigationStore';
 import { useTarotStore } from '../store/useTarotStore';
 import type { AstrologySection, ZodiacSignId } from '../types/tarot';
 
-const SECTION_TABS: ReadonlyArray<{ id: AstrologySection; label: string }> = [
-  { id: 'horoscope', label: 'Гороскоп и созвездие' },
-  { id: 'birth-arcana', label: 'Аркан по дате' },
-  { id: 'synastry', label: 'Синастрия' },
+const SECTION_TABS: ReadonlyArray<{ id: AstrologySection; labelKey: string }> = [
+  { id: 'horoscope', labelKey: 'astrology.section.horoscope' },
+  { id: 'birth-arcana', labelKey: 'astrology.section.birth' },
+  { id: 'synastry', labelKey: 'astrology.synastry' },
 ];
 
 export function LunarDisc({ phaseRatio }: { phaseRatio: number }) {
@@ -63,6 +64,7 @@ export default function AstrologyPage() {
   const [birthDateError, setBirthDateError] = useState<string | null>(null);
   const [synA, setSynA] = useState<ZodiacSignId>(ZODIAC_SIGNS[0].id);
   const [synB, setSynB] = useState<ZodiacSignId>(ZODIAC_SIGNS[1].id);
+  const { language } = useLanguage();
 
   const draftBirthInput =
     typingBirthInput ?? (birthDate ? formatIsoToRussianDate(birthDate) : '14.05.1996');
@@ -121,7 +123,7 @@ export default function AstrologyPage() {
         setBirthDate(iso);
       } else {
         setTypingBirthInput(formatted);
-        setBirthDateError('Проверь дату: нужен формат ДД.ММ.ГГГГ');
+        setBirthDateError(t('astrology.birthInvalid', language));
       }
     } else {
       setTypingBirthInput(formatted);
@@ -133,13 +135,13 @@ export default function AstrologyPage() {
     <section className="space-y-6 pb-6">
       <header className="space-y-2 border-b border-[#18405a] pb-4">
         <p className="text-xs font-medium tracking-wider text-[#d9bd91]">
-          Астрология и система Таро
+          {t('astrology.title', language)}
         </p>
         <h1 className="font-display text-balance text-2xl font-semibold text-[#f0e5d2] sm:text-3xl">
-          Гороскоп, созвездия и личные Арканы
+          {t('astrology.heading', language)}
         </h1>
         <p className="max-w-2xl text-xs leading-relaxed text-[#9cb1c0] sm:text-sm">
-          Соедини ритм небесных циклов с символикой Таро: ежедневный астропрогноз по знаку, карта звёздных соответствий и расчёт Арканов по дате рождения.
+          {t('astrology.subtitle', language)}
         </p>
       </header>
 
@@ -167,14 +169,14 @@ export default function AstrologyPage() {
                     : 'text-[#9cb1c0] hover:text-[#f0e5d2]'
                 }`}
               >
-                {tab.label}
+                {t(tab.labelKey, language)}
               </button>
             );
           })}
         </div>
 
         <span className="font-mono-nums text-xs text-[#8ea5b6]">
-          {formatRussianDate(todayIso)} · {lunar.lunarDay}-й лунный день
+          {formatRussianDate(todayIso, language)} · {lunar.lunarDay} {t('common.day', language)}
         </span>
       </div>
 
@@ -183,7 +185,7 @@ export default function AstrologyPage() {
           {/* 12 Zodiac Sign Quick Selector */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between gap-4">
-              <p className="text-xs font-medium text-[#d9bd91]">Выбери свой знак зодиака</p>
+              <p className="text-xs font-medium text-[#d9bd91]">{t('astrology.chooseSign', language)}</p>
               <span className="text-xs text-[#8ea5b6]">{horoscope.sign.dateRange}</span>
             </div>
 
@@ -229,11 +231,11 @@ export default function AstrologyPage() {
                     <span aria-hidden="true">·</span>
                     <span>{activeConstellation.dateRange}</span>
                     <span aria-hidden="true">·</span>
-                    <span>Масть стихии: {SUIT_LABELS[activeConstellation.minorSuit]}</span>
+                    <span>{t('astrology.elementSuit', language)}: {SUIT_LABELS[activeConstellation.minorSuit]}</span>
                   </div>
-                  <h2 className="font-display text-2xl font-semibold text-[#f0e5d2] sm:text-3xl">
-                    Созвездие {activeConstellation.name}
-                  </h2>
+                    <h2 className="font-display text-2xl font-semibold text-[#f0e5d2] sm:text-3xl">
+                      {t('astrology.constellationTitle', language, { name: activeConstellation.name })}
+                    </h2>
                 </div>
 
                 <div className="space-y-3 text-sm leading-relaxed">
@@ -246,11 +248,11 @@ export default function AstrologyPage() {
             <div className="mt-6 space-y-4 border-t border-[#18405a] pt-5">
               <div className="flex flex-wrap items-end justify-between gap-2 border-b border-[#18405a] pb-4">
                 <h2 className="font-display text-2xl font-semibold text-[#f0e5d2] sm:text-3xl">
-                  Гороскоп на сегодня
+                  {t('astrology.horoscopeToday', language)}
                 </h2>
                 <p className="text-xs text-[#9b91a4]">
-                  {horoscope.sign.symbol} {horoscope.sign.name} · Стихия: {horoscope.sign.element} ·
-                  Управитель: {horoscope.sign.rulingPlanet}
+                  {horoscope.sign.symbol} {horoscope.sign.name} · {t('astrology.elementSuit', language)}: {horoscope.sign.element} ·
+                  {t('astrology.support', language)}: {horoscope.sign.rulingPlanet}
                 </p>
               </div>
 
@@ -259,11 +261,11 @@ export default function AstrologyPage() {
 
                 <div className="grid gap-4 border-t border-[#18405a] pt-4 sm:grid-cols-2">
                   <div>
-                    <p className="text-xs font-semibold text-[#d9bd91]">Любовь и близкие</p>
+                    <p className="text-xs font-semibold text-[#d9bd91]">{t('deck.love', language)}</p>
                     <p className="mt-1 text-[#b8aec0]">{horoscope.loveLine}</p>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold text-[#d9bd91]">Дела и финансы</p>
+                    <p className="text-xs font-semibold text-[#d9bd91]">{t('deck.career', language)}</p>
                     <p className="mt-1 text-[#b8aec0]">{horoscope.workLine}</p>
                   </div>
                 </div>
@@ -282,7 +284,7 @@ export default function AstrologyPage() {
               <LunarDisc phaseRatio={lunar.phaseRatio} />
               <div className="space-y-1.5">
                 <div className="flex flex-wrap items-center gap-2 text-xs text-[#9b91a4]">
-                  <span className="font-medium text-[#d9bd91]">Лунный цикл</span>
+                  <span className="font-medium text-[#d9bd91]">{t('astrology.lunarDay', language)}</span>
                   <span aria-hidden="true">·</span>
                   <span className="font-mono-nums">Освещённость {lunar.illuminationPercent}%</span>
                 </div>
@@ -303,12 +305,12 @@ export default function AstrologyPage() {
         <div className="space-y-8">
           <div className="flex flex-col justify-between gap-5 rounded-2xl border border-[#18405a] bg-[#0b2136] p-6 sm:flex-row sm:items-end sm:p-7">
             <div className="space-y-1.5">
-              <p className="text-xs font-medium text-[#d9bd91]">Нумерология Таро</p>
+              <p className="text-xs font-medium text-[#d9bd91]">{t('astrology.birthHeading', language)}</p>
               <h2 className="font-display text-2xl font-semibold text-[#f0e5d2] sm:text-3xl">
-                Личные Арканы по дате рождения
+                {t('astrology.birthHeading', language)}
               </h2>
               <p className="max-w-xl text-sm text-[#a89eb0]">
-                Выбери дату рождения — система вычислит три ключевых Старших Аркана и автоматически определит твой знак зодиака.
+                {t('astrology.birthSubtitle', language)}
               </p>
             </div>
 
@@ -327,7 +329,7 @@ export default function AstrologyPage() {
                   inputMode="numeric"
                   value={draftBirthInput}
                   onChange={(event) => handleBirthDateChange(event.target.value)}
-                  placeholder="ДД.ММ.ГГГГ"
+                  placeholder={t('astrology.birthPlaceholder', language)}
                   aria-invalid={Boolean(birthDateError)}
                   className={`font-mono-nums min-h-[44px] w-full rounded-xl border bg-[#071726] pr-9 pl-3.5 py-2 text-sm text-[#f0e5d2] placeholder:font-sans placeholder:text-[#6b8698] focus:outline-none ${
                     birthDateError
@@ -339,7 +341,7 @@ export default function AstrologyPage() {
                   <button
                     type="button"
                     onClick={() => handleBirthDateChange('')}
-                    aria-label="Очистить дату рождения"
+                    aria-label={t('astrology.birthPlaceholder', language)}
                     className="absolute right-2 rounded p-1 text-[#8ea5b6] hover:text-[#f0e5d2]"
                   >
                     <X className="h-3.5 w-3.5" />
@@ -350,11 +352,11 @@ export default function AstrologyPage() {
                 <p className="mt-1 text-xs text-red-300">{birthDateError}</p>
               ) : !birthDate ? (
                 <p className="mt-1 text-[11px] text-[#8ea5b6]">
-                  Сейчас показан пример — введи свою дату
+                  {t('astrology.birthNotCalculated', language)}
                 </p>
               ) : (
                 <p className="mt-1 text-[11px] text-[#4ec6bc]">
-                  Сохранено для твоего профиля
+                  {t('astrology.birthCalculated', language)}
                 </p>
               )}
             </div>
@@ -364,18 +366,18 @@ export default function AstrologyPage() {
             <div className="grid gap-5 md:grid-cols-3">
               {[
                 {
-                  label: 'Аркан личности',
-                  caption: 'День рождения: твои природные таланты и сильная сторона',
+                  label: t('astrology.personality', language),
+                  caption: t('astrology.support', language),
                   cardId: birthProfile.personalityArcanaId,
                 },
                 {
-                  label: 'Аркан пути',
-                  caption: 'Сумма всей даты: главный жизненный вектор и опора',
+                  label: t('astrology.soul', language),
+                  caption: t('astrology.focus', language),
                   cardId: birthProfile.soulArcanaId,
                 },
                 {
-                  label: `Аркан ${birthProfile.currentYear} года`,
-                  caption: 'Энергия этого года: на чём сейчас проще всего расти',
+                  label: `${t('astrology.year', language)} ${birthProfile.currentYear}`,
+                  caption: t('astrology.support', language),
                   cardId: birthProfile.yearArcanaId,
                 },
               ].map((item) => {
@@ -403,7 +405,7 @@ export default function AstrologyPage() {
                           isFlipped
                           size="sm"
                           onClick={() => openCardInDeck(arcanaCard.id)}
-                          title={`Открыть «${arcanaCard.name}» в энциклопедии`}
+                          title={t('deck.openInDeck', language)}
                         />
                       </div>
 
@@ -419,7 +421,7 @@ export default function AstrologyPage() {
                       onClick={() => openCardInDeck(arcanaCard.id)}
                       className="mt-5 inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-xl border border-[#1e4d69] px-4 py-2 text-xs font-medium text-[#f0e5d2] transition-colors hover:border-[#d9bd91]/50 hover:text-[#d9bd91]"
                     >
-                      Подробное значение
+                      {t('spread.session.advice', language)}
                       <ArrowRight className="h-3.5 w-3.5" />
                     </button>
                   </article>
@@ -457,11 +459,12 @@ export default function AstrologyPage() {
               ))}
             </select>
           </div>
+          <h2 className="font-display text-2xl font-semibold text-[#f0e5d2]">{t('astrology.synastry', language)}</h2>
           <p className="text-sm text-[#d7cedf]">
             {ZODIAC_SIGNS.find((s) => s.id === synA)?.element ===
             ZODIAC_SIGNS.find((s) => s.id === synB)?.element
-              ? 'Совместимость высокая: одинаковая стихия усиливает понимание.'
-              : 'Разные стихии: отношения потребуют адаптации, но дают рост.'}
+              ? t('astrology.compatible', language)
+              : t('astrology.adaptation', language)}
           </p>
         </div>
       )}
