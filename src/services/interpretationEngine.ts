@@ -1,7 +1,10 @@
-import { cardMeanings } from '../data/cardMeanings';
+import { cardMeanings as cardMeaningsRu } from '../data/cardMeanings';
+import { cardMeaningsEn } from '../data/locales/cardMeanings.en';
+import { cardMeaningsEs } from '../data/locales/cardMeanings.es';
 import { cardThemes } from '../data/cardThemes';
 import { getSpreadById } from '../data/spreads';
 import type {
+  CardMeaning,
   CardTheme,
   InterpretationSection,
   ResolvedSpreadCard,
@@ -11,6 +14,16 @@ import type {
 } from '../types/tarot';
 
 type Lang = 'ru' | 'en' | 'es';
+
+const MEANINGS_BY_LANG: Record<Lang, Record<number, CardMeaning>> = {
+  ru: cardMeaningsRu,
+  en: cardMeaningsEn,
+  es: cardMeaningsEs,
+};
+
+function meaningsFor(lang: Lang): Record<number, CardMeaning> {
+  return MEANINGS_BY_LANG[lang];
+}
 
 export const THEME_LABELS: Record<Lang, Partial<Record<CardTheme, string>>> = {
   ru: {
@@ -308,19 +321,19 @@ function getOrientationLabel(card: ResolvedSpreadCard, lang: Lang): string {
 }
 
 export function getCardOrientationText(card: ResolvedSpreadCard, lang: Lang): string {
-  const meaning = cardMeanings[card.card.id];
+  const meaning = meaningsFor(lang)[card.card.id];
   if (!meaning) return lang === 'ru' ? 'Значение этой карты пока отсутствует в базе.' : lang === 'es' ? 'El significado de esta carta aún no está en la base.' : 'The meaning of this card is not yet in the database.';
   return card.isReversed ? meaning.reversed : meaning.upright;
 }
 
 export function getCardGeneralText(card: ResolvedSpreadCard, lang: Lang): string {
-  const meaning = cardMeanings[card.card.id];
+  const meaning = meaningsFor(lang)[card.card.id];
   if (!meaning) return lang === 'ru' ? 'Значение этой карты пока отсутствует в базе.' : lang === 'es' ? 'El significado de esta carta aún no está en la base.' : 'The meaning of this card is not yet in the database.';
   return meaning.general;
 }
 
 function getLovePositionText(card: ResolvedSpreadCard, lang: Lang): string {
-  const meaning = cardMeanings[card.card.id];
+  const meaning = meaningsFor(lang)[card.card.id];
   if (!meaning) return `${card.card.name}: ${lang === 'ru' ? 'значение отсутствует в базе.' : lang === 'es' ? 'el significado no está en la base.' : 'meaning not in database.'}`;
   const orientation = card.isReversed ? meaning.reversed : meaning.upright;
   return `${card.card.name} ${getOrientationLabel(card, lang)}. ${meaning.love} ${orientation}`;
@@ -563,9 +576,9 @@ function generateLoveReading(cards: readonly ResolvedSpreadCard[], lang: Lang): 
         title: lang === 'ru' ? 'Главный совет' : lang === 'es' ? 'Consejo principal' : 'Main advice',
         isAdvice: true,
         paragraphs: [
-          lang === 'ru' ? `«${current.card.name}»: ${cardMeanings[current.card.id]?.love ?? ''}` : lang === 'es' ? `«${current.card.name}»: ${cardMeanings[current.card.id]?.love ?? ''}` : `“${current.card.name}”: ${cardMeanings[current.card.id]?.love ?? ''}`,
-          lang === 'ru' ? `«${hidden.card.name}»: ${cardMeanings[hidden.card.id]?.love ?? ''}` : lang === 'es' ? `«${hidden.card.name}»: ${cardMeanings[hidden.card.id]?.love ?? ''}` : `“${hidden.card.name}”: ${cardMeanings[hidden.card.id]?.love ?? ''}`,
-          lang === 'ru' ? `«${future.card.name}»: ${cardMeanings[future.card.id]?.love ?? ''}` : lang === 'es' ? `«${future.card.name}»: ${cardMeanings[future.card.id]?.love ?? ''}` : `“${future.card.name}”: ${cardMeanings[future.card.id]?.love ?? ''}`,
+          lang === 'ru' ? `«${current.card.name}»: ${meaningsFor(lang)[current.card.id]?.love ?? ''}` : lang === 'es' ? `«${current.card.name}»: ${meaningsFor(lang)[current.card.id]?.love ?? ''}` : `“${current.card.name}”: ${meaningsFor(lang)[current.card.id]?.love ?? ''}`,
+          lang === 'ru' ? `«${hidden.card.name}»: ${meaningsFor(lang)[hidden.card.id]?.love ?? ''}` : lang === 'es' ? `«${hidden.card.name}»: ${meaningsFor(lang)[hidden.card.id]?.love ?? ''}` : `“${hidden.card.name}”: ${meaningsFor(lang)[hidden.card.id]?.love ?? ''}`,
+          lang === 'ru' ? `«${future.card.name}»: ${meaningsFor(lang)[future.card.id]?.love ?? ''}` : lang === 'es' ? `«${future.card.name}»: ${meaningsFor(lang)[future.card.id]?.love ?? ''}` : `“${future.card.name}”: ${meaningsFor(lang)[future.card.id]?.love ?? ''}`,
           lang === 'ru'
             ? 'Используй расклад как повод прояснить собственные ожидания, обратить внимание на реальные поступки и при необходимости поговорить открыто.'
             : lang === 'es'
@@ -676,7 +689,7 @@ function generatePositionalReading(
     },
     ...spread.positions.map((pos, index) => {
       const selected = cards[index];
-      const meaning = cardMeanings[selected.card.id];
+      const meaning = meaningsFor(lang)[selected.card.id];
       const paragraphs = [
         lang === 'ru'
           ? `${selected.card.name} (${getOrientationLabel(selected, lang)}).`
