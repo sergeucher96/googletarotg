@@ -29,16 +29,26 @@ type WindowWithTelegram = Window & {
   };
 };
 
+import { getLanguage } from '../i18n/lang';
+
+const DEFAULT_NAME: Record<string, string> = {
+  ru: 'Путешественник',
+  en: 'Traveler',
+  es: 'Viajero',
+};
+
 export function getTelegramDefaultName(): string {
+  const language = getLanguage();
+  const fallback = DEFAULT_NAME[language] ?? DEFAULT_NAME.en;
   if (typeof window === 'undefined') {
-    return 'Путешественник';
+    return fallback;
   }
 
   const telegram = (window as WindowWithTelegram).Telegram?.WebApp;
   const user = telegram?.initDataUnsafe?.user;
 
   if (!user) {
-    return 'Путешественник';
+    return fallback;
   }
 
   const fullName = [user.first_name, user.last_name]
@@ -46,5 +56,5 @@ export function getTelegramDefaultName(): string {
     .join(' ')
     .trim();
 
-  return fullName || user.username || 'Путешественник';
+  return fullName || user.username || fallback;
 }

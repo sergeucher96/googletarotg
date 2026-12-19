@@ -24,25 +24,25 @@ export function validateCardDatabase(): DeckValidationReport {
   for (const card of tarotCards) {
     const meaning = cardMeanings[card.id];
     if (!meaning) {
-      errors.push(`Отсутствует трактовка: ${card.id} — ${card.name}`);
+      errors.push(`Missing interpretation: ${card.id} — ${card.name}`);
       continue;
     }
 
     for (const field of REQUIRED_MEANING_FIELDS) {
       if (!meaning[field]?.trim()) {
-        errors.push(`Пустое поле ${field}: ${card.id} — ${card.name}`);
+        errors.push(`Empty field ${field}: ${card.id} — ${card.name}`);
       }
     }
 
     if (!cardThemes[card.id]) {
-      errors.push(`Отсутствуют тематические теги: ${card.id} — ${card.name}`);
+      errors.push(`Missing thematic tags: ${card.id} — ${card.name}`);
     }
   }
 
   for (const idStr of Object.keys(cardMeanings)) {
     const id = Number(idStr);
     if (!cardIdSet.has(id)) {
-      errors.push(`Лишний ID трактовки: ${idStr}`);
+      errors.push(`Extra interpretation ID: ${idStr}`);
     }
   }
 

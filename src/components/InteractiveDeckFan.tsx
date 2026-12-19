@@ -1,6 +1,7 @@
 import { Shuffle, Sparkles } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
+import { useLanguage, t } from '../i18n';
 import type { DrawnCard } from '../types/tarot';
 import TarotCardVisual from './TarotCardVisual';
 
@@ -50,6 +51,7 @@ export default function InteractiveDeckFan({
   onAutoPickRemaining,
 }: InteractiveDeckFanProps) {
   const shouldReduceMotion = useReducedMotion();
+  const { language } = useLanguage();
   const { radius, spreadPx, angleStep, arcCurvature } = useViewportArcConfig();
 
   const maxIndex = Math.max(0, deck.length - 1);
@@ -285,7 +287,7 @@ export default function InteractiveDeckFan({
         <div className="space-y-1">
           {totalToPick > 1 && (
             <p className="font-mono-nums text-xs font-semibold text-[#e6ca86]">
-              Шаг {Math.min(pickedCount + 1, totalToPick)} из {totalToPick}
+              {t('deckFan.step', language, { current: Math.min(pickedCount + 1, totalToPick), total: totalToPick })}
             </p>
           )}
           <h2 className="font-display text-xl font-semibold text-[#eaf0f4] sm:text-2xl">
@@ -304,7 +306,7 @@ export default function InteractiveDeckFan({
             className="inline-flex min-h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-[#1d4a64] bg-[#0b2136] px-4 py-2 text-xs font-semibold text-[#eaf0f4] transition-colors hover:border-[#4ec6bc]/70 hover:text-[#e6ca86] disabled:opacity-60"
           >
             <Shuffle className="h-3.5 w-3.5" />
-            Перетасовать
+            {t('deckFan.shuffle', language)}
           </button>
 
           {onAutoPickRemaining && (
@@ -314,7 +316,7 @@ export default function InteractiveDeckFan({
               className="inline-flex min-h-[42px] shrink-0 items-center gap-2 whitespace-nowrap rounded-xl border border-[#1d4a64] bg-[#071726] px-4 py-2 text-xs font-medium text-[#9cb1c0] transition-colors hover:border-[#4ec6bc]/60 hover:text-[#eaf0f4]"
             >
               <Sparkles className="h-3.5 w-3.5 text-[#e6ca86]" />
-              {totalToPick === 1 ? 'Вытянуть наугад' : 'Довытянуть автоматически'}
+              {totalToPick === 1 ? t('deckFan.drawOne', language) : t('deckFan.drawRest', language)}
             </button>
           )}
         </div>
@@ -323,7 +325,7 @@ export default function InteractiveDeckFan({
       <div
         ref={stageRef}
         tabIndex={0}
-        aria-label="Веер карт Таро — проведи в сторону для выбора"
+        aria-label={t('deckFan.stageLabel', language)}
         onKeyDown={handleStageKeyDown}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
@@ -381,7 +383,7 @@ export default function InteractiveDeckFan({
               onMouseLeave={() => setHoveredIndex((curr) => (curr === deckIndex ? null : curr))}
               onFocus={() => setHoveredIndex(deckIndex)}
               onBlur={() => setHoveredIndex((curr) => (curr === deckIndex ? null : curr))}
-              aria-label="Выбрать карту из колоды"
+              aria-label={t('deckFan.cardLabel', language)}
               style={{
                 zIndex: isHovered ? 60 : Math.round(40 - absOffset),
                 transformOrigin: '50% 86%',
@@ -413,7 +415,7 @@ export default function InteractiveDeckFan({
       </div>
 
       <p className="relative z-10 mt-3 text-center text-xs text-[#8ea5b6]">
-        Проведи пальцем или мышкой в сторону, чтобы пролистать все 78 карт, и нажми на ту, что откликнулась
+        {t('deckFan.hint', language)}
       </p>
     </div>
   );

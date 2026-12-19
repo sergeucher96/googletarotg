@@ -19,28 +19,28 @@ export const SPREAD_BACKDROP_IMAGES: Record<SpreadId, string> = {
 };
 
 const MAJOR_ARCANA_NAMES = [
-  'Шут',
-  'Маг',
-  'Верховная Жрица',
-  'Императрица',
-  'Император',
-  'Иерофант',
-  'Влюблённые',
-  'Колесница',
-  'Сила',
-  'Отшельник',
-  'Колесо Фортуны',
-  'Справедливость',
-  'Повешенный',
-  'Смерть',
-  'Умеренность',
-  'Дьявол',
-  'Башня',
-  'Звезда',
-  'Луна',
-  'Солнце',
-  'Суд',
-  'Мир',
+  'The Fool',
+  'The Magician',
+  'The High Priestess',
+  'The Empress',
+  'The Emperor',
+  'The Hierophant',
+  'The Lovers',
+  'The Chariot',
+  'Strength',
+  'The Hermit',
+  'Wheel of Fortune',
+  'Justice',
+  'The Hanged Man',
+  'Death',
+  'Temperance',
+  'The Devil',
+  'The Tower',
+  'The Star',
+  'The Moon',
+  'The Sun',
+  'Judgement',
+  'The World',
 ] as const;
 
 const MAJOR_ARCANA_SLUGS = [
@@ -102,27 +102,27 @@ const majorArcana: TarotCard[] = MAJOR_ARCANA_NAMES.map((name, index) => ({
 }));
 
 const RANKS = [
-  { name: 'Туз', slug: 'ace', numeral: 'I' },
-  { name: 'Двойка', slug: 'two', numeral: 'II' },
-  { name: 'Тройка', slug: 'three', numeral: 'III' },
-  { name: 'Четвёрка', slug: 'four', numeral: 'IV' },
-  { name: 'Пятёрка', slug: 'five', numeral: 'V' },
-  { name: 'Шестёрка', slug: 'six', numeral: 'VI' },
-  { name: 'Семёрка', slug: 'seven', numeral: 'VII' },
-  { name: 'Восьмёрка', slug: 'eight', numeral: 'VIII' },
-  { name: 'Девятка', slug: 'nine', numeral: 'IX' },
-  { name: 'Десятка', slug: 'ten', numeral: 'X' },
-  { name: 'Паж', slug: 'page', numeral: 'P' },
-  { name: 'Рыцарь', slug: 'knight', numeral: 'Kn' },
-  { name: 'Королева', slug: 'queen', numeral: 'Q' },
-  { name: 'Король', slug: 'king', numeral: 'K' },
+  { name: 'Ace', slug: 'ace', numeral: 'I' },
+  { name: 'Two', slug: 'two', numeral: 'II' },
+  { name: 'Three', slug: 'three', numeral: 'III' },
+  { name: 'Four', slug: 'four', numeral: 'IV' },
+  { name: 'Five', slug: 'five', numeral: 'V' },
+  { name: 'Six', slug: 'six', numeral: 'VI' },
+  { name: 'Seven', slug: 'seven', numeral: 'VII' },
+  { name: 'Eight', slug: 'eight', numeral: 'VIII' },
+  { name: 'Nine', slug: 'nine', numeral: 'IX' },
+  { name: 'Ten', slug: 'ten', numeral: 'X' },
+  { name: 'Page', slug: 'page', numeral: 'P' },
+  { name: 'Knight', slug: 'knight', numeral: 'Kn' },
+  { name: 'Queen', slug: 'queen', numeral: 'Q' },
+  { name: 'King', slug: 'king', numeral: 'K' },
 ] as const;
 
 const SUITS: ReadonlyArray<{ name: string; slug: SuitType; label: string }> = [
-  { name: 'Жезлов', slug: 'wands', label: 'Жезлы' },
-  { name: 'Кубков', slug: 'cups', label: 'Кубки' },
-  { name: 'Мечей', slug: 'swords', label: 'Мечи' },
-  { name: 'Пентаклей', slug: 'pentacles', label: 'Пентакли' },
+  { name: 'Wands', slug: 'wands', label: 'Wands' },
+  { name: 'Cups', slug: 'cups', label: 'Cups' },
+  { name: 'Swords', slug: 'swords', label: 'Swords' },
+  { name: 'Pentacles', slug: 'pentacles', label: 'Pentacles' },
 ];
 
 const minorArcana: TarotCard[] = SUITS.flatMap((suit, suitIndex) =>
@@ -148,8 +148,8 @@ export function getCardById(id: number): TarotCard | undefined {
 }
 
 export const SUIT_LABELS: Record<SuitType, string> = {
-  wands: 'Жезлы',
-  cups: 'Кубки',
-  swords: 'Мечи',
-  pentacles: 'Пентакли',
+  wands: 'Wands',
+  cups: 'Cups',
+  swords: 'Swords',
+  pentacles: 'Pentacles',
 };

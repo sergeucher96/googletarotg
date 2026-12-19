@@ -181,7 +181,7 @@ export const useTarotStore = create<TarotState>()(
           const dailyEntry: SpreadHistoryEntry = {
             id: `daily-${today}`,
             spreadId: 'daily',
-            spreadTitle: 'Карта дня',
+            spreadTitle: 'Daily Card',
             cards: [drawn],
             completedAt: new Date().toISOString(),
           };

@@ -156,7 +156,7 @@ export default function HomePage() {
         </button>
       </div>
 
-      <section aria-label="Главные разделы" className="space-y-3">
+      <section aria-label={t('home.sections', language)} className="space-y-3">
         <button
           type="button"
           onClick={() => openSpread('daily')}

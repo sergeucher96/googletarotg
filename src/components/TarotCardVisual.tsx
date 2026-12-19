@@ -43,7 +43,7 @@ export default function TarotCardVisual({
         {!backImgError ? (
           <img
             src={CARD_BACK_IMAGE}
-            alt="Рубашка карты Таро"
+            alt={t('cardBack.alt', language)}
             referrerPolicy="no-referrer"
             onError={() => setBackImgError(true)}
             className="absolute inset-0 h-full w-full object-cover"

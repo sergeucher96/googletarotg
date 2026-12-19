@@ -90,7 +90,7 @@ export default function MagicBallModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  aria-label="Закрыть Шар судьбы"
+                  aria-label={t('magicball.close', language)}
                   className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-xl border border-[#1d4a64] bg-[#071726] text-[#9cb1c0] transition-colors hover:text-[#eaf0f4]"
                 >
                   <X className="h-4 w-4" />
@@ -101,13 +101,13 @@ export default function MagicBallModal({
                 <button
                   type="button"
                   onClick={handleAskSphere}
-                  aria-label="Коснуться хрустального шара для ответа"
+                  aria-label={t('magicball.touch', language)}
                   className="group relative flex h-32 w-32 items-center justify-center overflow-hidden rounded-full border-2 border-[#4ec6bc]/70 bg-[#061321] shadow-[0_0_32px_rgba(78,198,188,0.16)] transition-transform active:scale-95 sm:h-36 sm:w-36"
                 >
                   {!imgError ? (
                     <img
                       src={MAGIC_BALL_IMAGE}
-                      alt="Светящийся хрустальный шар"
+                      alt={t('magicball.imgAlt', language)}
                       referrerPolicy="no-referrer"
                       onError={() => setImgError(true)}
                       className={`h-full w-full object-cover transition-transform duration-500 ${
@@ -181,7 +181,7 @@ export default function MagicBallModal({
                     <button
                       type="button"
                       onClick={handleReset}
-                      aria-label="Сбросить вопрос"
+                      aria-label={t('magicball.reset', language)}
                       className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#1d4a64] bg-[#071726] text-[#9cb1c0] transition-colors hover:text-[#eaf0f4]"
                     >
                       <RotateCcw className="h-4 w-4" />

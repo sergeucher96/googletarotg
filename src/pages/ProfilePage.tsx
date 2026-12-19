@@ -103,7 +103,13 @@ export default function ProfilePage() {
     const sign = getZodiacSignById(selectedShareSign);
     const h = getDailyHoroscope(selectedShareSign);
     const text = encodeURIComponent(
-      `Гороскоп на сегодня для ${sign.symbol} ${sign.name}: ${h.focusLine} ${h.loveLine} ${h.workLine}`,
+      t('profile.shareText', language, {
+        sign: sign.symbol,
+        name: sign.name,
+        focus: h.focusLine,
+        love: h.loveLine,
+        work: h.workLine,
+      }),
     );
     const tg = (window as any).Telegram?.WebApp;
     const userId = tg?.initDataUnsafe?.user?.id || 'me';
@@ -162,7 +168,7 @@ export default function ProfilePage() {
 
     if (digits.length === 8) {
       const parsedIso = parseRussianBirthDateToIso(formatted);
-      setBirthDateError(parsedIso ? null : 'Проверь корректность даты рождения');
+      setBirthDateError(parsedIso ? null : t('astrology.birthInvalid', language));
     } else {
       setBirthDateError(null);
     }
@@ -176,12 +182,12 @@ export default function ProfilePage() {
     if (digits.length === 0) {
       setBirthDate(null);
     } else if (digits.length < 8) {
-      setBirthDateError('Укажи полную дату в формате ДД.ММ.ГГГГ или очисти поле');
+      setBirthDateError(t('profile.birthFull', language));
       return;
     } else {
       const parsedIso = parseRussianBirthDateToIso(draftBirthInput);
       if (!parsedIso) {
-        setBirthDateError('Проверь корректность даты рождения');
+        setBirthDateError(t('astrology.birthInvalid', language));
         return;
       }
       setBirthDate(parsedIso);
@@ -194,28 +200,32 @@ export default function ProfilePage() {
 
   const handleExportJournal = () => {
     const lines: string[] = [
-      `# Личный дневник Таро — ${userName}`,
-      `Изучено Арканов: ${openedCardIds.length} из ${tarotCards.length}`,
-      `Всего записей: ${history.length}`,
+      t('profile.journalHeader', language, { name: userName }),
+      t('profile.journalStudied', language, { opened: openedCardIds.length, total: tarotCards.length }),
+      t('profile.journalEntries', language, { count: history.length }),
       '',
     ];
 
     if (history.length === 0) {
-      lines.push('История раскладов пока пуста.');
+      lines.push(t('profile.journalEmpty', language));
     } else {
       for (const entry of history) {
         lines.push(`## ${entry.spreadTitle} (${formatRussianDateTime(entry.completedAt, language)})`);
         if (entry.question) {
-          lines.push(`**Вопрос:** ${entry.question}`);
+          lines.push(t('profile.journalQuestion', language, { question: entry.question }));
         }
         entry.cards.forEach((drawn, idx) => {
           const card = getCardById(drawn.cardId);
           lines.push(
-            `${idx + 1}. ${card?.name ?? 'Карта'} — ${drawn.isReversed ? 'перевёрнутая' : 'прямая'}`,
+            t('profile.journalCard', language, {
+              idx: idx + 1,
+              name: card?.name ?? t('deck.noCards', language),
+              orientation: drawn.isReversed ? t('common.reversed', language) : t('common.upright', language),
+            }),
           );
         });
         if (entry.note?.trim()) {
-          lines.push('', `> Заметка: ${entry.note.trim()}`);
+          lines.push('', t('profile.journalNote', language, { note: entry.note.trim() }));
         }
         lines.push('');
       }
@@ -235,9 +245,9 @@ export default function ProfilePage() {
   return (
     <section className="mx-auto max-w-4xl space-y-6 pb-6">
       <header className="space-y-1.5 border-b border-[#18405a] pb-4">
-        <p className="text-xs font-medium tracking-wider text-[#d9bd91]">Личное пространство</p>
+        <p className="text-xs font-medium tracking-wider text-[#d9bd91]">{t('profile.space', language)}</p>
         <h1 className="font-display text-2xl font-semibold text-[#f0e5d2] sm:text-3xl">
-          Мой профиль
+          {t('profile.myProfile', language)}
         </h1>
       </header>
 
@@ -260,18 +270,18 @@ export default function ProfilePage() {
                 </div>
                 <div>
                   <h2 className="font-display text-2xl font-semibold text-[#f0e5d2]">
-                    Редактирование профиля
+                    {t('profile.editing', language)}
                   </h2>
                   <p className="text-xs text-[#9b91a4]">
-                    Знак зодиака и личные Арканы обновляются по дате рождения
+                    {t('profile.arcanaNote', language)}
                   </p>
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={handleCancelEdit}
-                aria-label="Закрыть редактор профиля"
+                <button
+                  type="button"
+                  onClick={handleCancelEdit}
+                  aria-label={t('profile.closeEditor', language)}
                 className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-[#1e4d69] text-[#a89eb0] transition-colors hover:text-[#f0e5d2]"
               >
                 <X className="h-4 w-4" />
@@ -284,7 +294,7 @@ export default function ProfilePage() {
                   htmlFor="profile-name-input"
                   className="block text-xs font-medium text-[#d9bd91]"
                 >
-                  Имя
+                  {t('profile.name', language)}
                 </label>
                 <input
                   id="profile-name-input"
@@ -293,19 +303,19 @@ export default function ProfilePage() {
                   maxLength={30}
                   autoFocus={focusTarget === 'name'}
                   onChange={(event) => setDraftName(event.target.value)}
-                  placeholder="Твоё имя"
+                  placeholder={t('profile.namePlaceholder', language)}
                   className="min-h-[44px] w-full rounded-xl border border-[#1e4d69] bg-[#071726] px-3.5 text-sm text-[#f0e5d2] placeholder:text-[#6e6478] focus:border-[#d9bd91] focus:outline-none"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <label
-                  htmlFor="profile-birth-date"
-                  className="flex items-center gap-1.5 text-xs font-medium text-[#d9bd91]"
-                >
-                  <Calendar className="h-3.5 w-3.5" />
-                  Дата рождения
-                </label>
+                  <label
+                    htmlFor="profile-birth-date"
+                    className="flex items-center gap-1.5 text-xs font-medium text-[#d9bd91]"
+                  >
+                    <Calendar className="h-3.5 w-3.5" />
+                    {t('profile.birthDate', language)}
+                  </label>
                 <div className="relative flex items-center">
                   <input
                     id="profile-birth-date"
@@ -314,7 +324,7 @@ export default function ProfilePage() {
                     autoFocus={focusTarget === 'birthDate'}
                     value={draftBirthInput}
                     onChange={(event) => handleBirthInputChange(event.target.value)}
-                    placeholder="ДД.ММ.ГГГГ"
+                    placeholder={t('astrology.birthPlaceholder', language)}
                     aria-invalid={Boolean(birthDateError)}
                     className={`font-mono-nums min-h-[44px] w-full rounded-xl border bg-[#071726] pr-10 pl-3.5 text-sm text-[#f0e5d2] placeholder:font-sans placeholder:text-[#6e6478] focus:outline-none ${
                       birthDateError
@@ -329,7 +339,7 @@ export default function ProfilePage() {
                         setDraftBirthInput('');
                         setBirthDateError(null);
                       }}
-                      aria-label="Очистить дату рождения"
+                      aria-label={t('profile.clearBirthDate', language)}
                       className="absolute right-2 rounded-md p-1.5 text-[#8f8599] hover:text-[#f0e5d2]"
                     >
                       <X className="h-3.5 w-3.5" />
@@ -341,7 +351,7 @@ export default function ProfilePage() {
                   <p className="text-xs text-red-300">{birthDateError}</p>
                 ) : previewZodiac ? (
                   <p className="text-xs text-[#a89eb0]">
-                    Определится:{' '}
+                    {t('profile.determine', language)}{' '}
                     <span className="font-medium text-[#d9bd91]">
                       {previewZodiac.symbol} {previewZodiac.name}
                     </span>{' '}
@@ -349,28 +359,28 @@ export default function ProfilePage() {
                   </p>
                 ) : (
                   <p className="text-xs text-[#8f8599]">
-                    Например, 14.05.1996 — для автоматического подбора знака
+                    {t('profile.birthDateExample', language)}
                   </p>
                 )}
               </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-end gap-2.5 border-t border-[#18405a] pt-4">
-              <button
-                type="button"
-                onClick={handleCancelEdit}
-                className="inline-flex min-h-[42px] items-center rounded-xl border border-[#1e4d69] px-4 py-2 text-xs font-medium text-[#a89eb0] transition-colors hover:text-[#f0e5d2]"
-              >
-                Отмена
-              </button>
-              <button
-                type="submit"
-                disabled={!draftName.trim()}
-                className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#d9bd91] px-5 py-2 text-xs font-semibold text-[#061321] transition-colors hover:bg-[#ead5a9] disabled:opacity-45"
-              >
-                <Check className="h-4 w-4" />
-                Сохранить изменения
-              </button>
+                <button
+                  type="button"
+                  onClick={handleCancelEdit}
+                  className="inline-flex min-h-[42px] items-center rounded-xl border border-[#1e4d69] px-4 py-2 text-xs font-medium text-[#a89eb0] transition-colors hover:text-[#f0e5d2]"
+                >
+                  {t('common.cancel', language)}
+                </button>
+                <button
+                  type="submit"
+                  disabled={!draftName.trim()}
+                  className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[#d9bd91] px-5 py-2 text-xs font-semibold text-[#061321] transition-colors hover:bg-[#ead5a9] disabled:opacity-45"
+                >
+                  <Check className="h-4 w-4" />
+                  {t('common.save', language)}
+                </button>
             </div>
           </form>
         ) : (
@@ -388,19 +398,19 @@ export default function ProfilePage() {
                   <p className="text-xs text-[#9b91a4]">
                     {zodiac.symbol} {zodiac.name}
                     {birthDate ? ` · ${formatIsoToRussianDate(birthDate)}` : ''}
-                    {streakDays > 0 ? ` · Серия практики: ${streakDays} дн.` : ''}
+                    {streakDays > 0 ? ` · ${t('profile.streak', language, { count: streakDays })}` : ''}
                   </p>
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={() => openProfileEditor('name')}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#1e4d69] px-4 py-2 text-xs font-medium text-[#f0e5d2] transition-colors hover:border-[#d9bd91]/60 hover:text-[#d9bd91]"
-              >
-                <Edit3 className="h-3.5 w-3.5" />
-                Редактировать профиль
-              </button>
+                <button
+                  type="button"
+                  onClick={() => openProfileEditor('name')}
+                  className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-[#1e4d69] px-4 py-2 text-xs font-medium text-[#f0e5d2] transition-colors hover:border-[#d9bd91]/60 hover:text-[#d9bd91]"
+                >
+                  <Edit3 className="h-3.5 w-3.5" />
+                  {t('profile.edit', language)}
+                </button>
 
               <div className="flex items-center gap-2">
                 <label className="text-xs text-[#9b91a4] hidden sm:block">{t('profile.language', language)}</label>
@@ -422,7 +432,9 @@ export default function ProfilePage() {
               <div className="space-y-4 border-t border-[#18405a] pt-5">
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   <div className="space-y-1">
-                    <p className="text-xs text-[#9b91a4]">Знак зодиака</p>
+                    <p className="text-xs text-[#9b91a4]">
+                      {t('profile.zodiac', language)}
+                    </p>
                     <p className="font-display text-xl font-semibold text-[#f0e5d2]">
                       {zodiac.symbol} {zodiac.name}
                     </p>
@@ -437,11 +449,15 @@ export default function ProfilePage() {
                       onClick={() => openCardInDeck(zodiacArcana.id)}
                       className="space-y-1 text-left transition-colors hover:text-[#d9bd91]"
                     >
-                      <p className="text-xs text-[#9b91a4]">Аркан созвездия</p>
+                      <p className="text-xs text-[#9b91a4]">
+                        {t('profile.zodiacCard', language)}
+                      </p>
                       <p className="font-display text-xl font-semibold text-[#d9bd91]">
                         {zodiacArcana.romanNumeral}. {zodiacArcana.name}
                       </p>
-                      <p className="text-xs text-[#8f8599]">Открыть в колоде</p>
+                      <p className="text-xs text-[#8f8599]">
+                        {t('deck.openInDeck', language)}
+                      </p>
                     </button>
                   )}
 
@@ -450,11 +466,15 @@ export default function ProfilePage() {
                     onClick={() => openCardInDeck(birthCard.id)}
                     className="space-y-1 text-left transition-colors hover:text-[#d9bd91]"
                   >
-                    <p className="text-xs text-[#9b91a4]">Аркан личности</p>
+                    <p className="text-xs text-[#9b91a4]">
+                      {t('astrology.personality', language)}
+                    </p>
                     <p className="font-display text-xl font-semibold text-[#f0e5d2]">
                       {birthCard.romanNumeral}. {birthCard.name}
                     </p>
-                    <p className="text-xs text-[#8f8599]">По дню рождения</p>
+                    <p className="text-xs text-[#8f8599]">
+                      {t('profile.byBirthday', language)}
+                    </p>
                   </button>
 
                   <button
@@ -463,37 +483,39 @@ export default function ProfilePage() {
                     className="space-y-1 text-left transition-colors hover:text-[#d9bd91]"
                   >
                     <p className="text-xs text-[#9b91a4]">
-                      Аркан пути · {birthProfile.currentYear} год
+                      {t('profile.soulPath', language, { year: birthProfile.currentYear })}
                     </p>
                     <p className="font-display text-xl font-semibold text-[#f0e5d2]">
                       {soulCard.name}
                     </p>
-                    <p className="text-xs text-[#8f8599]">Аркан года: {yearCard.name}</p>
+                    <p className="text-xs text-[#8f8599]">
+                      {t('profile.yearArcana', language, { name: yearCard.name })}
+                    </p>
                   </button>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-4 pt-1 text-xs">
-                  <button
-                    type="button"
-                    onClick={() => openAstrology('horoscope')}
-                    className="inline-flex items-center gap-1.5 font-medium text-[#d9bd91] transition-colors hover:text-[#ead5a9]"
-                  >
-                    Гороскоп для {zodiac.name}
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openAstrology('horoscope', zodiac.id)}
-                    className="text-[#9b91a4] transition-colors hover:text-[#f0e5d2]"
-                  >
-                    Созвездие на карте неба
-                  </button>
+                <button
+                  type="button"
+                  onClick={() => openAstrology('horoscope')}
+                  className="inline-flex items-center gap-1.5 font-medium text-[#d9bd91] transition-colors hover:text-[#ead5a9]"
+                >
+                  {t('profile.horoscopeFor', language, { name: zodiac.name })}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => openAstrology('horoscope', zodiac.id)}
+                  className="text-[#9b91a4] transition-colors hover:text-[#f0e5d2]"
+                >
+                  {t('profile.constellationMap', language)}
+                </button>
                 </div>
               </div>
             ) : (
               <div className="flex flex-col justify-between gap-3 border-t border-[#18405a] pt-4 sm:flex-row sm:items-center">
                 <p className="text-xs text-[#9b91a4]">
-                  Укажи дату рождения в профиле, чтобы автоматически рассчитать знак зодиака, Аркан личности и карту года.
+                  {t('profile.birthDateHint', language)}
                 </p>
                 <button
                   type="button"
@@ -501,7 +523,7 @@ export default function ProfilePage() {
                   className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 self-start rounded-xl border border-[#1e4d69] px-3.5 py-1.5 text-xs font-medium text-[#d9bd91] transition-colors hover:border-[#d9bd91]/60 hover:bg-[#d9bd91]/10 sm:self-auto"
                 >
                   <Calendar className="h-3.5 w-3.5" />
-                  Указать дату
+                  {t('profile.setBirthDate', language)}
                 </button>
               </div>
             )}
@@ -510,13 +532,15 @@ export default function ProfilePage() {
       </div>
 
       <section className="space-y-3">
-        <h2 className="font-display text-xl font-semibold text-[#f0e5d2] sm:text-2xl">Статистика</h2>
+        <h2 className="font-display text-xl font-semibold text-[#f0e5d2] sm:text-2xl">{t('profile.statistics', language)}</h2>
         <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
           <div className="rounded-2xl border border-[#18405a] bg-[#0b2136] p-3.5 sm:p-5">
             <p className="font-mono-nums text-xl font-semibold text-[#d9bd91] sm:text-3xl">
               {history.length}
             </p>
-            <p className="mt-0.5 text-[11px] text-[#8ea5b6] sm:text-xs">Завершено раскладов</p>
+              <p className="mt-0.5 text-[11px] text-[#8ea5b6] sm:text-xs">
+                {t('profile.completedSpreads', language)}
+              </p>
           </div>
 
           <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#18405a] bg-[#0b2136] p-3.5 sm:gap-4 sm:p-5">
@@ -528,7 +552,9 @@ export default function ProfilePage() {
                   / {tarotCards.length}
                 </span>
               </p>
-              <p className="mt-0.5 truncate text-[11px] text-[#8ea5b6] sm:text-xs">Изучено Арканов</p>
+              <p className="mt-0.5 truncate text-[11px] text-[#8ea5b6] sm:text-xs">
+                {t('profile.studiedArcana', language)}
+              </p>
             </div>
 
             <div className="relative hidden h-12 w-12 shrink-0 items-center justify-center sm:flex sm:h-14 sm:w-14">
@@ -563,13 +589,15 @@ export default function ProfilePage() {
             <p className="font-mono-nums text-xl font-semibold text-[#f0e5d2] sm:text-3xl">
               {favoriteCards.length}
             </p>
-            <p className="mt-0.5 text-[11px] text-[#8ea5b6] sm:text-xs">Избранных карт</p>
+            <p className="mt-0.5 text-[11px] text-[#8ea5b6] sm:text-xs">
+              {t('profile.favorites', language)}
+            </p>
           </div>
         </div>
       </section>
 
       <section className="space-y-4">
-        <h2 className="font-display text-2xl font-semibold text-[#f0e5d2]">Избранные карты</h2>
+        <h2 className="font-display text-2xl font-semibold text-[#f0e5d2]">{t('profile.favorites', language)}</h2>
 
         {favoriteCards.length > 0 ? (
           <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3">
@@ -588,14 +616,16 @@ export default function ProfilePage() {
                     <p className="font-display truncate text-lg font-semibold text-[#f0e5d2]">
                       {card.name}
                     </p>
-                    <p className="text-xs text-[#9b91a4]">Открыть значение</p>
+                    <p className="text-xs text-[#9b91a4]">
+                      {t('deck.openInDeck', language)}
+                    </p>
                   </div>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => toggleFavoriteCard(card.id)}
-                  aria-label={`Удалить ${card.name} из избранного`}
+                  aria-label={t('profile.removeFavorite', language, { name: card.name })}
                   className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-lg border border-[#1e4d69] text-[#d9bd91] transition-colors hover:border-red-400/40 hover:text-red-200"
                 >
                   <Heart className="h-4 w-4 fill-current" />
@@ -605,15 +635,15 @@ export default function ProfilePage() {
           </div>
         ) : (
           <div className="rounded-2xl border border-[#18405a] bg-[#0b2136] p-6 text-center">
-            <p className="text-sm text-[#a89eb0]">
-              Пока нет избранных карт. Открой любую карту в колоде и нажми «В избранное».
-            </p>
+              <p className="text-sm text-[#a89eb0]">
+                {t('profile.noFavorites', language)}
+              </p>
           </div>
         )}
       </section>
 
       <section className="space-y-4">
-        <h2 className="font-display text-2xl font-semibold text-[#f0e5d2]">Управление</h2>
+        <h2 className="font-display text-2xl font-semibold text-[#f0e5d2]">{t('profile.settings', language)}</h2>
 
         <div className="divide-y divide-[#18405a] overflow-hidden rounded-2xl border border-[#18405a] bg-[#0b2136]">
           <button
@@ -627,13 +657,13 @@ export default function ProfilePage() {
               </div>
               <div>
                 <p className="text-sm font-semibold text-[#f0e5d2]">
-                  Астропрофиль и Аркан рождения
+                  {t('profile.birthArcanaTitle', language)}
                 </p>
                 <p className="text-xs text-[#9b91a4]">
                   {zodiac.symbol} {zodiac.name}
-                  {birthDate
-                    ? ` · Дата: ${formatIsoToRussianDate(birthDate)}`
-                    : ' · Указать дату рождения'}
+                    {birthDate
+                      ? ` · ${t('profile.birthDateLabel', language, { date: formatIsoToRussianDate(birthDate) })}`
+                      : ` · ${t('profile.birthDateSet', language)}`}
                 </p>
               </div>
             </div>
@@ -650,11 +680,11 @@ export default function ProfilePage() {
                 <Sparkles className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-[#f0e5d2]">Клуб Аркана Плюс</p>
+                <p className="text-sm font-semibold text-[#f0e5d2]">{t('home.arcanaPlus', language)}</p>
                 <p className="text-xs text-[#9b91a4]">
                   {plusInterestRecorded
-                    ? 'Вы в списке раннего доступа'
-                    : 'Персональный годовой прогноз и синастрия (скоро)'}
+                    ? t('profile.plusAccess', language)
+                    : t('profile.plusDesc', language)}
                 </p>
               </div>
             </div>
@@ -671,8 +701,8 @@ export default function ProfilePage() {
                 <Clock className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-[#f0e5d2]">Моя история</p>
-                <p className="text-xs text-[#9b91a4]">Сохранённые расклады и заметки</p>
+                <p className="text-sm font-semibold text-[#f0e5d2]">{t('profile.history', language)}</p>
+                <p className="text-xs text-[#9b91a4]">{t('profile.historyDesc', language)}</p>
               </div>
             </div>
             <ChevronRight className="h-4 w-4 text-[#9b91a4]" />
@@ -688,10 +718,8 @@ export default function ProfilePage() {
                 <Download className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-[#f0e5d2]">Экспорт дневника</p>
-                <p className="text-xs text-[#9b91a4]">
-                  Скачать историю раскладов и заметок в Markdown
-                </p>
+                <p className="text-sm font-semibold text-[#f0e5d2]">{t('profile.journalExport', language)}</p>
+                <p className="text-xs text-[#9b91a4]">{t('profile.journalExportDesc', language)}</p>
               </div>
             </div>
             <ChevronRight className="h-4 w-4 text-[#9b91a4]" />
@@ -709,20 +737,22 @@ export default function ProfilePage() {
                 </option>
               ))}
             </select>
-            <button
-              type="button"
-              onClick={handleShareHoroscope}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#d9bd91] px-4 py-2 text-xs font-semibold text-[#061321] hover:bg-[#ead5a9]"
-            >
-              Отправить гороскоп другу
-            </button>
+              <button
+                type="button"
+                onClick={handleShareHoroscope}
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-[#d9bd91] px-4 py-2 text-xs font-semibold text-[#061321] hover:bg-[#ead5a9]"
+              >
+                {t('profile.share', language)}
+              </button>
           </div>
 
           <div className="flex items-center justify-between gap-4 bg-[#081a2b] px-5 py-4">
             <div>
-              <p className="text-sm font-medium text-[#f0e5d2]">Реферальная ссылка</p>
+              <p className="text-sm font-medium text-[#f0e5d2]">
+                {t('profile.referralLink', language)}
+              </p>
               <p className="text-xs text-[#9b91a4]">
-                Приведено: {referralCount}
+                {t('profile.invitedCount', language, { count: referralCount })}
               </p>
             </div>
           </div>
@@ -738,8 +768,8 @@ export default function ProfilePage() {
                 <SlidersHorizontal className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-[#f0e5d2]">Настройки раскладов</p>
-                <p className="text-xs text-[#9b91a4]">Учёт перевёрнутых карт в колоде</p>
+                <p className="text-sm font-semibold text-[#f0e5d2]">{t('profile.spreadSettings', language)}</p>
+                <p className="text-xs text-[#9b91a4]">{t('profile.reversedNote', language)}</p>
               </div>
             </div>
             <ChevronRight
@@ -752,9 +782,11 @@ export default function ProfilePage() {
           {showSettings && (
             <div className="flex items-center justify-between gap-4 bg-[#081a2b] px-5 py-4">
               <div className="space-y-0.5">
-                <p className="text-sm font-medium text-[#f0e5d2]">Перевёрнутые карты</p>
+                <p className="text-sm font-medium text-[#f0e5d2]">
+                  {t('profile.reversedCards', language)}
+                </p>
                 <p className="text-xs text-[#9b91a4]">
-                  Разрешить картам выпадать в перевёрнутом положении при перемешивании
+                  {t('profile.reversedDesc', language)}
                 </p>
               </div>
               <button

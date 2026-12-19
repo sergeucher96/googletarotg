@@ -2,6 +2,7 @@ import { useEffect, useState, lazy, Suspense } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import BottomNavigation from './components/BottomNavigation';
 import TopBar from './components/TopBar';
+import { useLanguage, t } from './i18n';
 const AstrologyPage = lazy(() => import('./pages/AstrologyPage'));
 const DailyCardPage = lazy(() => import('./pages/DailyCardPage'));
 const DeckPage = lazy(() => import('./pages/DeckPage'));
@@ -54,7 +55,7 @@ class ChunkErrorBoundary extends Component<{ children: ReactNode }, { hasError: 
     if (this.state.hasError) {
       return (
         <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3">
-          <p className="text-sm text-[#d7e3ea]">Загрузка устарела, обновляем…</p>
+          <p className="text-sm text-[#d7e3ea]">Loading an outdated version, updating…</p>
         </div>
       );
     }
@@ -77,6 +78,7 @@ export default function App() {
     }
   }, []);
   const shouldReduceMotion = useReducedMotion();
+  const { language } = useLanguage();
   const activeTab = useNavigationStore((s) => s.activeTab);
   const activeSpreadId = useNavigationStore((s) => s.activeSpreadId);
   const closeActiveSpread = useNavigationStore((s) => s.closeActiveSpread);
@@ -119,7 +121,9 @@ export default function App() {
         <div className="absolute inset-0 bg-gradient-to-b from-[#061321]/60 via-transparent to-[#061321]/80" />
         <div className="relative flex flex-col items-center gap-6">
           <div className="h-16 w-16 animate-spin rounded-full border-4 border-[#e6ca86]/30 border-t-[#e6ca86]" />
-          <p className="text-sm tracking-[0.3em] uppercase text-[#e6ca86]/80">Загрузка</p>
+          <p className="text-sm tracking-[0.3em] uppercase text-[#e6ca86]/80">
+            {t('common.loading', language)}
+          </p>
         </div>
       </div>
     );

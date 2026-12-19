@@ -1,4 +1,5 @@
 import { motion, useReducedMotion } from 'motion/react';
+import { useLanguage, t } from '../i18n';
 import type { ZodiacSignProfile } from '../types/tarot';
 
 interface ConstellationMapProps {
@@ -7,6 +8,7 @@ interface ConstellationMapProps {
 }
 
 export default function ConstellationMap({ sign, className = '' }: ConstellationMapProps) {
+  const { language } = useLanguage();
   const shouldReduceMotion = useReducedMotion();
 
   return (
@@ -18,7 +20,7 @@ export default function ConstellationMap({ sign, className = '' }: Constellation
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(217,189,145,0.08),transparent_70%)]"
       />
 
-      <svg viewBox="0 0 100 100" className="relative z-10 h-full w-full" role="img" aria-label={`Созвездие ${sign.name}`}>
+      <svg viewBox="0 0 100 100" className="relative z-10 h-full w-full" role="img" aria-label={t('constellationMap.ariaLabel', language, { name: sign.name })}>
         {/* Celestial astrolabe coordinate rings */}
         <circle cx="50" cy="50" r="42" fill="none" stroke="#d9bd91" strokeWidth="0.25" strokeOpacity="0.22" />
         <circle

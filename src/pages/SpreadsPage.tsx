@@ -210,7 +210,8 @@ export default function SpreadsPage() {
           {!stillLifeError ? (
             <img
               src={SPREADS_STILL_LIFE_IMAGE}
-              alt="Карты Таро на тёмном камне"
+              alt=""
+              aria-label={t('spreads.title', language)}
               referrerPolicy="no-referrer"
               onError={() => setStillLifeError(true)}
               className="h-full w-full object-cover"
@@ -226,7 +227,7 @@ export default function SpreadsPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div
           role="tablist"
-          aria-label="Фильтр раскладов по темам"
+          aria-label={t('spreads.filterLabel', language)}
           className="flex flex-wrap gap-1 rounded-xl border border-[#18405a] bg-[#0b2136] p-1"
         >
           {CATEGORY_TABS.map((tab) => {
@@ -281,7 +282,7 @@ export default function SpreadsPage() {
               key={spread.id}
               spreadId={spread.id}
               number={spread.number}
-              meta={`${spread.categoryLabel} · ${spread.cardCount} карт · ${pacingLabel}${
+              meta={`${spread.categoryLabel} · ${spread.cardCount} ${t('common.cards', language)} · ${pacingLabel}${
                 spread.requiresQuestion ? ` · ${t('common.questions', language)}` : ''
               }`}
               title={spread.title}

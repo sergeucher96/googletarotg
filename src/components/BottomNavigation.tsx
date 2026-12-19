@@ -1,32 +1,34 @@
 import { BookOpen, Clock, Compass, Home, Sparkles, User } from 'lucide-react';
 import type { ComponentType } from 'react';
+import { useLanguage, t } from '../i18n';
 import { useNavigationStore } from '../store/useNavigationStore';
 import type { AppTab } from '../types/tarot';
 
 const TAB_ITEMS: ReadonlyArray<{
   id: AppTab;
-  label: string;
+  labelKey: string;
   Icon: ComponentType<{ className?: string }>;
 }> = [
-  { id: 'home', label: 'Главная', Icon: Home },
-  { id: 'spreads', label: 'Расклады', Icon: Compass },
-  { id: 'astrology', label: 'Астро', Icon: Sparkles },
-  { id: 'deck', label: 'Колода', Icon: BookOpen },
-  { id: 'history', label: 'История', Icon: Clock },
-  { id: 'profile', label: 'Профиль', Icon: User },
+  { id: 'home', labelKey: 'nav.home', Icon: Home },
+  { id: 'spreads', labelKey: 'nav.spreads', Icon: Compass },
+  { id: 'astrology', labelKey: 'nav.astrology', Icon: Sparkles },
+  { id: 'deck', labelKey: 'nav.deck', Icon: BookOpen },
+  { id: 'history', labelKey: 'nav.history', Icon: Clock },
+  { id: 'profile', labelKey: 'nav.profile', Icon: User },
 ];
 
 export default function BottomNavigation() {
   const activeTab = useNavigationStore((s) => s.activeTab);
   const navigateToTab = useNavigationStore((s) => s.navigateToTab);
+  const { language } = useLanguage();
 
   return (
     <nav
-      aria-label="Мобильная навигация"
+      aria-label={t('bottomNav.ariaLabel', language)}
       className="fixed right-0 bottom-0 left-0 z-40 border-t border-[#16364f] bg-[#061321]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
     >
       <div className="mx-auto grid h-14 max-w-lg grid-cols-6 items-center px-1">
-        {TAB_ITEMS.map(({ id, label, Icon }) => {
+        {TAB_ITEMS.map(({ id, labelKey, Icon }) => {
           const isActive = activeTab === id;
           return (
             <button
@@ -40,7 +42,7 @@ export default function BottomNavigation() {
             >
               <Icon className="h-4 w-4" />
               <span className="max-w-full truncate px-1 text-[10px] font-medium tracking-tight">
-                {label}
+                {t(labelKey, language)}
               </span>
             </button>
           );

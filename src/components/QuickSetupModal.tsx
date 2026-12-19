@@ -21,6 +21,7 @@ interface QuickSetupModalProps {
 
 export default function QuickSetupModal({ isOpen, onClose }: QuickSetupModalProps) {
   const shouldReduceMotion = useReducedMotion();
+  const { language } = useLanguage();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -39,7 +40,7 @@ export default function QuickSetupModal({ isOpen, onClose }: QuickSetupModalProp
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label="Персонализация профиля и прогноза"
+          aria-label={t('quicksetup.dialog', language)}
           initial={shouldReduceMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -168,7 +169,7 @@ function QuickSetupDialog({
                 <button
                   type="button"
                   onClick={onClose}
-                  aria-label="Закрыть настройку"
+                  aria-label={t('quicksetup.close', language)}
                   className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-[#1d4a64] bg-[#071726] text-[#9cb1c0] transition-colors hover:text-[#eaf0f4]"
                 >
                   <X className="h-4 w-4" />
@@ -225,7 +226,7 @@ function QuickSetupDialog({
                           setDraftBirthInput('');
                           setBirthError(null);
                         }}
-                        aria-label="Очистить дату"
+                        aria-label={t('quicksetup.clearDate', language)}
                         className="absolute right-2 rounded p-1 text-[#8ea5b6] hover:text-[#eaf0f4]"
                       >
                         <X className="h-3.5 w-3.5" />
@@ -236,11 +237,11 @@ function QuickSetupDialog({
                     <p className="text-xs text-red-300">{birthError}</p>
                   ) : parsedPreviewIso ? (
                     <p className="text-xs text-[#4ec6bc]">
-                      Определён знак: {activeSignProfile.symbol} {activeSignProfile.name}
+                      {t('quicksetup.signDetected', language, { symbol: activeSignProfile.symbol, name: activeSignProfile.name })}
                     </p>
                   ) : (
                     <p className="text-[11px] text-[#8ea5b6]">
-                      Или просто выбери знак зодиака ниже
+                      {t('quicksetup.signHint', language)}
                     </p>
                   )}
                 </div>

@@ -1,19 +1,21 @@
 import { motion, useReducedMotion } from 'motion/react';
+import { useLanguage, t } from '../i18n';
 import { useNavigationStore } from '../store/useNavigationStore';
 import type { AppTab } from '../types/tarot';
 
-const NAV_ITEMS: ReadonlyArray<{ id: Exclude<AppTab, 'profile'>; label: string }> = [
-  { id: 'home', label: 'Главная' },
-  { id: 'spreads', label: 'Расклады' },
-  { id: 'astrology', label: 'Астрология' },
-  { id: 'deck', label: 'Колода' },
-  { id: 'history', label: 'История' },
+const NAV_ITEMS: ReadonlyArray<{ id: Exclude<AppTab, 'profile'>; labelKey: string }> = [
+  { id: 'home', labelKey: 'nav.home' },
+  { id: 'spreads', labelKey: 'nav.spreads' },
+  { id: 'astrology', labelKey: 'nav.astrology' },
+  { id: 'deck', labelKey: 'nav.deck' },
+  { id: 'history', labelKey: 'nav.history' },
 ];
 
 export default function TopBar() {
   const shouldReduceMotion = useReducedMotion();
   const activeTab = useNavigationStore((s) => s.activeTab);
   const navigateToTab = useNavigationStore((s) => s.navigateToTab);
+  const { language } = useLanguage();
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#16364f] bg-[#061321]/90 backdrop-blur-md">
@@ -26,7 +28,7 @@ export default function TopBar() {
           Таро Проект
         </button>
 
-        <nav aria-label="Основная навигация" className="hidden items-center gap-7 md:flex">
+        <nav aria-label={t('bottomNav.ariaLabel', language)} className="hidden items-center gap-7 md:flex">
           {NAV_ITEMS.map((item) => {
             const isActive = activeTab === item.id;
             return (
@@ -38,7 +40,7 @@ export default function TopBar() {
                   isActive ? 'text-[#e6ca86]' : 'text-[#9cb1c0] hover:text-[#eaf0f4]'
                 }`}
               >
-                {item.label}
+                {t(item.labelKey, language)}
                 {isActive && (
                   <motion.span
                     layoutId={shouldReduceMotion ? undefined : 'topbar-nav-underline'}
@@ -61,7 +63,7 @@ export default function TopBar() {
                 : 'border-[#1d4862] bg-[#0b2136] text-[#eaf0f4] hover:border-[#4ec6bc]/70 hover:text-[#e6ca86]'
             }`}
           >
-            Профиль
+            {t('nav.profile', language)}
           </button>
         </div>
       </div>

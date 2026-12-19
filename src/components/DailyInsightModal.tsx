@@ -54,7 +54,7 @@ export default function DailyInsightModal({
         <motion.div
           role="dialog"
           aria-modal="true"
-          aria-label="Ежедневная практика"
+          aria-label={t('dailyinsight.dialog', language)}
           initial={shouldReduceMotion ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -86,7 +86,7 @@ export default function DailyInsightModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  aria-label="Закрыть окно"
+                  aria-label={t('dailyinsight.close', language)}
                   className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-[#1d4a64] bg-[#071726] text-[#9cb1c0] transition-colors hover:text-[#eaf0f4]"
                 >
                   <X className="h-4 w-4" />
@@ -95,7 +95,7 @@ export default function DailyInsightModal({
 
               <div
                 role="tablist"
-                aria-label="Разделы дневной практики"
+                aria-label={t('dailyinsight.tabsLabel', language)}
                 className="flex flex-wrap gap-1 rounded-xl border border-[#184058] bg-[#071726] p-1"
               >
                 {TABS.map((tab) => {

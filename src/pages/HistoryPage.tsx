@@ -115,7 +115,7 @@ export default function HistoryPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div
             role="tablist"
-            aria-label="Фильтр истории по типу расклада"
+            aria-label={t('history.filterLabel', language)}
             className="flex flex-wrap gap-1 rounded-xl border border-[#18405a] bg-[#0b2136] p-1"
           >
             {HISTORY_FILTERS.map((item) => {
@@ -202,7 +202,7 @@ export default function HistoryPage() {
                     <button
                       type="button"
                       onClick={() => handleCopyEntry(entry)}
-                      aria-label="Скопировать запись расклада"
+                      aria-label={t('history.copyAria', language)}
                       className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#1e4d69] px-3 py-2 text-xs font-medium text-[#a89eb0] transition-colors hover:border-[#d9bd91]/50 hover:text-[#d9bd91]"
                     >
                       {isCopied ? (
@@ -235,7 +235,7 @@ export default function HistoryPage() {
                     <button
                       type="button"
                       onClick={() => deleteReading(entry.id)}
-                      aria-label={`Удалить запись: ${entry.spreadTitle}`}
+                      aria-label={t('history.deleteAria', language, { title: entry.spreadTitle })}
                       className="inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-[#1e4d69] text-[#9b91a4] transition-colors hover:border-red-400/40 hover:text-red-200"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -261,7 +261,7 @@ export default function HistoryPage() {
                               key={`${entry.id}-${idx}`}
                               type="button"
                               onClick={() => openCardInDeck(card.id)}
-                              title={`${card.name} (${drawn.isReversed ? 'перевёрнутая' : 'прямая'})`}
+                              title={t('history.cardTitle', language, { name: card.name, position: drawn.isReversed ? t('common.reversed', language) : t('common.upright', language) })}
                               className="group flex items-center gap-2.5 rounded-xl border border-[#18405a] bg-[#071726] p-2 pr-3 text-left transition-colors hover:border-[#d9bd91]/50"
                             >
                               <TarotCardVisual

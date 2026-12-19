@@ -5,30 +5,32 @@ import type {
   ZodiacSignId,
   ZodiacSignProfile,
 } from '../types/tarot';
+import { ritualTipsEn } from './locales/astrology.en';
+import { doDontEn } from './locales/astrology.en';
 
 export const ZODIAC_SIGNS: readonly ZodiacSignProfile[] = [
   {
     id: 'aries',
-    name: 'Овен',
+    name: 'Aries',
     latinName: 'Aries',
     symbol: '♈',
-    dateRange: '21 марта — 19 апреля',
-    element: 'Огонь',
-    rulingPlanet: 'Марс',
-    majorArcanaId: 4, // Император
+    dateRange: 'March 21 – April 19',
+    element: 'Fire',
+    rulingPlanet: 'Mars',
+    majorArcanaId: 4,
     minorSuit: 'wands',
     recommendedSpreadId: 'career',
     shadowSigns: ['libra', 'cancer'],
-    strengths: ['Решительность', 'Прямота'],
-    weaknesses: ['Импульсивность', 'Нетерпение'],
+    strengths: ['Determination', 'Directness'],
+    weaknesses: ['Impulsiveness', 'Impatience'],
     constellationSummary:
-      'Созвездие северного неба во главе с яркой звездой Хамаль — символ первопроходца, ясной воли и решительного импульса.',
+      'A northern constellation led by the bright star Hamal — symbol of the pioneer, clear will, and decisive impulse.',
     archetypeNote:
-      'Аркан Император даёт Овну умение превращать смелый порыв в устойчивый порядок и личное лидерство.',
+      'The Emperor arcana gives Aries the ability to turn bold impulse into stable order and personal leadership.',
     stars: [
-      { x: 18, y: 40, name: 'Хамаль', magnitude: 1 },
-      { x: 42, y: 38, name: 'Шератан', magnitude: 2 },
-      { x: 64, y: 46, name: 'Мезартим', magnitude: 2 },
+      { x: 18, y: 40, name: 'Hamal', magnitude: 1 },
+      { x: 42, y: 38, name: 'Sheratan', magnitude: 2 },
+      { x: 64, y: 46, name: 'Mesarthim', magnitude: 2 },
       { x: 82, y: 64, magnitude: 3 },
     ],
     edges: [
@@ -39,28 +41,28 @@ export const ZODIAC_SIGNS: readonly ZodiacSignProfile[] = [
   },
   {
     id: 'taurus',
-    name: 'Телец',
+    name: 'Taurus',
     latinName: 'Taurus',
     symbol: '♉',
-    dateRange: '20 апреля — 20 мая',
-    element: 'Земля',
-    rulingPlanet: 'Венера',
-    majorArcanaId: 5, // Иерофант
+    dateRange: 'April 20 – May 20',
+    element: 'Earth',
+    rulingPlanet: 'Venus',
+    majorArcanaId: 5,
     minorSuit: 'pentacles',
     recommendedSpreadId: 'career',
     shadowSigns: ['scorpio', 'aquarius'],
-    strengths: ['Убедительность', 'Логика'],
-    weaknesses: ['Упрямство', 'Тревожность'],
+    strengths: ['Persuasiveness', 'Logic'],
+    weaknesses: ['Stubbornness', 'Anxiety'],
     constellationSummary:
-      'Древнее зодиакальное созвездие с оранжевым гигантом Альдебаран и скоплением Плеяд — хранитель ценностей и земной опоры.',
+      'An ancient zodiac constellation with the orange giant Aldebaran and the Pleiades cluster — keeper of values and earthly support.',
     archetypeNote:
-      'Иерофант связывает Тельца с глубокой мудростью, верностью принципам и спокойным созиданием.',
+      'The Hierophant connects Taurus with deep wisdom, fidelity to principles, and calm creation.',
     stars: [
       { x: 20, y: 26, magnitude: 2 },
       { x: 38, y: 44, magnitude: 2 },
-      { x: 52, y: 54, name: 'Альдебаран', magnitude: 1 },
+      { x: 52, y: 54, name: 'Aldebaran', magnitude: 1 },
       { x: 70, y: 42, magnitude: 2 },
-      { x: 84, y: 24, name: 'Эль-Нат', magnitude: 2 },
+      { x: 84, y: 24, name: 'El Nath', magnitude: 2 },
       { x: 36, y: 68, magnitude: 3 },
       { x: 20, y: 78, magnitude: 3 },
     ],
@@ -75,25 +77,25 @@ export const ZODIAC_SIGNS: readonly ZodiacSignProfile[] = [
   },
   {
     id: 'gemini',
-    name: 'Близнецы',
+    name: 'Gemini',
     latinName: 'Gemini',
     symbol: '♊',
-    dateRange: '21 мая — 20 июня',
-    element: 'Воздух',
-    rulingPlanet: 'Меркурий',
-    majorArcanaId: 6, // Влюблённые
+    dateRange: 'May 21 – June 20',
+    element: 'Air',
+    rulingPlanet: 'Mercury',
+    majorArcanaId: 6,
     minorSuit: 'swords',
     recommendedSpreadId: 'question',
     shadowSigns: ['sagittarius', 'pisces'],
-    strengths: ['Гибкость ума', 'Обаяние'],
-    weaknesses: ['Рассеянность', 'Сомнения'],
+    strengths: ['Mental Flexibility', 'Charm'],
+    weaknesses: ['Distractibility', 'Doubt'],
     constellationSummary:
-      'Две параллельные цепи звёзд, увенчанные Кастором и Поллуксом — небесный знак диалога, выбора и живого обмена идеями.',
+      'Two parallel chains of stars crowned by Castor and Pollux — a celestial sign of dialogue, choice, and lively exchange of ideas.',
     archetypeNote:
-      'Аркан Влюблённые отражает умение Близнецов соединять противоположности и делать осознанный выбор сердцем и умом.',
+      'The Lovers arcana reflects Gemini\'s ability to unite opposites and make a conscious choice with heart and mind.',
     stars: [
-      { x: 32, y: 20, name: 'Кастор', magnitude: 1 },
-      { x: 64, y: 22, name: 'Поллукс', magnitude: 1 },
+      { x: 32, y: 20, name: 'Castor', magnitude: 1 },
+      { x: 64, y: 22, name: 'Pollux', magnitude: 1 },
       { x: 34, y: 46, magnitude: 2 },
       { x: 62, y: 48, magnitude: 2 },
       { x: 24, y: 76, magnitude: 2 },
@@ -111,28 +113,28 @@ export const ZODIAC_SIGNS: readonly ZodiacSignProfile[] = [
   },
   {
     id: 'cancer',
-    name: 'Рак',
+    name: 'Cancer',
     latinName: 'Cancer',
     symbol: '♋',
-    dateRange: '21 июня — 22 июля',
-    element: 'Вода',
-    rulingPlanet: 'Луна',
-    majorArcanaId: 7, // Колесница
+    dateRange: 'June 21 – July 22',
+    element: 'Water',
+    rulingPlanet: 'Moon',
+    majorArcanaId: 7,
     minorSuit: 'cups',
     recommendedSpreadId: 'love',
     shadowSigns: ['capricorn', 'aries'],
-    strengths: ['Эмпатия', 'Стойкость'],
-    weaknesses: ['Обидчивость', 'Замкнутость'],
+    strengths: ['Empathy', 'Resilience'],
+    weaknesses: ['Touchiness', 'Withdrawal'],
     constellationSummary:
-      'Тихое созвездие с туманностью Ясли в центре — символ внутренней защиты, интуитивной памяти и движения под покровом Луны.',
+      'A quiet constellation with the Praesepe nebula at its center — symbol of inner protection, intuitive memory, and movement under the Moon\'s veil.',
     archetypeNote:
-      'Колесница показывает скрытую силу Рака: мягкость чувств сочетается здесь с невероятной целеустремлённостью.',
+      'The Chariot shows Cancer\'s hidden strength: softness of feeling combined with incredible determination.',
     stars: [
       { x: 48, y: 20, magnitude: 2 },
-      { x: 50, y: 46, name: 'Азеллюс', magnitude: 1 },
+      { x: 50, y: 46, name: 'Acubens', magnitude: 1 },
       { x: 52, y: 60, magnitude: 2 },
-      { x: 28, y: 80, name: 'Акубенс', magnitude: 2 },
-      { x: 74, y: 78, name: 'Альтарф', magnitude: 1 },
+      { x: 28, y: 80, name: 'Asellus Australis', magnitude: 2 },
+      { x: 74, y: 78, name: 'Al Tarf', magnitude: 1 },
     ],
     edges: [
       [0, 1],
@@ -143,30 +145,30 @@ export const ZODIAC_SIGNS: readonly ZodiacSignProfile[] = [
   },
   {
     id: 'leo',
-    name: 'Лев',
+    name: 'Leo',
     latinName: 'Leo',
     symbol: '♌',
-    dateRange: '23 июля — 22 августа',
-    element: 'Огонь',
-    rulingPlanet: 'Солнце',
-    majorArcanaId: 8, // Сила
+    dateRange: 'July 23 – August 22',
+    element: 'Fire',
+    rulingPlanet: 'Sun',
+    majorArcanaId: 8,
     minorSuit: 'wands',
     recommendedSpreadId: 'time',
     shadowSigns: ['aquarius', 'scorpio'],
-    strengths: ['Великодушие', 'Харизма'],
-    weaknesses: ['Гордость', 'Драматизация'],
+    strengths: ['Generosity', 'Charisma'],
+    weaknesses: ['Pride', 'Dramatization'],
     constellationSummary:
-      'Серп и треугольник созвездия во главе с королевской звездой Регул и Денеболой — образ достоинства, тепла и великодушия.',
+      'The Sickle and Triangle of the constellation headed by the royal star Regulus and Denebola — image of dignity, warmth, and generosity.',
     archetypeNote:
-      'Аркан Сила раскрывает истинную природу Льва: не давление, а спокойная уверенность и благородство духа.',
+      'The Strength arcana reveals Leo\'s true nature: not pressure, but calm confidence and nobility of spirit.',
     stars: [
       { x: 26, y: 30, magnitude: 2 },
       { x: 36, y: 22, magnitude: 2 },
-      { x: 44, y: 34, name: 'Альгиеба', magnitude: 1 },
+      { x: 44, y: 34, name: 'Algieba', magnitude: 1 },
       { x: 34, y: 52, magnitude: 2 },
-      { x: 42, y: 74, name: 'Регул', magnitude: 1 },
+      { x: 42, y: 74, name: 'Regulus', magnitude: 1 },
       { x: 68, y: 56, magnitude: 2 },
-      { x: 84, y: 62, name: 'Денебола', magnitude: 1 },
+      { x: 84, y: 62, name: 'Denebola', magnitude: 1 },
     ],
     edges: [
       [0, 1],
@@ -180,28 +182,28 @@ export const ZODIAC_SIGNS: readonly ZodiacSignProfile[] = [
   },
   {
     id: 'virgo',
-    name: 'Дева',
+    name: 'Virgo',
     latinName: 'Virgo',
     symbol: '♍',
-    dateRange: '23 августа — 22 сентября',
-    element: 'Земля',
-    rulingPlanet: 'Меркурий',
-    majorArcanaId: 9, // Отшельник
+    dateRange: 'August 23 – September 22',
+    element: 'Earth',
+    rulingPlanet: 'Mercury',
+    majorArcanaId: 9,
     minorSuit: 'pentacles',
     recommendedSpreadId: 'question',
     shadowSigns: ['pisces', 'gemini'],
-    strengths: ['Точность', 'Наблюдательность'],
-    weaknesses: ['Перфекционизм', 'Самокритика'],
+    strengths: ['Precision', 'Observation'],
+    weaknesses: ['Perfectionism', 'Self-criticism'],
     constellationSummary:
-      'Одно из крупнейших созвездий неба с бело-голубой звездой Спика — знак ясности, различения деталей и тихого мастерства.',
+      'One of the largest constellations in the sky with the white-blue star Spica — sign of clarity, discrimination of details, and quiet craftsmanship.',
     archetypeNote:
-      'Отшельник символизирует способность Девы видеть суть вещей без суеты и освещать путь точным знанием.',
+      'The Hermit symbolizes Virgo\'s ability to see the essence of things without fuss and illuminate the path with precise knowledge.',
     stars: [
       { x: 20, y: 34, magnitude: 2 },
-      { x: 42, y: 40, name: 'Поррима', magnitude: 2 },
-      { x: 56, y: 26, name: 'Виндемиатрикс', magnitude: 2 },
+      { x: 42, y: 40, name: 'Porrima', magnitude: 2 },
+      { x: 56, y: 26, name: 'Vindemiatrix', magnitude: 2 },
       { x: 62, y: 54, magnitude: 2 },
-      { x: 54, y: 80, name: 'Спика', magnitude: 1 },
+      { x: 54, y: 80, name: 'Spica', magnitude: 1 },
       { x: 82, y: 66, magnitude: 3 },
     ],
     edges: [
@@ -214,25 +216,25 @@ export const ZODIAC_SIGNS: readonly ZodiacSignProfile[] = [
   },
   {
     id: 'libra',
-    name: 'Весы',
+    name: 'Libra',
     latinName: 'Libra',
     symbol: '♎',
-    dateRange: '23 сентября — 22 октября',
-    element: 'Воздух',
-    rulingPlanet: 'Венера',
-    majorArcanaId: 11, // Справедливость
+    dateRange: 'September 23 – October 22',
+    element: 'Air',
+    rulingPlanet: 'Venus',
+    majorArcanaId: 11,
     minorSuit: 'swords',
     recommendedSpreadId: 'love',
     shadowSigns: ['aries', 'capricorn'],
-    strengths: ['Дипломатия', 'Вкус к балансу'],
-    weaknesses: ['Нерешительность', 'Зависимость от оценки'],
+    strengths: ['Diplomacy', 'Taste for Balance'],
+    weaknesses: ['Indecisiveness', 'Dependence on Evaluation'],
     constellationSummary:
-      'Четырёхугольник звёзд с Зубен эль Генуби и Зубен эль Шемали — единственное неживое созвездие Зодиака, эталон равновесия.',
+      'A quadrilateral of stars with Zubenelgenubi and Zubeneschamali — the only inanimate constellation of the Zodiac, the standard of equilibrium.',
     archetypeNote:
-      'Аркан Справедливость отражает дар Весов взвешивать мотивы, восстанавливать гармонию и действовать честно.',
+      'The Justice arcana reflects Libra\'s gift of weighing motives, restoring harmony, and acting honestly.',
     stars: [
-      { x: 50, y: 22, name: 'Зубен эль Шемали', magnitude: 1 },
-      { x: 24, y: 48, name: 'Зубен эль Генуби', magnitude: 1 },
+      { x: 50, y: 22, name: 'Zubeneschamali', magnitude: 1 },
+      { x: 24, y: 48, name: 'Zubenelgenubi', magnitude: 1 },
       { x: 74, y: 46, magnitude: 2 },
       { x: 34, y: 80, magnitude: 3 },
       { x: 68, y: 80, magnitude: 2 },
@@ -247,29 +249,29 @@ export const ZODIAC_SIGNS: readonly ZodiacSignProfile[] = [
   },
   {
     id: 'scorpio',
-    name: 'Скорпион',
+    name: 'Scorpio',
     latinName: 'Scorpius',
     symbol: '♏',
-    dateRange: '23 октября — 21 ноября',
-    element: 'Вода',
-    rulingPlanet: 'Плутон',
-    majorArcanaId: 13, // Смерть
+    dateRange: 'October 23 – November 21',
+    element: 'Water',
+    rulingPlanet: 'Pluto',
+    majorArcanaId: 13,
     minorSuit: 'cups',
     recommendedSpreadId: 'celtic',
     shadowSigns: ['taurus', 'leo'],
-    strengths: ['Проницательность', 'Глубина'],
-    weaknesses: ['Подозрительность', 'Скрытность'],
+    strengths: ['Perceptiveness', 'Depth'],
+    weaknesses: ['Suspicion', 'Secretiveness'],
     constellationSummary:
-      'Выразительная дуга звёзд со сверхгигантом Антарес в сердце — созвездие глубоких трансформаций, честности и обновления.',
+      'An expressive arc of stars with the supergiant Antares at its heart — constellation of deep transformations, honesty, and renewal.',
     archetypeNote:
-      'Аркан Смерть в союзе со Скорпионом означает не конец, а смелое сбрасывание отжившего ради подлинной силы.',
+      'The Death arcana in union with Scorpio means not an end, but a bold shedding of what has outlived itself for the sake of true power.',
     stars: [
       { x: 22, y: 26, magnitude: 2 },
       { x: 28, y: 42, magnitude: 2 },
-      { x: 42, y: 42, name: 'Антарес', magnitude: 1 },
+      { x: 42, y: 42, name: 'Antares', magnitude: 1 },
       { x: 54, y: 54, magnitude: 2 },
       { x: 64, y: 74, magnitude: 2 },
-      { x: 78, y: 78, name: 'Шаула', magnitude: 1 },
+      { x: 78, y: 78, name: 'Shaula', magnitude: 1 },
       { x: 84, y: 66, magnitude: 2 },
     ],
     edges: [
@@ -283,28 +285,28 @@ export const ZODIAC_SIGNS: readonly ZodiacSignProfile[] = [
   },
   {
     id: 'sagittarius',
-    name: 'Стрелец',
+    name: 'Sagittarius',
     latinName: 'Sagittarius',
     symbol: '♐',
-    dateRange: '22 ноября — 21 декабря',
-    element: 'Огонь',
-    rulingPlanet: 'Юпитер',
-    majorArcanaId: 14, // Умеренность
+    dateRange: 'November 22 – December 21',
+    element: 'Fire',
+    rulingPlanet: 'Jupiter',
+    majorArcanaId: 14,
     minorSuit: 'wands',
     recommendedSpreadId: 'time',
     shadowSigns: ['gemini', 'virgo'],
-    strengths: ['Широта взгляда', 'Оптимизм'],
-    weaknesses: ['Поспешность', 'Прямолинейность'],
+    strengths: ['Breadth of Vision', 'Optimism'],
+    weaknesses: ['Hastiness', 'Directness'],
     constellationSummary:
-      'Созвездие на фоне центра Млечного Пути с астеризмом «Чайник» и звездой Каус Аустралис — устремлённость за горизонт.',
+      'A constellation against the backdrop of the Milky Way center with the Teapot asterism and the star Kaus Australis — aspiration beyond the horizon.',
     archetypeNote:
-      'Умеренность соединяет огонь Стрельца с алхимией смысла: умение целиться далеко, сохраняя внутренний баланс.',
+      'Temperance unites Sagittarius\'s fire with the alchemy of meaning: the ability to aim far while maintaining inner balance.',
     stars: [
-      { x: 52, y: 24, name: 'Нунки', magnitude: 1 },
+      { x: 52, y: 24, name: 'Nunki', magnitude: 1 },
       { x: 34, y: 42, magnitude: 2 },
       { x: 68, y: 44, magnitude: 2 },
       { x: 26, y: 72, magnitude: 2 },
-      { x: 50, y: 76, name: 'Каус Аустралис', magnitude: 1 },
+      { x: 50, y: 76, name: 'Kaus Australis', magnitude: 1 },
       { x: 76, y: 70, magnitude: 2 },
     ],
     edges: [
@@ -319,26 +321,26 @@ export const ZODIAC_SIGNS: readonly ZodiacSignProfile[] = [
   },
   {
     id: 'capricorn',
-    name: 'Козерог',
+    name: 'Capricorn',
     latinName: 'Capricornus',
     symbol: '♑',
-    dateRange: '22 декабря — 19 января',
-    element: 'Земля',
-    rulingPlanet: 'Сатурн',
-    majorArcanaId: 15, // Дьявол
+    dateRange: 'December 22 – January 19',
+    element: 'Earth',
+    rulingPlanet: 'Saturn',
+    majorArcanaId: 15,
     minorSuit: 'pentacles',
     recommendedSpreadId: 'career',
     shadowSigns: ['cancer', 'libra'],
-    strengths: ['Выдержка', 'Стратегия'],
-    weaknesses: ['Жёсткость', 'Трудоголизм'],
+    strengths: ['Endurance', 'Strategy'],
+    weaknesses: ['Harshness', 'Workaholism'],
     constellationSummary:
-      'Крупный небесный треугольник со звёздами Денеб Альджеди и Дабих — символ амбиций, выдержки и восхождения к вершине.',
+      'A large celestial triangle with the stars Deneb Algedi and Dabih — symbol of ambition, endurance, and ascent to the summit.',
     archetypeNote:
-      'В классическом Таро Аркан XV учит Козерога осознавать свои истинные амбиции и освобождаться от лишних оков.',
+      'In classical Tarot, Arcanum XV teaches Capricorn to recognize their true ambitions and free themselves from unnecessary shackles.',
     stars: [
-      { x: 20, y: 34, name: 'Альджеди', magnitude: 2 },
+      { x: 20, y: 34, name: 'Deneb Algedi', magnitude: 2 },
       { x: 48, y: 46, magnitude: 3 },
-      { x: 80, y: 30, name: 'Денеб Альджеди', magnitude: 1 },
+      { x: 80, y: 30, name: 'Deneb Algedi', magnitude: 1 },
       { x: 66, y: 66, magnitude: 2 },
       { x: 48, y: 80, magnitude: 2 },
     ],
@@ -352,28 +354,28 @@ export const ZODIAC_SIGNS: readonly ZodiacSignProfile[] = [
   },
   {
     id: 'aquarius',
-    name: 'Водолей',
+    name: 'Aquarius',
     latinName: 'Aquarius',
     symbol: '♒',
-    dateRange: '20 января — 18 февраля',
-    element: 'Воздух',
-    rulingPlanet: 'Уран',
-    majorArcanaId: 17, // Звезда
+    dateRange: 'January 20 – February 18',
+    element: 'Air',
+    rulingPlanet: 'Uranus',
+    majorArcanaId: 17,
     minorSuit: 'swords',
     recommendedSpreadId: 'time',
     shadowSigns: ['leo', 'taurus'],
-    strengths: ['Оригинальность', 'Независимость'],
-    weaknesses: ['Отстранённость', 'Уход в мысли'],
+    strengths: ['Originality', 'Independence'],
+    weaknesses: ['Detachment', 'Lost in Thought'],
     constellationSummary:
-      'Просторное созвездие со звёздами Садальсууд и Садальмелик — небесный сосуд, изливающий чистый поток обновления.',
+      'A spacious constellation with the stars Sadalsuud and Sadalmelik — a celestial vessel pouring a pure stream of renewal.',
     archetypeNote:
-      'Аркан Звезда дарит Водолею вдохновение, ясность будущего и веру в собственный нестандартный путь.',
+      'The Star arcana grants Aquarius inspiration, clarity of the future, and faith in their own unconventional path.',
     stars: [
-      { x: 26, y: 32, name: 'Садальмелик', magnitude: 1 },
-      { x: 48, y: 26, name: 'Садальсууд', magnitude: 1 },
+      { x: 26, y: 32, name: 'Sadalmelik', magnitude: 1 },
+      { x: 48, y: 26, name: 'Sadalsuud', magnitude: 1 },
       { x: 56, y: 48, magnitude: 2 },
       { x: 40, y: 66, magnitude: 2 },
-      { x: 74, y: 62, name: 'Скат', magnitude: 2 },
+      { x: 74, y: 62, name: 'Skat', magnitude: 2 },
       { x: 64, y: 84, magnitude: 3 },
     ],
     edges: [
@@ -386,26 +388,26 @@ export const ZODIAC_SIGNS: readonly ZodiacSignProfile[] = [
   },
   {
     id: 'pisces',
-    name: 'Рыбы',
+    name: 'Pisces',
     latinName: 'Pisces',
     symbol: '♓',
-    dateRange: '19 февраля — 20 марта',
-    element: 'Вода',
-    rulingPlanet: 'Нептун',
-    majorArcanaId: 18, // Луна
+    dateRange: 'February 19 – March 20',
+    element: 'Water',
+    rulingPlanet: 'Neptune',
+    majorArcanaId: 18,
     minorSuit: 'cups',
     recommendedSpreadId: 'love',
     shadowSigns: ['virgo', 'sagittarius'],
-    strengths: ['Интуиция', 'Тонкость'],
-    weaknesses: ['Иллюзии', 'Распыление'],
+    strengths: ['Intuition', 'Subtlety'],
+    weaknesses: ['Illusions', 'Dispersion'],
     constellationSummary:
-      'Две нити звёзд, соединённые узлом Альриша — знак глубокого воображения, снов и тонкого чувствования мира.',
+      'Two threads of stars connected by the knot Alrescha — sign of deep imagination, dreams, and subtle perception of the world.',
     archetypeNote:
-      'Аркан Луна помогает Рыбам доверять тонкой интуиции и различать правду за пеленой образов.',
+      'The Moon arcana helps Pisces trust subtle intuition and distinguish truth behind the veil of images.',
     stars: [
       { x: 22, y: 28, magnitude: 2 },
       { x: 34, y: 44, magnitude: 2 },
-      { x: 50, y: 66, name: 'Альриша', magnitude: 1 },
+      { x: 50, y: 66, name: 'Alrescha', magnitude: 1 },
       { x: 68, y: 54, magnitude: 2 },
       { x: 80, y: 34, magnitude: 2 },
       { x: 76, y: 22, magnitude: 3 },
@@ -448,51 +450,51 @@ export function getZodiacSignByDate(isoDate: string): ZodiacSignId {
   return 'pisces';
 }
 
-const DAILY_FOCUS_POOL = [
-  'Сегодня лучше опираться на спокойный ритм и не форсировать события — важный знак проявится в деталях.',
-  'День благоприятен для честного разговора с собой и расстановки приоритетов без лишнего шума.',
-  'Удачный момент, чтобы завершить отложенное дело и освободить место для нового цикла.',
-  'Твоя интуиция сегодня точнее любых расчётов — доверься первому ясному импульсу.',
-  'Хороший день для укрепления опоры: маленькие, но последовательные шаги принесут заметный результат.',
-  'Не торопись принимать окончательное решение сгоряча — взгляни на ситуацию с высоты нескольких недель.',
-  'Внимание к мелочам поможет увидеть скрытую возможность там, где раньше казалось, что путь закрыт.',
-  'Энергия дня поддерживает творческий подход и выход за рамки привычного сценария.',
+const DAILY_FOCUS_POOL: readonly string[] = [
+  'Today it is better to rely on a calm rhythm and not force events — an important sign will appear in the details.',
+  'The day is favorable for an honest conversation with yourself and setting priorities without unnecessary noise.',
+  'A good moment to complete a postponed matter and free up space for a new cycle.',
+  'Your intuition today is more accurate than any calculations — trust the first clear impulse.',
+  'A good day to strengthen your foundation: small but consistent steps will bring noticeable results.',
+  'Do not rush to make a final decision in the heat of the moment — look at the situation from the height of several weeks.',
+  'Attention to detail will help you see a hidden opportunity where the path previously seemed closed.',
+  'The energy of the day supports a creative approach and going beyond the usual scenario.',
 ] as const;
 
-const DAILY_LOVE_POOL = [
-  'В отношениях ценится тёплое присутствие и искренний интерес без недосказанностей.',
-  'Сделай шаг навстречу через мягкий вопрос — партнёр или близкий человек сейчас открыт к диалогу.',
-  'Позволь себе чуть больше спонтанности: совместная прогулка или знак внимания снимет накопившуюся дистанцию.',
-  'Хороший день, чтобы прислушаться к собственным границам и бережно обозначить, что для тебя важно.',
-  'Старые воспоминания или случайное сообщение могут напомнить о незавершённой эмоциональной теме.',
-  'Спокойная честность сегодня сближает сильнее, чем красивые, но размытые обещания.',
+const DAILY_LOVE_POOL: readonly string[] = [
+  'In relationships, warm presence and sincere interest without unspoken words are valued.',
+  'Take a step forward through a gentle question — a partner or loved one is now open to dialogue.',
+  'Allow yourself a little more spontaneity: a joint walk or a sign of attention will remove the accumulated distance.',
+  'A good day to listen to your own boundaries and carefully mark what is important to you.',
+  'Old memories or a random message can remind you of an unfinished emotional topic.',
+  'Calm honesty today brings people closer than beautiful but vague promises.',
 ] as const;
 
-const DAILY_WORK_POOL = [
-  'Сосредоточься на одной ключевой задаче вместо распыления на десятки мелких дел.',
-  'Переговоры и переписка пройдут продуктивнее, если заранее сформулировать чёткую цель.',
-  'Практичный пересмотр планов и ресурсов поможет избежать лишних трат энергии.',
-  'Не бойся предложить нестандартное решение — свежий взгляд будет замечен.',
-  'Подходящее время для наведения порядка в документах, бюджете и рабочих договорённостях.',
-  'Сотрудничество с человеком другой стихии даст неожиданно сильный результат.',
+const DAILY_WORK_POOL: readonly string[] = [
+  'Focus on one key task instead of scattering across dozens of small matters.',
+  'Negotiations and correspondence will be more productive if you formulate a clear goal in advance.',
+  'A practical review of plans and resources will help avoid unnecessary energy expenditure.',
+  'Do not be afraid to offer a non-standard solution — a fresh look will be noticed.',
+  'A suitable time for putting documents, budget and work agreements in order.',
+  'Cooperation with a person of another element will give an unexpectedly strong result.',
 ] as const;
 
-const DAILY_AFFIRMATION_POOL = [
-  'Я вижу главное за суетой и выбираю ясный шаг.',
-  'Моё спокойствие задаёт верный ритм сегодняшнему дню.',
-  'Я доверяю своему опыту и остаюсь открытым новым ответам.',
-  'Внутри меня достаточно опоры, чтобы пройти любые перемены.',
-  'Я действую вовремя, бережно и в согласии с собой.',
-  'Каждый выбор сегодня ведёт меня к большей внутренней ясности.',
+const DAILY_AFFIRMATION_POOL: readonly string[] = [
+  'I see the main thing beyond the fuss and choose a clear step.',
+  'My calmness sets the right rhythm for today.',
+  'I trust my experience and remain open to new answers.',
+  'I have enough support within me to go through any changes.',
+  'I act in time, carefully and in agreement with myself.',
+  'Every choice today leads me to greater inner clarity.',
 ] as const;
 
-const DAILY_CHALLENGE_POOL = [
-  'Впереди возможны проверки на терпение — держи фокус на главном.',
-  'Не принимай чужую спешку на свой счёт и сохраняй спокойный темп.',
-  'Избегай резких слов в первой половине дня — ясность придёт ближе к вечеру.',
-  'Лучше один раз уточнить детали, чем потом переделывать с нуля.',
-  'Прислушайся к сигналам усталости и вовремя переключи внимание.',
-  'Скрытая деталь проявится сама, если не подталкивать события силой.',
+const DAILY_CHALLENGE_POOL: readonly string[] = [
+  'Tests of patience may lie ahead — keep focus on the main thing.',
+  'Do not take someone else\'s haste personally and maintain a calm pace.',
+  'Avoid harsh words in the first half of the day — clarity will come closer to evening.',
+  'Better to clarify the details once than to redo from scratch later.',
+  'Listen to fatigue signals and switch attention in time.',
+  'A hidden detail will reveal itself if you do not push events by force.',
 ] as const;
 
 function getDayOfYear(date: Date): number {
@@ -550,67 +552,37 @@ export function getDailyRitualGuidance(
   signId: ZodiacSignId,
   lunar: LunarPhaseInfo,
   now = new Date(),
+  tipsByElement?: Record<string, { tipTitle: string; tipBody: string }>,
+  doOptions?: readonly string[],
+  dontOptions?: readonly string[],
 ): DailyRitualGuidance {
   const sign = getZodiacSignById(signId);
   const daySeed = getDayOfYear(now) + ZODIAC_SIGNS.findIndex((s) => s.id === signId);
 
-  const tipsByElement = {
-    Огонь: {
-      tipTitle: 'Укроти темп перед рывком',
-      tipBody:
-        'Твоя стихия даёт быстрый импульс, но сегодня выигрывает тот, кто сначала выверяет направление, а затем действует.',
-    },
-    Земля: {
-      tipTitle: 'Опора в простых вещах',
-      tipBody:
-        'Заземлись через порядок вокруг и неторопливый разговор: практический шаг принесёт больше покоя, чем долгие раздумья.',
-    },
-    Воздух: {
-      tipTitle: 'Выпиши лишний шум',
-      tipBody:
-        'Когда мыслей слишком много, перенеси три главные задачи на бумагу — сразу станет видно, где твоя настоящая цель.',
-    },
-    Вода: {
-      tipTitle: 'Береги личные границы',
-      tipBody:
-        'Сегодня ты особенно чутко считываешь чужие настроения. Оставляй пятнадцать минут тишины между встречами.',
-    },
-  }[sign.element];
+  const tips = tipsByElement ?? ritualTipsEn;
+  const tip = tips[sign.element.toLowerCase() as 'fire' | 'earth' | 'air' | 'water'];
 
-  const doOptions = [
-    'Зафиксировать одну главную задачу утра',
-    'Ответить искренне на важный личный вопрос',
-    'Пройтись на свежем воздухе без экрана',
-    'Разобрать один отложенный финансовый или рабочий вопрос',
-    'Поблагодарить себя за уже пройденный шаг',
-  ];
-
-  const dontOptions = [
-    'Спорить из упрямства ради последней реплики',
-    'Принимать крупные финансовые решения на эмоциях',
-    'Обещать лишнее, чтобы просто избежать паузы',
-    'Откладывать отдых, когда внимание уже рассеялось',
-    'Сравнивать свой темп пути с чужим расписанием',
-  ];
+  const doListSource = doOptions ?? doDontEn.do;
+  const dontListSource = dontOptions ?? doDontEn.dont;
 
   return {
-    tipTitle: tipsByElement.tipTitle,
-    tipBody: tipsByElement.tipBody,
-    ritualTitle: `Практика на ${lunar.lunarDay}-й лунный день (${lunar.phaseName})`,
+    tipTitle: tip.tipTitle,
+    tipBody: tip.tipBody,
+    ritualTitle: `Practice for lunar day ${lunar.lunarDay} (${lunar.phaseName})`,
     ritualSteps: [
-      'Зажги свечу или налей тёплый чай и отложи телефон на 5 минут.',
-      `Сделай три медленных вдоха и мысленно назови фокус дня для знака ${sign.name}.`,
-      'Запиши одну честную мысль в заметку или вытяни карту дня для подтверждения.',
+      'Light a candle or pour warm tea and put your phone away for 5 minutes.',
+      `Take three slow breaths and mentally name the day's focus for the sign ${sign.name}.`,
+      'Write down one honest thought in a note or draw the daily card for confirmation.',
     ],
     doList: [
-      doOptions[daySeed % doOptions.length],
-      doOptions[(daySeed + 1) % doOptions.length],
-      doOptions[(daySeed + 3) % doOptions.length],
+      doListSource[daySeed % doListSource.length],
+      doListSource[(daySeed + 1) % doListSource.length],
+      doListSource[(daySeed + 3) % doListSource.length],
     ],
     dontList: [
-      dontOptions[daySeed % dontOptions.length],
-      dontOptions[(daySeed + 2) % dontOptions.length],
-      dontOptions[(daySeed + 4) % dontOptions.length],
+      dontListSource[daySeed % dontListSource.length],
+      dontListSource[(daySeed + 2) % dontListSource.length],
+      dontListSource[(daySeed + 4) % dontListSource.length],
     ],
   };
 }
@@ -624,43 +596,43 @@ export interface MagicBallPrediction {
 export const MAGIC_BALL_ANSWERS: readonly MagicBallPrediction[] = [
   {
     tone: 'yes',
-    headline: 'Знаки складываются в твою пользу',
-    detail: 'Если ты уже чувствуешь внутреннее согласие — делай первый шаг без лишних сомнений.',
+    headline: 'Signs are lining up in your favor',
+    detail: 'If you already feel inner agreement — take the first step without unnecessary doubts.',
   },
   {
     tone: 'yes',
-    headline: 'Да, путь открыт',
-    detail: 'Поддержка придёт через неожиданный разговор или деталь, на которую ты раньше не опирался.',
+    headline: 'Yes, the path is open',
+    detail: 'Support will come through an unexpected conversation or a detail you have not relied on before.',
   },
   {
     tone: 'yes',
-    headline: 'Смело выбирай движение вперёд',
-    detail: 'Сейчас удачный момент проявить инициативу и обозначить свою позицию ясно.',
+    headline: 'Boldly choose to move forward',
+    detail: 'Now is a good moment to show initiative and clearly state your position.',
   },
   {
     tone: 'neutral',
-    headline: 'Ответ зависит от твоей искренности',
-    detail: 'Убери попытку понравиться или угадать чужие ожидания — тогда правильный вариант станет очевиден.',
+    headline: 'The answer depends on your sincerity',
+    detail: 'Remove the attempt to please or guess others\' expectations — then the right option will become obvious.',
   },
   {
     tone: 'neutral',
-    headline: 'Присмотрись к деталям ещё день',
-    detail: 'Ситуация в процессе перестройки: скоро проявится новый факт, который упростит выбор.',
+    headline: 'Take a closer look at the details for another day',
+    detail: 'The situation is being restructured: soon a new fact will appear that will simplify the choice.',
   },
   {
     tone: 'wait',
-    headline: 'Не торопи события сейчас',
-    detail: 'Пауза убережёт от лишних трат сил. Вернись к этому вопросу после спокойного сна.',
+    headline: 'Do not rush events now',
+    detail: 'A pause will protect you from unnecessary expenditures of strength. Return to this question after a peaceful sleep.',
   },
   {
     tone: 'wait',
-    headline: 'Время пересмотреть формулировку',
-    detail: 'Возможно, за этим вопросом скрывается другое, более важное для тебя желание.',
+    headline: 'Time to rethink the formulation',
+    detail: 'Perhaps behind this question hides another, more important desire for you.',
   },
   {
     tone: 'yes',
-    headline: 'Шанс выше, чем кажется',
-    detail: 'Доверься опыту и не обесценивай собственные навыки — опора уже у тебя в руках.',
+    headline: 'The chance is higher than it seems',
+    detail: 'Trust your experience and do not underestimate your own skills — support is already in your hands.',
   },
 ];
 
@@ -676,88 +648,88 @@ export function getLunarPhaseInfo(now = new Date()): LunarPhaseInfo {
 
   if (phaseRatio < 0.04 || phaseRatio >= 0.96) {
     return {
-      phaseName: 'Новолуние',
+      phaseName: 'New Moon',
       illuminationPercent,
       lunarDay,
       phaseRatio,
       tarotAdvice:
-        'Точка тишины и намерения. Лучше всего задавать один ясный вопрос о новом этапе и не торопить действия.',
+        'A point of silence and intention. It is best to ask one clear question about a new stage and not rush actions.',
       recommendedSpreadId: 'question',
     };
   }
   if (phaseRatio < 0.22) {
     return {
-      phaseName: 'Растущий серп',
+      phaseName: 'Waxing Crescent',
       illuminationPercent,
       lunarDay,
       phaseRatio,
       tarotAdvice:
-        'Время первых шагов и набора импульса. Карты хорошо показывают ресурсы и точки роста.',
+        'Time for first steps and gaining momentum. Cards well show resources and growth points.',
       recommendedSpreadId: 'career',
     };
   }
   if (phaseRatio < 0.28) {
     return {
-      phaseName: 'Первая четверть',
+      phaseName: 'First Quarter',
       illuminationPercent,
       lunarDay,
       phaseRatio,
       tarotAdvice:
-        'Фаза проверки решений на прочность. Сделай расклад на выбор пути или преодоление преград.',
+        'A phase of testing decisions for strength. Do a spread on choosing a path or overcoming obstacles.',
       recommendedSpreadId: 'time',
     };
   }
   if (phaseRatio < 0.46) {
     return {
-      phaseName: 'Растущая Луна',
+      phaseName: 'Waxing Moon',
       illuminationPercent,
       lunarDay,
       phaseRatio,
       tarotAdvice:
-        'Энергия усиливается: благоприятны расклады на развитие отношений, финансов и активных проектов.',
+        'Energy increases: favorable for spreads on relationship development, finances and active projects.',
       recommendedSpreadId: 'love',
     };
   }
   if (phaseRatio < 0.54) {
     return {
-      phaseName: 'Полнолуние',
+      phaseName: 'Full Moon',
       illuminationPercent,
       lunarDay,
       phaseRatio,
       tarotAdvice:
-        'Пик ясности и эмоций. Тайное выходит на поверхность — лучшее время для глубокого Кельтского креста.',
+        'Peak of clarity and emotions. The hidden comes to the surface — the best time for a deep Celtic Cross.',
       recommendedSpreadId: 'celtic',
     };
   }
   if (phaseRatio < 0.72) {
     return {
-      phaseName: 'Убывающая Луна',
+      phaseName: 'Waning Moon',
       illuminationPercent,
       lunarDay,
       phaseRatio,
       tarotAdvice:
-        'Время осмысления опыта и мягкого отпускания лишнего. Карта дня поможет отделить важное от суеты.',
+        'Time to reflect on experience and gently let go of the unnecessary. The daily card will help separate the important from the fuss.',
       recommendedSpreadId: 'daily',
     };
   }
   if (phaseRatio < 0.78) {
     return {
-      phaseName: 'Последняя четверть',
+      phaseName: 'Last Quarter',
       illuminationPercent,
       lunarDay,
       phaseRatio,
       tarotAdvice:
-        'Пора подвести итоги цикла и прояснить недосказанные вопросы в делах или отношениях.',
+        'Time to sum up the cycle and clarify unspoken questions in matters or relationships.',
       recommendedSpreadId: 'question',
     };
   }
   return {
-    phaseName: 'Старая Луна',
+    phaseName: 'Old Moon',
     illuminationPercent,
     lunarDay,
     phaseRatio,
     tarotAdvice:
-      'Завершение лунного цикла: берегите силы, завершайте начатое и наблюдайте за знаками без спешки.',
+      'Completion of the lunar cycle: conserve your strength, finish what has been started and observe signs without haste.',
     recommendedSpreadId: 'daily',
   };
 }

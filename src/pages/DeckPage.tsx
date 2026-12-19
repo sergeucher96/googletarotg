@@ -82,7 +82,7 @@ export default function DeckPage() {
     const meaning = cardMeanings[selectedCard.id];
     const themeProfile = cardThemes[selectedCard.id];
     const themeLabels = (themeProfile?.themes ?? [])
-      .map((theme) => THEME_LABELS[theme])
+      .map((theme) => THEME_LABELS[language][theme])
       .filter((label): label is string => Boolean(label));
 
     const isFavorite = favoriteCardIds.includes(selectedCard.id);
@@ -122,8 +122,8 @@ export default function DeckPage() {
             {selectedCard.name}
           </h1>
           {themeLabels.length > 0 && (
-            <p className="text-xs text-[#9b91a4]">
-              Ключевые мотивы: {themeLabels.join(' · ')}
+              <p className="text-xs text-[#9b91a4]">
+                {t('deck.keywords', language)} {themeLabels.join(' · ')}
             </p>
           )}
         </header>
@@ -222,7 +222,7 @@ export default function DeckPage() {
         </div>
 
         <nav
-          aria-label="Навигация по картам"
+          aria-label={t('deck.cardNavigation', language)}
           className="flex items-center justify-between gap-4 border-t border-[#18405a] pt-6"
         >
           <button
@@ -306,7 +306,7 @@ export default function DeckPage() {
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div
             role="tablist"
-            aria-label="Фильтр карт колоды"
+            aria-label={t('deck.filterLabel', language)}
             className="flex flex-wrap gap-1.5 rounded-xl border border-[#18405a] bg-[#0b2136] p-1"
           >
             {DECK_FILTERS.map((filter) => {

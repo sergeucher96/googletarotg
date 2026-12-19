@@ -279,7 +279,7 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
 
       <header className="space-y-2 border-b border-[#18405a] pb-4">
         <p className="text-xs font-medium tracking-wider text-[#d9bd91]">
-          {spreadDef.subtitle} · {total} {total === 1 ? 'карта' : total < 5 ? 'карты' : 'карт'}
+          {spreadDef.subtitle} · {total} {language === 'ru' ? (total % 10 === 1 && total % 100 !== 11 ? t('spread.session.cardsOne', language) : total % 10 >= 2 && total % 10 <= 4 && (total % 100 < 10 || total % 100 >= 20) ? t('spread.session.cardsFew', language) : t('spread.session.cardsMany', language)) : total === 1 ? t('spread.session.cardsOne', language) : t('spread.session.cardsMany', language)}
         </p>
         <h1 className="font-display text-balance text-2xl font-semibold text-[#f0e5d2] sm:text-3xl">
           {spreadDef.title}
@@ -609,7 +609,7 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
                       <span>{focusedPos.title}</span>
                       <span aria-hidden="true">·</span>
                       <span className="text-[#8ea5b6]">
-                        {focusedResolved.isReversed ? 'Перевёрнутое положение' : 'Прямое положение'}
+                        {focusedResolved.isReversed ? t('common.reversedPosition', language) : t('common.uprightPosition', language)}
                       </span>
                     </div>
                     <h3 className="font-display text-2xl font-semibold text-[#f0e5d2] sm:text-3xl">
@@ -618,7 +618,7 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
                     <p className="text-xs text-[#8ea5b6]">{focusedPos.description}</p>
                     {focusedResolved.isReversed && (
                       <p className="rounded-lg border border-[#18405a] bg-[#071726]/80 px-3 py-2 text-xs text-[#9cb1c0]">
-                        Перевёрнутая карта не означает «плохо» — она указывает на внутренний процесс или задержку, которой сейчас важно уделить внимание.
+                        {t('spread.session.reversedMeaning', language)}
                       </p>
                     )}
                   </div>
@@ -628,23 +628,25 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
                       <div>
                         <p className="text-xs font-medium text-[#d9bd91]">
                           {spreadDef.id === 'love'
-                            ? 'В любви и отношениях'
+                            ? t('deck.love', language)
                             : spreadDef.id === 'career'
-                              ? 'В работе и финансах'
-                              : 'Общее значение'}
+                              ? t('deck.career', language)
+                              : t('deck.general', language)}
                         </p>
                         <p className="mt-1 text-[#d7e3ea]">
                           {spreadDef.id === 'love'
                             ? focusedMeaning.love
                             : spreadDef.id === 'career'
                               ? focusedMeaning.career
-                              : getCardGeneralText(focusedResolved)}
+                              : getCardGeneralText(focusedResolved, language)}
                         </p>
                       </div>
                       <div>
-                        <p className="text-xs font-medium text-[#d9bd91]">Совет по положению</p>
+                        <p className="text-xs font-medium text-[#d9bd91]">
+                          {t('spread.session.advicePosition', language)}
+                        </p>
                         <p className="mt-1 text-[#b9ccd6]">
-                          {getCardOrientationText(focusedResolved)}
+                          {getCardOrientationText(focusedResolved, language)}
                         </p>
                       </div>
                     </div>
@@ -656,7 +658,7 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
                       onClick={() => openCardInDeck(focusedResolved.card.id)}
                       className="text-xs font-medium text-[#d9bd91] underline decoration-[#d9bd91]/40 underline-offset-4 transition-colors hover:text-[#ead5a9]"
                     >
-                      Открыть карту в энциклопедии
+                      {t('spread.session.openEncyclopedia', language)}
                     </button>
                   </div>
                 </div>
@@ -674,7 +676,7 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
                 className="space-y-6 rounded-2xl border border-[#1e4d69] bg-[#0b2136] p-6 sm:p-8"
               >
                 <div className="space-y-2 border-b border-[#18405a] pb-5">
-                  <p className="text-xs font-medium text-[#d9bd91]">Итоговое толкование</p>
+                  <p className="text-xs font-medium text-[#d9bd91]">{t('spread.session.finalInterpretation', language)}</p>
                   <h2 className="font-display text-2xl font-semibold text-[#f0e5d2] sm:text-3xl">
                     {reading.heading}
                   </h2>
@@ -707,9 +709,9 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#18405a] pt-6">
-                  <p className="text-xs text-[#8ea5b6]">
-                    Расклад автоматически сохранён в твоей истории.
-                  </p>
+                    <p className="text-xs text-[#8ea5b6]">
+                      {t('spread.session.savedToHistory', language)}
+                    </p>
                   <div className="flex flex-wrap gap-3">
                     <button
                       type="button"
@@ -719,12 +721,12 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
                       {copiedSummary ? (
                         <>
                           <Check className="h-4 w-4 text-[#d9bd91]" />
-                          Скопировано
+                          {t('common.copied', language)}
                         </>
                       ) : (
                         <>
                           <Copy className="h-4 w-4" />
-                          Скопировать разбор
+                          {t('spread.session.copyReading', language)}
                         </>
                       )}
                     </button>
@@ -742,7 +744,7 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
                       }}
                       className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#d9bd91] px-5 py-2.5 text-sm font-semibold text-[#061321] transition-colors hover:bg-[#ead5a9]"
                     >
-                      Новый расклад
+                      {t('spread.session.new', language)}
                       <ArrowRight className="h-4 w-4" />
                     </button>
                   </div>

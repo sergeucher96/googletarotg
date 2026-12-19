@@ -148,7 +148,7 @@ export default function AstrologyPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div
           role="tablist"
-          aria-label="Разделы астрологии"
+          aria-label={t('astrology.sectionsLabel', language)}
           className="flex flex-wrap gap-1 rounded-xl border border-[#18405a] bg-[#0b2136] p-1"
         >
           {SECTION_TABS.map((tab) => {
@@ -286,7 +286,7 @@ export default function AstrologyPage() {
                 <div className="flex flex-wrap items-center gap-2 text-xs text-[#9b91a4]">
                   <span className="font-medium text-[#d9bd91]">{t('astrology.lunarDay', language)}</span>
                   <span aria-hidden="true">·</span>
-                  <span className="font-mono-nums">Освещённость {lunar.illuminationPercent}%</span>
+                  <span className="font-mono-nums">{t('astrology.illumination', language, { percent: lunar.illuminationPercent })}</span>
                 </div>
                 <h3 className="font-display text-2xl font-semibold text-[#f0e5d2]">
                   {lunar.phaseName}
@@ -320,7 +320,7 @@ export default function AstrologyPage() {
                 className="mb-1.5 flex items-center gap-1.5 text-xs font-medium text-[#d9bd91]"
               >
                 <Calendar className="h-3.5 w-3.5" />
-                Дата рождения (ДД.ММ.ГГГГ)
+                {t('astrology.birthDateLabel', language)}
               </label>
               <div className="relative flex items-center">
                 <input
@@ -434,7 +434,7 @@ export default function AstrologyPage() {
 
       {astrologySection === 'synastry' && (
         <div className="space-y-6 rounded-2xl border border-[#18405a] bg-[#0b2136] p-6">
-          <h2 className="font-display text-2xl font-semibold text-[#f0e5d2]">Синастрия</h2>
+          <h2 className="font-display text-2xl font-semibold text-[#f0e5d2]">{t('astrology.synastry', language)}</h2>
           <div className="flex flex-wrap gap-3">
             <select
               value={synA}

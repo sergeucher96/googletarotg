@@ -22,7 +22,7 @@ export type ZodiacSignId =
   | 'aquarius'
   | 'pisces';
 
-export type AstroElement = 'Огонь' | 'Земля' | 'Воздух' | 'Вода';
+export type AstroElement = 'Fire' | 'Earth' | 'Air' | 'Water';
 
 export type SpreadCategory = 'all' | 'love' | 'career' | 'growth' | 'question' | 'daily';
 
