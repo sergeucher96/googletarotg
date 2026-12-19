@@ -5,12 +5,12 @@ import { useLanguage, t } from '../i18n';
 import FlipCard from '../components/FlipCard';
 import InteractiveDeckFan from '../components/InteractiveDeckFan';
 import { getCardById } from '../data/cards';
-import { cardMeanings } from '../data/cardMeanings';
 import { createShuffledDeck, formatRussianDate, getTodayIsoDate } from '../services/deckService';
 import { useNavigationStore } from '../store/useNavigationStore';
 import { useTarotStore } from '../store/useTarotStore';
 import { trackEvent } from '../services/analytics';
 import type { DrawnCard } from '../types/tarot';
+import { useLocalizedData } from '../i18n/useLocalizedData';
 
 interface DailyCardPageProps {
   onBack: () => void;
@@ -31,12 +31,13 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
   const [shuffledDeck, setShuffledDeck] = useState<DrawnCard[]>(() =>
     createShuffledDeck(allowReversedCards),
   );
+  const { meanings } = useLocalizedData();
   const [copied, setCopied] = useState(false);
 
   const savedCard =
     dailyCardState && dailyCardState.date === getTodayIsoDate() ? dailyCardState : null;
   const card = savedCard ? getCardById(savedCard.cardId) : undefined;
-  const meaning = card ? cardMeanings[card.id] : undefined;
+  const meaning = card ? meanings[card.id] : undefined;
   const isFavorite = card ? favoriteCardIds.includes(card.id) : false;
 
   const handleShuffle = () => {

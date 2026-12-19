@@ -4,12 +4,12 @@ import { useLanguage, t } from '../i18n';
 import FlipCard from '../components/FlipCard';
 import TarotCardVisual from '../components/TarotCardVisual';
 import { SUIT_LABELS, getCardById, tarotCards } from '../data/cards';
-import { cardMeanings } from '../data/cardMeanings';
 import { cardThemes } from '../data/cardThemes';
 import { THEME_LABELS } from '../services/interpretationEngine';
 import { useNavigationStore } from '../store/useNavigationStore';
 import { useTarotStore } from '../store/useTarotStore';
 import type { DeckFilter } from '../types/tarot';
+import { useLocalizedData } from '../i18n/useLocalizedData';
 
 const DECK_FILTERS: ReadonlyArray<{ id: DeckFilter; labelKey: string }> = [
   { id: 'all', labelKey: 'deck.all' },
@@ -34,6 +34,7 @@ export default function DeckPage() {
   const [previewReversed, setPreviewReversed] = useState(false);
   const [previewFlipped, setPreviewFlipped] = useState(true);
   const { language } = useLanguage();
+  const { meanings } = useLocalizedData();
 
   const selectedCard = useMemo(
     () => (selectedDeckCardId !== null ? (getCardById(selectedDeckCardId) ?? null) : null),
@@ -79,7 +80,7 @@ export default function DeckPage() {
   };
 
   if (selectedCard) {
-    const meaning = cardMeanings[selectedCard.id];
+    const meaning = meanings[selectedCard.id];
     const themeProfile = cardThemes[selectedCard.id];
     const themeLabels = (themeProfile?.themes ?? [])
       .map((theme) => THEME_LABELS[language][theme])

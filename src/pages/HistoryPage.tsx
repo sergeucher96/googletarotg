@@ -4,11 +4,11 @@ import { useMemo, useState } from 'react';
 import { useLanguage, t } from '../i18n';
 import TarotCardVisual from '../components/TarotCardVisual';
 import { getCardById } from '../data/cards';
-import { cardMeanings } from '../data/cardMeanings';
 import { formatRussianDateTime } from '../services/deckService';
 import { useNavigationStore } from '../store/useNavigationStore';
 import { useTarotStore } from '../store/useTarotStore';
 import type { SpreadHistoryEntry, SpreadId } from '../types/tarot';
+import { useLocalizedData } from '../i18n/useLocalizedData';
 
 const HISTORY_FILTERS: ReadonlyArray<{ id: 'all' | SpreadId; labelKey: string }> = [
   { id: 'all', labelKey: 'history.all' },
@@ -23,6 +23,7 @@ const HISTORY_FILTERS: ReadonlyArray<{ id: 'all' | SpreadId; labelKey: string }>
 export default function HistoryPage() {
   const shouldReduceMotion = useReducedMotion();
   const { language } = useLanguage();
+  const { meanings } = useLocalizedData();
   const history = useTarotStore((s) => s.history);
   const deleteReading = useTarotStore((s) => s.deleteReading);
   const clearHistory = useTarotStore((s) => s.clearHistory);
@@ -285,7 +286,7 @@ export default function HistoryPage() {
                       <div className="grid gap-5 sm:grid-cols-2">
                         {entry.cards.map((drawn, idx) => {
                           const card = getCardById(drawn.cardId);
-                          const meaning = card ? cardMeanings[card.id] : undefined;
+                          const meaning = card ? meanings[card.id] : undefined;
                           if (!card || !meaning) return null;
                           return (
                             <div

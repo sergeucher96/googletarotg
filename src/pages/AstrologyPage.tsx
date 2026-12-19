@@ -13,11 +13,11 @@ import {
   parseRussianBirthDateToIso,
 } from '../data/astrology';
 import { SUIT_LABELS, getCardById } from '../data/cards';
-import { cardMeanings } from '../data/cardMeanings';
 import { formatRussianDate, getTodayIsoDate } from '../services/deckService';
 import { useNavigationStore } from '../store/useNavigationStore';
 import { useTarotStore } from '../store/useTarotStore';
 import type { AstrologySection, ZodiacSignId } from '../types/tarot';
+import { useLocalizedData } from '../i18n/useLocalizedData';
 
 const SECTION_TABS: ReadonlyArray<{ id: AstrologySection; labelKey: string }> = [
   { id: 'horoscope', labelKey: 'astrology.section.horoscope' },
@@ -65,6 +65,7 @@ export default function AstrologyPage() {
   const [synA, setSynA] = useState<ZodiacSignId>(ZODIAC_SIGNS[0].id);
   const [synB, setSynB] = useState<ZodiacSignId>(ZODIAC_SIGNS[1].id);
   const { language } = useLanguage();
+  const { meanings } = useLocalizedData();
 
   const draftBirthInput =
     typingBirthInput ?? (birthDate ? formatIsoToRussianDate(birthDate) : '14.05.1996');
@@ -382,7 +383,7 @@ export default function AstrologyPage() {
                 },
               ].map((item) => {
                 const arcanaCard = getCardById(item.cardId);
-                const arcanaMeaning = arcanaCard ? cardMeanings[arcanaCard.id] : undefined;
+                const arcanaMeaning = arcanaCard ? meanings[arcanaCard.id] : undefined;
                 if (!arcanaCard) return null;
 
                 return (

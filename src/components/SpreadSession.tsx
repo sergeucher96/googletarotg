@@ -2,7 +2,6 @@ import { ArrowLeft, ArrowRight, Check, Copy, RotateCcw, Sparkles } from 'lucide-
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage, t } from '../i18n';
-import { cardMeanings } from '../data/cardMeanings';
 import { getSpreadById } from '../data/spreads';
 import { createShuffledDeck, resolveDrawnCards } from '../services/deckService';
 import {
@@ -16,6 +15,7 @@ import type { DrawnCard, ResolvedSpreadCard, SpreadDefinition } from '../types/t
 import FlipCard from './FlipCard';
 import InteractiveDeckFan from './InteractiveDeckFan';
 import TarotCardVisual from './TarotCardVisual';
+import { useLocalizedData } from '../i18n/useLocalizedData';
 
 interface SpreadSessionProps {
   spreadId: SpreadDefinition['id'];
@@ -120,6 +120,7 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
   const [question, setQuestion] = useState('');
   const [isSessionStarted, setIsSessionStarted] = useState(false);
   const { language } = useLanguage();
+  const { meanings } = useLocalizedData();
   const [shuffledDeck, setShuffledDeck] = useState<DrawnCard[]>([]);
   const [drawnCards, setDrawnCards] = useState<DrawnCard[]>([]);
   const [focusedIndex, setFocusedIndex] = useState<number>(0);
@@ -262,7 +263,7 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
   const clampedFocus = Math.min(focusedIndex, Math.max(0, resolvedCards.length - 1));
   const focusedResolved = resolvedCards[clampedFocus];
   const focusedPos = spreadDef.positions[clampedFocus];
-  const focusedMeaning = focusedResolved ? cardMeanings[focusedResolved.card.id] : undefined;
+  const focusedMeaning = focusedResolved ? meanings[focusedResolved.card.id] : undefined;
 
   return (
     <section className="mx-auto max-w-5xl space-y-5 pb-6">

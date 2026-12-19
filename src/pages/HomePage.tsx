@@ -1,4 +1,3 @@
-import { cardMeanings } from '../data/cardMeanings';
 import { ArrowRight, Gem, SlidersHorizontal, User } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useLanguage, t } from '../i18n';
@@ -18,6 +17,7 @@ import {
   getLunarPhaseInfo,
   getZodiacSignById,
 } from '../data/astrology';
+import { useLocalizedData } from '../i18n/useLocalizedData';
 import {
   DAILY_EMBLEM_IMAGE,
   HERO_BANNER_IMAGE,
@@ -46,6 +46,7 @@ export default function HomePage() {
   const streakDays = useTarotStore((s) => s.streakDays);
   const resetStreak = useTarotStore((s) => s.resetStreak);
   const { language } = useLanguage();
+  const { meanings } = useLocalizedData();
 
   const todayIso = getTodayIsoDate();
   const dailyCardState = useTarotStore((s) => s.dailyCard);
@@ -107,7 +108,7 @@ export default function HomePage() {
               <p className="text-sm text-[#e6ca86]">{t('home.dailyTitle', language)}</p>
               <p className="font-display text-xl font-semibold text-[#f0e5d2]">{dailyCard.name}</p>
               <p className="mt-1 text-xs text-[#9cb1c0]">
-                {savedDaily.isReversed ? t('common.reversed', language) : t('common.upright', language)} · {cardMeanings[dailyCard.id]?.general?.slice(0, 80)}
+                {savedDaily.isReversed ? t('common.reversed', language) : t('common.upright', language)} · {meanings[dailyCard.id]?.general?.slice(0, 80)}
               </p>
             </div>
           </div>
