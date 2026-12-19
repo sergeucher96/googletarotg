@@ -13,6 +13,7 @@ import {
 import { useTarotStore } from '../store/useTarotStore';
 import type { ZodiacSignId } from '../types/tarot';
 import { CardCornerWave } from './ReferenceEmblems';
+import { useLocalizedData } from '../i18n/useLocalizedData';
 
 interface QuickSetupModalProps {
   isOpen: boolean;
@@ -70,6 +71,7 @@ function QuickSetupDialog({
   const setZodiacSign = useTarotStore((s) => s.setZodiacSign);
   const setBirthDate = useTarotStore((s) => s.setBirthDate);
   const { language } = useLanguage();
+  const { zodiacText: getZodiacText } = useLocalizedData();
 
   const [draftName, setDraftName] = useState(userName);
   const [draftBirthInput, setDraftBirthInput] = useState(() =>
@@ -83,10 +85,11 @@ function QuickSetupDialog({
     [draftBirthInput],
   );
 
-  const activeSignProfile = useMemo(
-    () => getZodiacSignById(draftZodiac),
-    [draftZodiac],
-  );
+  const activeSignProfile = useMemo(() => {
+    const sign = getZodiacSignById(draftZodiac);
+    const localized = getZodiacText(sign.id);
+    return { ...sign, name: localized.name };
+  }, [draftZodiac, getZodiacText]);
 
   const handleBirthChange = (raw: string) => {
     const digits = raw.replace(/\D/g, '').slice(0, 8);
@@ -254,6 +257,7 @@ function QuickSetupDialog({
                 <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
                   {ZODIAC_SIGNS.map((sign) => {
                     const isSelected = draftZodiac === sign.id;
+                    const localizedName = getZodiacText(sign.id).name;
                     return (
                       <button
                         key={sign.id}
@@ -266,7 +270,7 @@ function QuickSetupDialog({
                         }`}
                       >
                         <span aria-hidden="true">{sign.symbol}</span>
-                        <span className="truncate">{sign.name}</span>
+                        <span className="truncate">{localizedName}</span>
                       </button>
                     );
                   })}

@@ -2,7 +2,6 @@ import { ArrowLeft, ArrowRight, Check, Copy, RotateCcw, Sparkles } from 'lucide-
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage, t } from '../i18n';
-import { getSpreadById } from '../data/spreads';
 import { createShuffledDeck, resolveDrawnCards } from '../services/deckService';
 import {
   generateSpreadInterpretation,
@@ -109,7 +108,12 @@ function TableSlot({
 }
 
 export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) {
-  const spreadDef = useMemo(() => getSpreadById(spreadId), [spreadId]);
+  const { language } = useLanguage();
+  const { meanings, spreads: localizedSpreads } = useLocalizedData();
+  const spreadDef = useMemo(
+    () => localizedSpreads.find((s) => s.id === spreadId)!,
+    [spreadId, localizedSpreads],
+  );
   const shouldReduceMotion = useReducedMotion();
 
   const allowReversedCards = useTarotStore((s) => s.settings.allowReversedCards);
@@ -119,13 +123,10 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
   const [sessionToken, setSessionToken] = useState(0);
   const [question, setQuestion] = useState('');
   const [isSessionStarted, setIsSessionStarted] = useState(false);
-  const { language } = useLanguage();
-  const { meanings } = useLocalizedData();
   const [shuffledDeck, setShuffledDeck] = useState<DrawnCard[]>([]);
   const [drawnCards, setDrawnCards] = useState<DrawnCard[]>([]);
   const [focusedIndex, setFocusedIndex] = useState<number>(0);
   const [copiedSummary, setCopiedSummary] = useState(false);
-
   const recordedSessionRef = useRef<number | null>(null);
   const pickedCountRef = useRef(0);
   const pickedCardIdsRef = useRef<Set<number>>(new Set());
@@ -232,7 +233,7 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
 
   const reading = useMemo(() => {
     if (!isFinished || resolvedCards.length !== total) return null;
-    return generateSpreadInterpretation(spreadDef.id, resolvedCards, question);
+    return generateSpreadInterpretation(spreadDef, resolvedCards, question);
   }, [isFinished, resolvedCards, total, spreadDef.id, question]);
 
   const handleCopySummary = async () => {

@@ -2,7 +2,6 @@ import { cardMeanings as cardMeaningsRu } from '../data/cardMeanings';
 import { cardMeaningsEn } from '../data/locales/cardMeanings.en';
 import { cardMeaningsEs } from '../data/locales/cardMeanings.es';
 import { cardThemes } from '../data/cardThemes';
-import { getSpreadById } from '../data/spreads';
 import type {
   CardMeaning,
   CardTheme,
@@ -719,12 +718,11 @@ function generatePositionalReading(
 }
 
 export function generateSpreadInterpretation(
-  spreadId: SpreadDefinition['id'],
+  spread: SpreadDefinition,
   cards: readonly ResolvedSpreadCard[],
   question = '',
   lang: Lang = 'en',
 ): SpreadReadingResult {
-  const spread = getSpreadById(spreadId);
   if (cards.length !== spread.cardCount) {
     throw new Error(
       lang === 'ru'
@@ -735,7 +733,7 @@ export function generateSpreadInterpretation(
     );
   }
 
-  switch (spreadId) {
+  switch (spread.id) {
     case 'love':
       return generateLoveReading(cards, lang);
     case 'question':

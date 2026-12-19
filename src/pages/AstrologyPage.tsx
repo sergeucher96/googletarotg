@@ -16,7 +16,7 @@ import { SUIT_LABELS, getCardById } from '../data/cards';
 import { formatRussianDate, getTodayIsoDate } from '../services/deckService';
 import { useNavigationStore } from '../store/useNavigationStore';
 import { useTarotStore } from '../store/useTarotStore';
-import type { AstrologySection, ZodiacSignId } from '../types/tarot';
+import type { AstrologySection, ZodiacSignId, ZodiacSignProfile } from '../types/tarot';
 import { useLocalizedData } from '../i18n/useLocalizedData';
 
 const SECTION_TABS: ReadonlyArray<{ id: AstrologySection; labelKey: string }> = [
@@ -65,7 +65,7 @@ export default function AstrologyPage() {
   const [synA, setSynA] = useState<ZodiacSignId>(ZODIAC_SIGNS[0].id);
   const [synB, setSynB] = useState<ZodiacSignId>(ZODIAC_SIGNS[1].id);
   const { language } = useLanguage();
-  const { meanings } = useLocalizedData();
+  const { meanings, zodiacText: getZodiacText, elementLabel: getElementLabel } = useLocalizedData();
 
   const draftBirthInput =
     typingBirthInput ?? (birthDate ? formatIsoToRussianDate(birthDate) : '14.05.1996');
@@ -73,9 +73,22 @@ export default function AstrologyPage() {
   const todayIso = getTodayIsoDate();
   const lunar = useMemo(() => getLunarPhaseInfo(), []);
   const activeConstellationId: ZodiacSignId = selectedConstellationId ?? zodiacSign;
-  const activeConstellation = useMemo(
-    () => getZodiacSignById(activeConstellationId),
-    [activeConstellationId],
+  const activeConstellation = useMemo(() => {
+    const sign = getZodiacSignById(activeConstellationId);
+    const localized = getZodiacText(sign.id);
+    return { ...sign, name: localized.name, element: getElementLabel(localized.element) as ZodiacSignProfile['element'] };
+  }, [activeConstellationId, getZodiacText, getElementLabel]);
+  const localizedSigns = useMemo(
+    () =>
+      ZODIAC_SIGNS.map((sign) => {
+        const localized = getZodiacText(sign.id);
+        return {
+          ...sign,
+          name: localized.name,
+          element: getElementLabel(localized.element) as ZodiacSignProfile['element'],
+        };
+      }),
+    [getZodiacText, getElementLabel],
   );
   const horoscope = useMemo(
     () => getDailyHoroscope(activeConstellationId),
@@ -191,7 +204,7 @@ export default function AstrologyPage() {
             </div>
 
             <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4 md:grid-cols-6 sm:gap-2">
-              {ZODIAC_SIGNS.map((sign) => {
+              {localizedSigns.map((sign) => {
                 const isSelected = activeConstellationId === sign.id;
                 return (
                   <button
@@ -442,7 +455,7 @@ export default function AstrologyPage() {
               onChange={(e) => setSynA(e.target.value as ZodiacSignId)}
               className="min-h-[40px] rounded-xl border border-[#1e4d69] bg-[#071726] px-3 text-sm text-[#f0e5d2]"
             >
-              {ZODIAC_SIGNS.map((s) => (
+              {localizedSigns.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.symbol} {s.name}
                 </option>
@@ -453,7 +466,7 @@ export default function AstrologyPage() {
               onChange={(e) => setSynB(e.target.value as ZodiacSignId)}
               className="min-h-[40px] rounded-xl border border-[#1e4d69] bg-[#071726] px-3 text-sm text-[#f0e5d2]"
             >
-              {ZODIAC_SIGNS.map((s) => (
+              {localizedSigns.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.symbol} {s.name}
                 </option>

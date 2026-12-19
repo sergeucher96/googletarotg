@@ -29,6 +29,7 @@ import { formatRussianDateTime } from '../services/deckService';
 import { useNavigationStore } from '../store/useNavigationStore';
 import { useTarotStore } from '../store/useTarotStore';
 import type { TarotCard } from '../types/tarot';
+import { useLocalizedData } from '../i18n/useLocalizedData';
 
 export default function ProfilePage() {
   const userName = useTarotStore((s) => s.userName);
@@ -49,8 +50,13 @@ export default function ProfilePage() {
   const openCardInDeck = useNavigationStore((s) => s.openCardInDeck);
   const openAstrology = useNavigationStore((s) => s.openAstrology);
   const { language, setLanguage } = useLanguage();
+  const { zodiacText: getZodiacText, elementLabel: getElementLabel } = useLocalizedData();
 
-  const zodiac = useMemo(() => getZodiacSignById(zodiacSign), [zodiacSign]);
+  const zodiac = useMemo(() => {
+    const sign = getZodiacSignById(zodiacSign);
+    const localized = getZodiacText(sign.id);
+    return { ...sign, name: localized.name, element: getElementLabel(localized.element) };
+  }, [zodiacSign, getZodiacText, getElementLabel]);
   const birthProfile = useMemo(
     () => (birthDate ? calculateBirthArcana(birthDate) : null),
     [birthDate],
@@ -101,11 +107,12 @@ export default function ProfilePage() {
 
   const handleShareHoroscope = () => {
     const sign = getZodiacSignById(selectedShareSign);
+    const localizedSign = getZodiacText(sign.id);
     const h = getDailyHoroscope(selectedShareSign);
     const text = encodeURIComponent(
       t('profile.shareText', language, {
         sign: sign.symbol,
-        name: sign.name,
+        name: localizedSign.name,
         focus: h.focusLine,
         love: h.loveLine,
         work: h.workLine,
@@ -122,8 +129,22 @@ export default function ProfilePage() {
     [draftBirthInput],
   );
   const previewZodiac = useMemo(
-    () => (previewIso ? getZodiacSignById(getZodiacSignByDate(previewIso)) : null),
-    [previewIso],
+    () => {
+      if (!previewIso) return null;
+      const sign = getZodiacSignById(getZodiacSignByDate(previewIso));
+      const localized = getZodiacText(sign.id);
+      return { ...sign, name: localized.name, element: getElementLabel(localized.element) };
+    },
+    [previewIso, getZodiacText, getElementLabel],
+  );
+
+  const localizedSigns = useMemo(
+    () =>
+      ZODIAC_SIGNS.map((sign) => {
+        const localized = getZodiacText(sign.id);
+        return { ...sign, name: localized.name, element: getElementLabel(localized.element) };
+      }),
+    [getZodiacText, getElementLabel],
   );
 
   const favoriteCards = useMemo(
@@ -731,7 +752,7 @@ export default function ProfilePage() {
               onChange={(e) => setSelectedShareSign(e.target.value as any)}
               className="min-h-[40px] rounded-xl border border-[#1e4d69] bg-[#071726] px-3 text-sm text-[#f0e5d2]"
             >
-              {ZODIAC_SIGNS.map((s) => (
+              {localizedSigns.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.symbol} {s.name}
                 </option>

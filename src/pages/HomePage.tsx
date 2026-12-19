@@ -46,7 +46,7 @@ export default function HomePage() {
   const streakDays = useTarotStore((s) => s.streakDays);
   const resetStreak = useTarotStore((s) => s.resetStreak);
   const { language } = useLanguage();
-  const { meanings } = useLocalizedData();
+  const { meanings, zodiacText: getZodiacText, elementLabel: getElementLabel } = useLocalizedData();
 
   const todayIso = getTodayIsoDate();
   const dailyCardState = useTarotStore((s) => s.dailyCard);
@@ -73,8 +73,16 @@ export default function HomePage() {
     openSpread('celtic');
   };
 
-  const shadowSignA = getZodiacSignById(horoscope.sign.shadowSigns[0]);
-  const shadowSignB = getZodiacSignById(horoscope.sign.shadowSigns[1]);
+  const shadowSignA = (() => {
+    const sign = getZodiacSignById(horoscope.sign.shadowSigns[0]);
+    const localized = getZodiacText(sign.id);
+    return { ...sign, name: localized.name, element: getElementLabel(localized.element) };
+  })();
+  const shadowSignB = (() => {
+    const sign = getZodiacSignById(horoscope.sign.shadowSigns[1]);
+    const localized = getZodiacText(sign.id);
+    return { ...sign, name: localized.name, element: getElementLabel(localized.element) };
+  })();
 
   const birthProfile = useMemo(
     () => (birthDate ? calculateBirthArcana(birthDate) : null),

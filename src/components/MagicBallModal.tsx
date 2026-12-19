@@ -3,9 +3,10 @@ import { ArrowRight, RotateCcw, Sparkles, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLanguage, t } from '../i18n';
-import { MAGIC_BALL_ANSWERS, type MagicBallPrediction } from '../data/astrology';
+import { type MagicBallPrediction } from '../data/astrology';
 import { MAGIC_BALL_IMAGE } from '../data/cards';
 import { CardCornerWave } from './ReferenceEmblems';
+import { useLocalizedData } from '../i18n/useLocalizedData';
 
 interface MagicBallModalProps {
   isOpen: boolean;
@@ -20,6 +21,7 @@ export default function MagicBallModal({
 }: MagicBallModalProps) {
   const shouldReduceMotion = useReducedMotion();
   const { language } = useLanguage();
+  const { magicBall } = useLocalizedData();
   const [question, setQuestion] = useState('');
   const [isDivining, setIsDivining] = useState(false);
   const [prediction, setPrediction] = useState<MagicBallPrediction | null>(null);
@@ -40,8 +42,8 @@ export default function MagicBallModal({
     setPrediction(null);
 
     window.setTimeout(() => {
-      const idx = Math.floor(Math.random() * MAGIC_BALL_ANSWERS.length);
-      setPrediction(MAGIC_BALL_ANSWERS[idx]);
+      const idx = Math.floor(Math.random() * magicBall.length);
+      setPrediction(magicBall[idx] as MagicBallPrediction);
       setIsDivining(false);
     }, shouldReduceMotion ? 120 : 620);
   };
