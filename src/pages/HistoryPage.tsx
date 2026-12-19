@@ -23,7 +23,7 @@ const HISTORY_FILTERS: ReadonlyArray<{ id: 'all' | SpreadId; labelKey: string }>
 export default function HistoryPage() {
   const shouldReduceMotion = useReducedMotion();
   const { language } = useLanguage();
-  const { meanings } = useLocalizedData();
+  const { meanings, cards } = useLocalizedData();
   const history = useTarotStore((s) => s.history);
   const deleteReading = useTarotStore((s) => s.deleteReading);
   const clearHistory = useTarotStore((s) => s.clearHistory);
@@ -48,7 +48,7 @@ export default function HistoryPage() {
       entry.question ? `${t('history.question', language)}: ${entry.question}` : '',
       '',
       ...entry.cards.map((drawn, idx) => {
-        const card = getCardById(drawn.cardId);
+        const card = cards.find((c) => c.id === drawn.cardId) ?? getCardById(drawn.cardId);
         return `${idx + 1}. ${card?.name ?? t('deck.noCards', language)} (${drawn.isReversed ? t('common.reversed', language) : t('common.upright', language)})`;
       }),
       entry.note?.trim() ? `\n${t('history.note', language)}: ${entry.note.trim()}` : '',
@@ -255,7 +255,7 @@ export default function HistoryPage() {
                     >
                       <div className="flex flex-wrap gap-2.5">
                         {entry.cards.map((drawn, idx) => {
-                          const card = getCardById(drawn.cardId);
+                          const card = cards.find((c) => c.id === drawn.cardId) ?? getCardById(drawn.cardId);
                           if (!card) return null;
                           return (
                             <button
@@ -285,7 +285,7 @@ export default function HistoryPage() {
 
                       <div className="grid gap-5 sm:grid-cols-2">
                         {entry.cards.map((drawn, idx) => {
-                          const card = getCardById(drawn.cardId);
+                          const card = cards.find((c) => c.id === drawn.cardId) ?? getCardById(drawn.cardId);
                           const meaning = card ? meanings[card.id] : undefined;
                           if (!card || !meaning) return null;
                           return (

@@ -12,7 +12,7 @@ import {
   getZodiacSignById,
   parseRussianBirthDateToIso,
 } from '../data/astrology';
-import { SUIT_LABELS, getCardById } from '../data/cards';
+import { getCardById } from '../data/cards';
 import { formatRussianDate, getTodayIsoDate } from '../services/deckService';
 import { useNavigationStore } from '../store/useNavigationStore';
 import { useTarotStore } from '../store/useTarotStore';
@@ -65,7 +65,7 @@ export default function AstrologyPage() {
   const [synA, setSynA] = useState<ZodiacSignId>(ZODIAC_SIGNS[0].id);
   const [synB, setSynB] = useState<ZodiacSignId>(ZODIAC_SIGNS[1].id);
   const { language } = useLanguage();
-  const { meanings, zodiacText: getZodiacText, elementLabel: getElementLabel } = useLocalizedData();
+  const { meanings, cards, zodiacText: getZodiacText, elementLabel: getElementLabel, suitLabels } = useLocalizedData();
 
   const draftBirthInput =
     typingBirthInput ?? (birthDate ? formatIsoToRussianDate(birthDate) : '14.05.1996');
@@ -93,6 +93,10 @@ export default function AstrologyPage() {
   const horoscope = useMemo(
     () => getDailyHoroscope(activeConstellationId),
     [activeConstellationId],
+  );
+  const horoscopeSign = useMemo(
+    () => getZodiacText(horoscope.sign.id),
+    [horoscope.sign.id, getZodiacText],
   );
   const [customHoroscope, setCustomHoroscope] = useState<string | null>(null);
   useEffect(() => {
@@ -245,7 +249,7 @@ export default function AstrologyPage() {
                     <span aria-hidden="true">·</span>
                     <span>{activeConstellation.dateRange}</span>
                     <span aria-hidden="true">·</span>
-                    <span>{t('astrology.elementSuit', language)}: {SUIT_LABELS[activeConstellation.minorSuit]}</span>
+                    <span>{t('astrology.elementSuit', language)}: {suitLabels[activeConstellation.minorSuit]}</span>
                   </div>
                     <h2 className="font-display text-2xl font-semibold text-[#f0e5d2] sm:text-3xl">
                       {t('astrology.constellationTitle', language, { name: activeConstellation.name })}
@@ -265,8 +269,8 @@ export default function AstrologyPage() {
                   {t('astrology.horoscopeToday', language)}
                 </h2>
                 <p className="text-xs text-[#9b91a4]">
-                  {horoscope.sign.symbol} {horoscope.sign.name} · {t('astrology.elementSuit', language)}: {horoscope.sign.element} ·
-                  {t('astrology.support', language)}: {horoscope.sign.rulingPlanet}
+                  {horoscope.sign.symbol} {horoscopeSign.name} · {t('astrology.elementSuit', language)}: {horoscopeSign.element} ·
+                  {t('astrology.support', language)}: {horoscopeSign.rulingPlanet}
                 </p>
               </div>
 
@@ -395,7 +399,7 @@ export default function AstrologyPage() {
                   cardId: birthProfile.yearArcanaId,
                 },
               ].map((item) => {
-                const arcanaCard = getCardById(item.cardId);
+                const arcanaCard = cards.find((c) => c.id === item.cardId) ?? getCardById(item.cardId);
                 const arcanaMeaning = arcanaCard ? meanings[arcanaCard.id] : undefined;
                 if (!arcanaCard) return null;
 

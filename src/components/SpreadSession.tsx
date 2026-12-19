@@ -109,7 +109,7 @@ function TableSlot({
 
 export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) {
   const { language } = useLanguage();
-  const { meanings, spreads: localizedSpreads } = useLocalizedData();
+  const { meanings, spreads: localizedSpreads, cards } = useLocalizedData();
   const spreadDef = useMemo(
     () => localizedSpreads.find((s) => s.id === spreadId)!,
     [spreadId, localizedSpreads],
@@ -132,6 +132,14 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
   const pickedCardIdsRef = useRef<Set<number>>(new Set());
 
   const resolvedCards = useMemo(() => resolveDrawnCards(drawnCards), [drawnCards]);
+  const localizedResolvedCards = useMemo(
+    () =>
+      resolvedCards.map((rc) => ({
+        ...rc,
+        card: cards.find((c) => c.id === rc.card.id) ?? rc.card,
+      })),
+    [resolvedCards, cards],
+  );
   const total = spreadDef.cardCount;
   const pickedCount = Math.min(drawnCards.length, total);
   const isFinished = isSessionStarted && drawnCards.length >= total;
@@ -243,7 +251,7 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
       question.trim() ? `${t('history.question', language)}: ${question.trim()}` : '',
       '',
       ...spreadDef.positions.map((pos, idx) => {
-        const card = resolvedCards[idx];
+        const card = localizedResolvedCards[idx];
         if (!card) return '';
         return `${idx + 1}. ${pos.title}: ${card.card.name} (${card.isReversed ? t('common.reversed', language) : t('common.upright', language)})`;
       }),
@@ -262,7 +270,7 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
 
   const progressPercent = Math.round((pickedCount / total) * 100);
   const clampedFocus = Math.min(focusedIndex, Math.max(0, resolvedCards.length - 1));
-  const focusedResolved = resolvedCards[clampedFocus];
+  const focusedResolved = localizedResolvedCards[clampedFocus];
   const focusedPos = spreadDef.positions[clampedFocus];
   const focusedMeaning = focusedResolved ? meanings[focusedResolved.card.id] : undefined;
 
@@ -467,9 +475,9 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
                     <TableSlot
                       index={2}
                       title={spreadDef.positions[2].title}
-                      resolved={resolvedCards[2]}
+                      resolved={localizedResolvedCards[2]}
                       isNextSlot={pickedCount === 2}
-                      isActiveFocus={clampedFocus === 2 && Boolean(resolvedCards[2])}
+                      isActiveFocus={clampedFocus === 2 && Boolean(localizedResolvedCards[2])}
                       compact
                       onFocus={setFocusedIndex}
                     />
@@ -478,9 +486,9 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
                     <TableSlot
                       index={4}
                       title={spreadDef.positions[4].title}
-                      resolved={resolvedCards[4]}
+                      resolved={localizedResolvedCards[4]}
                       isNextSlot={pickedCount === 4}
-                      isActiveFocus={clampedFocus === 4 && Boolean(resolvedCards[4])}
+                      isActiveFocus={clampedFocus === 4 && Boolean(localizedResolvedCards[4])}
                       compact
                       onFocus={setFocusedIndex}
                     />
@@ -490,18 +498,18 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
                       <TableSlot
                         index={0}
                         title={spreadDef.positions[0].title}
-                        resolved={resolvedCards[0]}
+                        resolved={localizedResolvedCards[0]}
                         isNextSlot={pickedCount === 0}
-                        isActiveFocus={clampedFocus === 0 && Boolean(resolvedCards[0])}
+                        isActiveFocus={clampedFocus === 0 && Boolean(localizedResolvedCards[0])}
                         compact
                         onFocus={setFocusedIndex}
                       />
                       <TableSlot
                         index={1}
                         title={spreadDef.positions[1].title}
-                        resolved={resolvedCards[1]}
+                        resolved={localizedResolvedCards[1]}
                         isNextSlot={pickedCount === 1}
-                        isActiveFocus={clampedFocus === 1 && Boolean(resolvedCards[1])}
+                        isActiveFocus={clampedFocus === 1 && Boolean(localizedResolvedCards[1])}
                         compact
                         crossed
                         onFocus={setFocusedIndex}
@@ -511,9 +519,9 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
                     <TableSlot
                       index={5}
                       title={spreadDef.positions[5].title}
-                      resolved={resolvedCards[5]}
+                      resolved={localizedResolvedCards[5]}
                       isNextSlot={pickedCount === 5}
-                      isActiveFocus={clampedFocus === 5 && Boolean(resolvedCards[5])}
+                      isActiveFocus={clampedFocus === 5 && Boolean(localizedResolvedCards[5])}
                       compact
                       onFocus={setFocusedIndex}
                     />
@@ -522,9 +530,9 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
                     <TableSlot
                       index={3}
                       title={spreadDef.positions[3].title}
-                      resolved={resolvedCards[3]}
+                      resolved={localizedResolvedCards[3]}
                       isNextSlot={pickedCount === 3}
-                      isActiveFocus={clampedFocus === 3 && Boolean(resolvedCards[3])}
+                      isActiveFocus={clampedFocus === 3 && Boolean(localizedResolvedCards[3])}
                       compact
                       onFocus={setFocusedIndex}
                     />
@@ -538,9 +546,9 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
                         key={spreadDef.positions[idx].id}
                         index={idx}
                         title={spreadDef.positions[idx].title}
-                        resolved={resolvedCards[idx]}
+                        resolved={localizedResolvedCards[idx]}
                         isNextSlot={pickedCount === idx}
-                        isActiveFocus={clampedFocus === idx && Boolean(resolvedCards[idx])}
+                        isActiveFocus={clampedFocus === idx && Boolean(localizedResolvedCards[idx])}
                         compact
                         onFocus={setFocusedIndex}
                       />
@@ -555,9 +563,9 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
                       key={pos.id}
                       index={idx}
                       title={pos.title}
-                      resolved={resolvedCards[idx]}
+                      resolved={localizedResolvedCards[idx]}
                       isNextSlot={pickedCount === idx}
-                      isActiveFocus={clampedFocus === idx && Boolean(resolvedCards[idx])}
+                      isActiveFocus={clampedFocus === idx && Boolean(localizedResolvedCards[idx])}
                       compact
                       onFocus={setFocusedIndex}
                     />
@@ -575,9 +583,9 @@ export default function SpreadSession({ spreadId, onBack }: SpreadSessionProps) 
                     key={pos.id}
                     index={idx}
                     title={pos.title}
-                    resolved={resolvedCards[idx]}
+                    resolved={localizedResolvedCards[idx]}
                     isNextSlot={pickedCount === idx}
-                    isActiveFocus={clampedFocus === idx && Boolean(resolvedCards[idx])}
+                    isActiveFocus={clampedFocus === idx && Boolean(localizedResolvedCards[idx])}
                     onFocus={setFocusedIndex}
                   />
                 ))}

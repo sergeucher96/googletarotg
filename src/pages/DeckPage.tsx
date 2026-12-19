@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useLanguage, t } from '../i18n';
 import FlipCard from '../components/FlipCard';
 import TarotCardVisual from '../components/TarotCardVisual';
-import { SUIT_LABELS, getCardById, tarotCards } from '../data/cards';
+import { getCardById } from '../data/cards';
 import { cardThemes } from '../data/cardThemes';
 import { THEME_LABELS } from '../services/interpretationEngine';
 import { useNavigationStore } from '../store/useNavigationStore';
@@ -34,11 +34,15 @@ export default function DeckPage() {
   const [previewReversed, setPreviewReversed] = useState(false);
   const [previewFlipped, setPreviewFlipped] = useState(true);
   const { language } = useLanguage();
-  const { meanings } = useLocalizedData();
+  const { meanings, cards, suitLabels } = useLocalizedData();
 
   const selectedCard = useMemo(
-    () => (selectedDeckCardId !== null ? (getCardById(selectedDeckCardId) ?? null) : null),
-    [selectedDeckCardId],
+    () =>
+      selectedDeckCardId !== null
+        ? cards.find((c) => c.id === selectedDeckCardId) ??
+          (getCardById(selectedDeckCardId) ?? null)
+        : null,
+    [selectedDeckCardId, cards],
   );
 
   useEffect(() => {
@@ -55,7 +59,7 @@ export default function DeckPage() {
 
   const visibleCards = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
-    return tarotCards.filter((card) => {
+    return cards.filter((card) => {
       if (activeFilter === 'major' && card.arcana !== 'major') return false;
       if (activeFilter === 'favorites' && !favoriteCardIds.includes(card.id)) return false;
       if (
@@ -69,10 +73,10 @@ export default function DeckPage() {
       if (query && !card.name.toLowerCase().includes(query)) return false;
       return true;
     });
-  }, [activeFilter, searchQuery, favoriteCardIds]);
+  }, [activeFilter, searchQuery, favoriteCardIds, cards]);
 
   const handleOpenRandomCard = () => {
-    const pool = visibleCards.length > 0 ? visibleCards : tarotCards;
+    const pool = visibleCards.length > 0 ? visibleCards : cards;
     const randomCard = pool[Math.floor(Math.random() * pool.length)];
     if (randomCard) {
       handleSelectCard(randomCard.id);
@@ -87,11 +91,11 @@ export default function DeckPage() {
       .filter((label): label is string => Boolean(label));
 
     const isFavorite = favoriteCardIds.includes(selectedCard.id);
-    const currentIndex = tarotCards.findIndex((card) => card.id === selectedCard.id);
-    const previousCard = currentIndex > 0 ? tarotCards[currentIndex - 1] : null;
+    const currentIndex = cards.findIndex((card) => card.id === selectedCard.id);
+    const previousCard = currentIndex > 0 ? cards[currentIndex - 1] : null;
     const nextCard =
-      currentIndex >= 0 && currentIndex < tarotCards.length - 1
-        ? tarotCards[currentIndex + 1]
+      currentIndex >= 0 && currentIndex < cards.length - 1
+        ? cards[currentIndex + 1]
         : null;
 
     return (
@@ -112,7 +116,7 @@ export default function DeckPage() {
             <span className="text-[#d9bd91]">
               {selectedCard.arcana === 'major'
                 ? t('deck.major', language)
-                : `${t('deck.minor', language)} · ${selectedCard.suit ? SUIT_LABELS[selectedCard.suit] : ''}`}
+                : `${t('deck.minor', language)} · ${selectedCard.suit ? suitLabels[selectedCard.suit] : ''}`}
             </span>
             <span aria-hidden="true">·</span>
             <span className="font-mono-nums">
@@ -237,7 +241,7 @@ export default function DeckPage() {
           </button>
 
           <span className="font-mono-nums text-xs text-[#9b91a4]">
-            {currentIndex + 1} / {tarotCards.length}
+            {currentIndex + 1} / {cards.length}
           </span>
 
           <button

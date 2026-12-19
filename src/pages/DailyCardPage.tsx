@@ -31,12 +31,13 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
   const [shuffledDeck, setShuffledDeck] = useState<DrawnCard[]>(() =>
     createShuffledDeck(allowReversedCards),
   );
-  const { meanings } = useLocalizedData();
+  const { meanings, cards } = useLocalizedData();
   const [copied, setCopied] = useState(false);
 
   const savedCard =
     dailyCardState && dailyCardState.date === getTodayIsoDate() ? dailyCardState : null;
-  const card = savedCard ? getCardById(savedCard.cardId) : undefined;
+  const baseCard = savedCard ? getCardById(savedCard.cardId) : undefined;
+  const card = baseCard ? cards.find((c) => c.id === baseCard.id) ?? baseCard : undefined;
   const meaning = card ? meanings[card.id] : undefined;
   const isFavorite = card ? favoriteCardIds.includes(card.id) : false;
 

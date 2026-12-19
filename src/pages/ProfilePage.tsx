@@ -50,21 +50,21 @@ export default function ProfilePage() {
   const openCardInDeck = useNavigationStore((s) => s.openCardInDeck);
   const openAstrology = useNavigationStore((s) => s.openAstrology);
   const { language, setLanguage } = useLanguage();
-  const { zodiacText: getZodiacText, elementLabel: getElementLabel } = useLocalizedData();
+  const { zodiacText: getZodiacText, elementLabel: getElementLabel, cards } = useLocalizedData();
 
   const zodiac = useMemo(() => {
     const sign = getZodiacSignById(zodiacSign);
     const localized = getZodiacText(sign.id);
-    return { ...sign, name: localized.name, element: getElementLabel(localized.element) };
+    return { ...sign, name: localized.name, element: getElementLabel(localized.element), rulingPlanet: localized.rulingPlanet };
   }, [zodiacSign, getZodiacText, getElementLabel]);
   const birthProfile = useMemo(
     () => (birthDate ? calculateBirthArcana(birthDate) : null),
     [birthDate],
   );
-  const birthCard = birthProfile ? getCardById(birthProfile.personalityArcanaId) : undefined;
-  const soulCard = birthProfile ? getCardById(birthProfile.soulArcanaId) : undefined;
-  const yearCard = birthProfile ? getCardById(birthProfile.yearArcanaId) : undefined;
-  const zodiacArcana = getCardById(zodiac.majorArcanaId);
+  const birthCard = birthProfile ? cards.find((c) => c.id === birthProfile.personalityArcanaId) ?? getCardById(birthProfile.personalityArcanaId) : undefined;
+  const soulCard = birthProfile ? cards.find((c) => c.id === birthProfile.soulArcanaId) ?? getCardById(birthProfile.soulArcanaId) : undefined;
+  const yearCard = birthProfile ? cards.find((c) => c.id === birthProfile.yearArcanaId) ?? getCardById(birthProfile.yearArcanaId) : undefined;
+  const zodiacArcana = cards.find((c) => c.id === zodiac.majorArcanaId) ?? getCardById(zodiac.majorArcanaId);
 
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [focusTarget, setFocusTarget] = useState<'name' | 'birthDate'>('name');
@@ -236,7 +236,7 @@ export default function ProfilePage() {
           lines.push(t('profile.journalQuestion', language, { question: entry.question }));
         }
         entry.cards.forEach((drawn, idx) => {
-          const card = getCardById(drawn.cardId);
+          const card = cards.find((c) => c.id === drawn.cardId) ?? getCardById(drawn.cardId);
           lines.push(
             t('profile.journalCard', language, {
               idx: idx + 1,
@@ -635,7 +635,7 @@ export default function ProfilePage() {
                   <TarotCardVisual card={card} size="xs" />
                   <div className="min-w-0">
                     <p className="font-display truncate text-lg font-semibold text-[#f0e5d2]">
-                      {card.name}
+                      {cards.find((c) => c.id === card.id)?.name ?? card.name}
                     </p>
                     <p className="text-xs text-[#9b91a4]">
                       {t('deck.openInDeck', language)}
@@ -646,7 +646,7 @@ export default function ProfilePage() {
                 <button
                   type="button"
                   onClick={() => toggleFavoriteCard(card.id)}
-                  aria-label={t('profile.removeFavorite', language, { name: card.name })}
+                  aria-label={t('profile.removeFavorite', language, { name: cards.find((c) => c.id === card.id)?.name ?? card.name })}
                   className="inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-lg border border-[#1e4d69] text-[#d9bd91] transition-colors hover:border-red-400/40 hover:text-red-200"
                 >
                   <Heart className="h-4 w-4 fill-current" />

@@ -46,13 +46,18 @@ export default function HomePage() {
   const streakDays = useTarotStore((s) => s.streakDays);
   const resetStreak = useTarotStore((s) => s.resetStreak);
   const { language } = useLanguage();
-  const { meanings, zodiacText: getZodiacText, elementLabel: getElementLabel } = useLocalizedData();
+  const { meanings, cards, zodiacText: getZodiacText, elementLabel: getElementLabel } = useLocalizedData();
 
   const todayIso = getTodayIsoDate();
   const dailyCardState = useTarotStore((s) => s.dailyCard);
   const savedDaily = dailyCardState && dailyCardState.date === todayIso ? dailyCardState : getTodayDailyCard();
-  const dailyCard = savedDaily ? getCardById(savedDaily.cardId) : undefined;
+  const baseDailyCard = savedDaily ? getCardById(savedDaily.cardId) : undefined;
+  const dailyCard = baseDailyCard ? cards.find((c) => c.id === baseDailyCard.id) ?? baseDailyCard : undefined;
   const horoscope = useMemo(() => getDailyHoroscope(zodiacSign), [zodiacSign]);
+  const horoscopeSign = useMemo(
+    () => getZodiacText(horoscope.sign.id),
+    [horoscope.sign.id, getZodiacText],
+  );
   const lunar = useMemo(() => getLunarPhaseInfo(), []);
   const ritualGuidance = useMemo(
     () => getDailyRitualGuidance(zodiacSign, lunar),
@@ -89,7 +94,7 @@ export default function HomePage() {
     [birthDate],
   );
   const personalArcana = birthProfile
-    ? getCardById(birthProfile.personalityArcanaId)
+    ? cards.find((c) => c.id === birthProfile.personalityArcanaId) ?? getCardById(birthProfile.personalityArcanaId)
     : undefined;
 
   const markImageFailed = (key: string) => {
@@ -149,7 +154,7 @@ export default function HomePage() {
               {t('home.greeting', language, { name: userName })}
             </p>
             <p className="font-mono-nums text-xs text-[#8ea5b6] sm:text-sm">
-              {horoscope.sign.symbol} {horoscope.sign.name} · {formatRussianDate(todayIso, language)}
+              {horoscope.sign.symbol} {horoscopeSign.name} · {formatRussianDate(todayIso, language)}
             </p>
           </div>
         </button>
@@ -217,7 +222,7 @@ export default function HomePage() {
           <div className="relative z-10 w-full p-4 sm:p-5">
             <p className="font-display text-2xl font-semibold text-[#f0e5d2]">{t('home.horoscopeTitle', language)}</p>
             <p className="mt-0.5 text-xs text-[#d7e3ea] sm:text-sm">
-              {horoscope.sign.symbol} {horoscope.sign.name} · {formatRussianDate(todayIso, language)}
+              {horoscope.sign.symbol} {horoscopeSign.name} · {formatRussianDate(todayIso, language)}
             </p>
           </div>
         </button>
@@ -295,7 +300,7 @@ export default function HomePage() {
                     {t('home.horoscopeTitle', language).toUpperCase()}
                   </h1>
                   <span className="text-xs font-medium text-[#8ea5b6]">
-                    {horoscope.sign.symbol} {horoscope.sign.name}
+                    {horoscope.sign.symbol} {horoscopeSign.name}
                   </span>
                 </div>
 
@@ -492,7 +497,7 @@ export default function HomePage() {
               </h2>
               <p className="max-w-xl text-xs leading-relaxed text-[#b9ccd6] sm:text-sm">
                 {birthProfile && personalArcana
-                  ? `${horoscope.sign.symbol} ${horoscope.sign.name} · ${t('astrology.personality', language)} «${personalArcana.name}» · ${lunar.lunarDay}-{t('common.day', language)} (${lunar.phaseName}).`
+                  ? `${horoscope.sign.symbol} ${horoscopeSign.name} · ${t('astrology.personality', language)} «${personalArcana.name}» · ${lunar.lunarDay}-{t('common.day', language)} (${lunar.phaseName}).`
                   : t('astrology.birthSubtitle', language)}
               </p>
             </div>
