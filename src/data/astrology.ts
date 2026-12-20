@@ -503,18 +503,30 @@ function getDayOfYear(date: Date): number {
   return Math.floor(diff / (1000 * 60 * 60 * 24));
 }
 
-export function getDailyHoroscope(signId: ZodiacSignId, now = new Date()): DailyHoroscopeReading {
+export function getDailyHoroscope(
+  signId: ZodiacSignId,
+  now = new Date(),
+  focusPool?: readonly string[],
+  lovePool?: readonly string[],
+  workPool?: readonly string[],
+  affirmationPool?: readonly string[],
+  challengePool?: readonly string[],
+): DailyHoroscopeReading {
   const sign = getZodiacSignById(signId);
   const signIdx = ZODIAC_SIGNS.findIndex((item) => item.id === sign.id);
   const daySeed = getDayOfYear(now) + now.getFullYear() * 13;
 
-  const focusLine = DAILY_FOCUS_POOL[(daySeed + signIdx * 3) % DAILY_FOCUS_POOL.length];
-  const loveLine = DAILY_LOVE_POOL[(daySeed + signIdx * 5) % DAILY_LOVE_POOL.length];
-  const workLine = DAILY_WORK_POOL[(daySeed + signIdx * 7) % DAILY_WORK_POOL.length];
-  const affirmation =
-    DAILY_AFFIRMATION_POOL[(daySeed + signIdx * 2) % DAILY_AFFIRMATION_POOL.length];
-  const challengeWarning =
-    DAILY_CHALLENGE_POOL[(daySeed + signIdx * 4) % DAILY_CHALLENGE_POOL.length];
+  const fPool = focusPool ?? DAILY_FOCUS_POOL;
+  const lPool = lovePool ?? DAILY_LOVE_POOL;
+  const wPool = workPool ?? DAILY_WORK_POOL;
+  const aPool = affirmationPool ?? DAILY_AFFIRMATION_POOL;
+  const cPool = challengePool ?? DAILY_CHALLENGE_POOL;
+
+  const focusLine = fPool[(daySeed + signIdx * 3) % fPool.length];
+  const loveLine = lPool[(daySeed + signIdx * 5) % lPool.length];
+  const workLine = wPool[(daySeed + signIdx * 7) % wPool.length];
+  const affirmation = aPool[(daySeed + signIdx * 2) % aPool.length];
+  const challengeWarning = cPool[(daySeed + signIdx * 4) % cPool.length];
 
   // Rotate card resonance slightly across zodiac sign's Major Arcana or suit cards
   const suitBaseId =
@@ -636,7 +648,7 @@ export const MAGIC_BALL_ANSWERS: readonly MagicBallPrediction[] = [
   },
 ];
 
-export function getLunarPhaseInfo(now = new Date()): LunarPhaseInfo {
+export function getLunarPhaseInfo(now = new Date(), phases?: readonly { maxRatio: number; phaseName: string; tarotAdvice: string }[]): LunarPhaseInfo {
   // Known astronomical new moon epoch: Jan 11 2024 11:57 UTC
   const synodicMonth = 29.53058867;
   const knownNewMoonMs = Date.UTC(2024, 0, 11, 11, 57, 0);
@@ -646,90 +658,84 @@ export function getLunarPhaseInfo(now = new Date()): LunarPhaseInfo {
   const lunarDay = Math.min(30, Math.max(1, Math.floor(cyclePos) + 1));
   const illuminationPercent = Math.round(((1 - Math.cos(phaseRatio * Math.PI * 2)) / 2) * 100);
 
+  const localized = phases ? phases.find((p) => phaseRatio < p.maxRatio) ?? phases[phases.length - 1] : null;
+
   if (phaseRatio < 0.04 || phaseRatio >= 0.96) {
     return {
-      phaseName: 'New Moon',
+      phaseName: localized?.phaseName ?? 'New Moon',
       illuminationPercent,
       lunarDay,
       phaseRatio,
-      tarotAdvice:
-        'A point of silence and intention. It is best to ask one clear question about a new stage and not rush actions.',
+      tarotAdvice: localized?.tarotAdvice ?? 'A point of silence and intention. It is best to ask one clear question about a new stage and not rush actions.',
       recommendedSpreadId: 'question',
     };
   }
   if (phaseRatio < 0.22) {
     return {
-      phaseName: 'Waxing Crescent',
+      phaseName: localized?.phaseName ?? 'Waxing Crescent',
       illuminationPercent,
       lunarDay,
       phaseRatio,
-      tarotAdvice:
-        'Time for first steps and gaining momentum. Cards well show resources and growth points.',
+      tarotAdvice: localized?.tarotAdvice ?? 'Time for first steps and gaining momentum. Cards well show resources and growth points.',
       recommendedSpreadId: 'career',
     };
   }
   if (phaseRatio < 0.28) {
     return {
-      phaseName: 'First Quarter',
+      phaseName: localized?.phaseName ?? 'First Quarter',
       illuminationPercent,
       lunarDay,
       phaseRatio,
-      tarotAdvice:
-        'A phase of testing decisions for strength. Do a spread on choosing a path or overcoming obstacles.',
+      tarotAdvice: localized?.tarotAdvice ?? 'A phase of testing decisions for strength. Do a spread on choosing a path or overcoming obstacles.',
       recommendedSpreadId: 'time',
     };
   }
   if (phaseRatio < 0.46) {
     return {
-      phaseName: 'Waxing Moon',
+      phaseName: localized?.phaseName ?? 'Waxing Moon',
       illuminationPercent,
       lunarDay,
       phaseRatio,
-      tarotAdvice:
-        'Energy increases: favorable for spreads on relationship development, finances and active projects.',
+      tarotAdvice: localized?.tarotAdvice ?? 'Energy increases: favorable for spreads on relationship development, finances and active projects.',
       recommendedSpreadId: 'love',
     };
   }
   if (phaseRatio < 0.54) {
     return {
-      phaseName: 'Full Moon',
+      phaseName: localized?.phaseName ?? 'Full Moon',
       illuminationPercent,
       lunarDay,
       phaseRatio,
-      tarotAdvice:
-        'Peak of clarity and emotions. The hidden comes to the surface — the best time for a deep Celtic Cross.',
+      tarotAdvice: localized?.tarotAdvice ?? 'Peak of clarity and emotions. The hidden comes to the surface — the best time for a deep Celtic Cross.',
       recommendedSpreadId: 'celtic',
     };
   }
   if (phaseRatio < 0.72) {
     return {
-      phaseName: 'Waning Moon',
+      phaseName: localized?.phaseName ?? 'Waning Moon',
       illuminationPercent,
       lunarDay,
       phaseRatio,
-      tarotAdvice:
-        'Time to reflect on experience and gently let go of the unnecessary. The daily card will help separate the important from the fuss.',
+      tarotAdvice: localized?.tarotAdvice ?? 'Time to reflect on experience and gently let go of the unnecessary. The daily card will help separate the important from the fuss.',
       recommendedSpreadId: 'daily',
     };
   }
   if (phaseRatio < 0.78) {
     return {
-      phaseName: 'Last Quarter',
+      phaseName: localized?.phaseName ?? 'Last Quarter',
       illuminationPercent,
       lunarDay,
       phaseRatio,
-      tarotAdvice:
-        'Time to sum up the cycle and clarify unspoken questions in matters or relationships.',
+      tarotAdvice: localized?.tarotAdvice ?? 'Time to sum up the cycle and clarify unspoken questions in matters or relationships.',
       recommendedSpreadId: 'question',
     };
   }
   return {
-    phaseName: 'Old Moon',
+    phaseName: localized?.phaseName ?? 'Old Moon',
     illuminationPercent,
     lunarDay,
     phaseRatio,
-    tarotAdvice:
-      'Completion of the lunar cycle: conserve your strength, finish what has been started and observe signs without haste.',
+    tarotAdvice: localized?.tarotAdvice ?? 'Completion of the lunar cycle: conserve your strength, finish what has been started and observe signs without haste.',
     recommendedSpreadId: 'daily',
   };
 }

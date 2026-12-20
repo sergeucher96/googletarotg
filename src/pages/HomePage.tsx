@@ -46,22 +46,34 @@ export default function HomePage() {
   const streakDays = useTarotStore((s) => s.streakDays);
   const resetStreak = useTarotStore((s) => s.resetStreak);
   const { language } = useLanguage();
-  const { meanings, cards, zodiacText: getZodiacText, elementLabel: getElementLabel } = useLocalizedData();
+  const { meanings, cards, zodiacText: getZodiacText, elementLabel: getElementLabel, dailyPools, ritualTips, doDont, lunarPhases } = useLocalizedData();
 
   const todayIso = getTodayIsoDate();
   const dailyCardState = useTarotStore((s) => s.dailyCard);
   const savedDaily = dailyCardState && dailyCardState.date === todayIso ? dailyCardState : getTodayDailyCard();
   const baseDailyCard = savedDaily ? getCardById(savedDaily.cardId) : undefined;
   const dailyCard = baseDailyCard ? cards.find((c) => c.id === baseDailyCard.id) ?? baseDailyCard : undefined;
-  const horoscope = useMemo(() => getDailyHoroscope(zodiacSign), [zodiacSign]);
+  const horoscope = useMemo(
+    () =>
+      getDailyHoroscope(
+        zodiacSign,
+        undefined,
+        dailyPools.focus,
+        dailyPools.love,
+        dailyPools.work,
+        dailyPools.affirmation,
+        dailyPools.challenge,
+      ),
+    [zodiacSign, dailyPools],
+  );
   const horoscopeSign = useMemo(
     () => getZodiacText(horoscope.sign.id),
     [horoscope.sign.id, getZodiacText],
   );
-  const lunar = useMemo(() => getLunarPhaseInfo(), []);
+  const lunar = useMemo(() => getLunarPhaseInfo(undefined, lunarPhases), [lunarPhases]);
   const ritualGuidance = useMemo(
-    () => getDailyRitualGuidance(zodiacSign, lunar),
-    [zodiacSign, lunar],
+    () => getDailyRitualGuidance(zodiacSign, lunar, undefined, ritualTips, doDont.do, doDont.dont),
+    [zodiacSign, lunar, ritualTips, doDont],
   );
 
   const handleOpenFreeCeltic = async () => {

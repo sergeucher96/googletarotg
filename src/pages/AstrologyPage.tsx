@@ -65,13 +65,13 @@ export default function AstrologyPage() {
   const [synA, setSynA] = useState<ZodiacSignId>(ZODIAC_SIGNS[0].id);
   const [synB, setSynB] = useState<ZodiacSignId>(ZODIAC_SIGNS[1].id);
   const { language } = useLanguage();
-  const { meanings, cards, zodiacText: getZodiacText, elementLabel: getElementLabel, suitLabels } = useLocalizedData();
+  const { meanings, cards, zodiacText: getZodiacText, elementLabel: getElementLabel, suitLabels, dailyPools, lunarPhases } = useLocalizedData();
 
   const draftBirthInput =
     typingBirthInput ?? (birthDate ? formatIsoToRussianDate(birthDate) : '14.05.1996');
 
   const todayIso = getTodayIsoDate();
-  const lunar = useMemo(() => getLunarPhaseInfo(), []);
+  const lunar = useMemo(() => getLunarPhaseInfo(undefined, lunarPhases), [lunarPhases]);
   const activeConstellationId: ZodiacSignId = selectedConstellationId ?? zodiacSign;
   const activeConstellation = useMemo(() => {
     const sign = getZodiacSignById(activeConstellationId);
@@ -91,8 +91,17 @@ export default function AstrologyPage() {
     [getZodiacText, getElementLabel],
   );
   const horoscope = useMemo(
-    () => getDailyHoroscope(activeConstellationId),
-    [activeConstellationId],
+    () =>
+      getDailyHoroscope(
+        activeConstellationId,
+        undefined,
+        dailyPools.focus,
+        dailyPools.love,
+        dailyPools.work,
+        dailyPools.affirmation,
+        dailyPools.challenge,
+      ),
+    [activeConstellationId, dailyPools],
   );
   const horoscopeSign = useMemo(
     () => getZodiacText(horoscope.sign.id),
