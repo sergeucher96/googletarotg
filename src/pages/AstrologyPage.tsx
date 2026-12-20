@@ -76,7 +76,13 @@ export default function AstrologyPage() {
   const activeConstellation = useMemo(() => {
     const sign = getZodiacSignById(activeConstellationId);
     const localized = getZodiacText(sign.id);
-    return { ...sign, name: localized.name, element: getElementLabel(localized.element) as ZodiacSignProfile['element'] };
+    return {
+      ...sign,
+      name: localized.name,
+      element: getElementLabel(localized.element) as ZodiacSignProfile['element'],
+      constellationSummary: localized.constellationSummary,
+      archetypeNote: localized.archetypeNote,
+    };
   }, [activeConstellationId, getZodiacText, getElementLabel]);
   const localizedSigns = useMemo(
     () =>
