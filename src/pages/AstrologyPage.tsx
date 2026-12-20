@@ -115,12 +115,13 @@ export default function AstrologyPage() {
   );
   const [customHoroscope, setCustomHoroscope] = useState<string | null>(null);
   useEffect(() => {
+    if (language !== 'en') return;
     const today = new Date().toISOString().slice(0, 10);
     fetch(`https://tgtaro-roan.vercel.app/api/horoscope?date=${today}&sign=${activeConstellationId}`)
       .then((r) => r.json())
       .then((d) => setCustomHoroscope(d.text))
       .catch(() => {});
-  }, [activeConstellationId]);
+  }, [activeConstellationId, language]);
 
   const parsedDraftIso = useMemo(
     () => parseRussianBirthDateToIso(draftBirthInput),
