@@ -103,7 +103,7 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
           });
 
           // Upload to backend
-          const uploadRes = await fetch('https://tgtaro-roan.vercel.app/api/card-image', {
+          const uploadRes = await fetch('https://tgtaro-roan.vercel.app/api/share', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ image: pngDataUrl }),
