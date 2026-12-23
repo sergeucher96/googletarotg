@@ -1,6 +1,6 @@
 import { ArrowLeft, BookOpen, Check, Copy, Heart } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useLanguage, t } from '../i18n';
 import FlipCard from '../components/FlipCard';
 import InteractiveDeckFan from '../components/InteractiveDeckFan';
@@ -33,6 +33,7 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
   );
   const { meanings, cards } = useLocalizedData();
   const [copied, setCopied] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
 
   const savedCard =
     dailyCardState && dailyCardState.date === getTodayIsoDate() ? dailyCardState : null;
@@ -52,12 +53,71 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
     pickDailyCard(chosen);
   };
 
-  const handleShareStory = () => {
+  const handleShareStory = async () => {
     const tg = (window as any).Telegram?.WebApp;
     const userId = tg?.initDataUnsafe?.user?.id || 'me';
-    const mediaUrl = 'https://raw.githubusercontent.com/sergeucher96/googletarotg/main/src/assets/images/tarot_daily_emblem_1796719912443.jpg';
-    const text = card ? t('daily.copy', language, { name: card.name }) : t('daily.title', language);
+    const text = card
+      ? `${card.name} — ${meaning?.general?.slice(0, 100) ?? ''}`
+      : t('daily.title', language);
     const widgetLink = `https://t.me/tarocheck_bot/app?startapp=ref_${userId}`;
+
+    // Try to capture the card image from the DOM
+    let mediaUrl = 'https://raw.githubusercontent.com/sergeucher96/googletarotg/main/src/assets/images/tarot_daily_emblem_1796719912443.jpg';
+    const cardEl = cardRef.current;
+    if (cardEl && card) {
+      try {
+        const rect = cardEl.getBoundingClientRect();
+        const width = Math.round(rect.width);
+        const height = Math.round(rect.height);
+        if (width > 0 && height > 0) {
+          // Clone the element and render to canvas via SVG foreignObject
+          const clone = cardEl.cloneNode(true) as HTMLElement;
+          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          svg.setAttribute('width', String(width));
+          svg.setAttribute('height', String(height));
+          svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+          const fo = document.createElementNS('http://www.w3.org/2000/svg', 'foreignObject');
+          fo.setAttribute('width', '100%');
+          fo.setAttribute('height', '100%');
+          fo.appendChild(clone);
+          svg.appendChild(fo);
+          const svgStr = new XMLSerializer().serializeToString(svg);
+          const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+          const svgUrl = URL.createObjectURL(svgBlob);
+
+          const pngDataUrl = await new Promise<string>((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              canvas.width = width * 2;
+              canvas.height = height * 2;
+              const ctx = canvas.getContext('2d');
+              if (!ctx) { reject(new Error('no ctx')); return; }
+              ctx.scale(2, 2);
+              ctx.drawImage(img, 0, 0);
+              URL.revokeObjectURL(svgUrl);
+              resolve(canvas.toDataURL('image/png'));
+            };
+            img.onerror = () => { URL.revokeObjectURL(svgUrl); reject(new Error('img load failed')); };
+            img.src = svgUrl;
+          });
+
+          // Upload to backend
+          const uploadRes = await fetch('https://tgtaro-roan.vercel.app/api/card-image', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ image: pngDataUrl }),
+          });
+          if (uploadRes.ok) {
+            const data = await uploadRes.json();
+            if (data.url) mediaUrl = data.url;
+          }
+        }
+      } catch (e) {
+        // Fall back to emblem image
+      }
+    }
+
     tg?.shareToStory?.(mediaUrl, { text, widget_link: widgetLink });
     trackEvent('share_story');
   };
@@ -114,7 +174,7 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
             transition={{ duration: 0.35, ease: [0.22, 1, 0.3, 1] }}
             className="grid gap-6 rounded-2xl border border-[#18405a] bg-[#0b2136] p-4 sm:p-6 md:grid-cols-[auto_1fr]"
           >
-            <div className="flex flex-col items-center gap-4">
+            <div className="flex flex-col items-center gap-4" ref={cardRef}>
               <FlipCard card={card} isReversed={savedCard.isReversed} isFlipped size="lg" />
 
               <div className="flex w-full flex-col gap-2">
