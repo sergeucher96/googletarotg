@@ -53,16 +53,75 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
     pickDailyCard(chosen);
   };
 
-  const handleShareStory = () => {
-    try {
-      const tg = (window as any).Telegram?.WebApp;
-      const userId = tg?.initDataUnsafe?.user?.id || 'me';
-      const text = card
-        ? `${card.name} — ${meaning?.general?.slice(0, 100) ?? ''}`
-        : t('daily.title', language);
-      const widgetLink = `https://t.me/tarocheck_bot/app?startapp=ref_${userId}`;
-      const mediaUrl = 'https://raw.githubusercontent.com/sergeucher96/googletarotg/main/src/assets/images/tarot_daily_emblem_1796719912443.jpg';
+  const handleShareStory = async () => {
+    const tg = (window as any).Telegram?.WebApp;
+    const userId = tg?.initDataUnsafe?.user?.id || 'me';
+    const text = card
+      ? `${card.name} — ${meaning?.general?.slice(0, 100) ?? ''}`
+      : t('daily.title', language);
+    const widgetLink = `https://t.me/tarocheck_bot/app?startapp=ref_${userId}`;
 
+    let mediaUrl = 'https://raw.githubusercontent.com/sergeucher96/googletarotg/main/src/assets/images/tarot_daily_emblem_1796719912443.jpg';
+
+    const cardEl = cardRef.current;
+    if (cardEl && card) {
+      try {
+        // Find the SVG artwork inside the card
+        const svgEl = cardEl.querySelector('svg');
+        if (svgEl) {
+          const clone = svgEl.cloneNode(true) as SVGElement;
+          // Get dimensions from the card visual
+          const cardVisual = cardEl.querySelector('.aspect-\\[2\\/3\\]') as HTMLElement | null;
+          const rect = (cardVisual || cardEl).getBoundingClientRect();
+          const width = Math.round(rect.width) || 224;
+          const height = Math.round(rect.height) || 336;
+
+          // Set explicit dimensions on the SVG
+          clone.setAttribute('width', String(width));
+          clone.setAttribute('height', String(height));
+          clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+
+          const svgStr = new XMLSerializer().serializeToString(clone);
+          const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+          const svgUrl = URL.createObjectURL(svgBlob);
+
+          const pngDataUrl = await new Promise<string>((resolve, reject) => {
+            const img = new Image();
+            img.onload = () => {
+              const canvas = document.createElement('canvas');
+              canvas.width = width * 2;
+              canvas.height = height * 2;
+              const ctx = canvas.getContext('2d');
+              if (!ctx) { reject(new Error('no ctx')); return; }
+              // Fill background
+              ctx.fillStyle = '#171420';
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.scale(2, 2);
+              ctx.drawImage(img, 0, 0, width, height);
+              URL.revokeObjectURL(svgUrl);
+              resolve(canvas.toDataURL('image/png'));
+            };
+            img.onerror = () => { URL.revokeObjectURL(svgUrl); reject(new Error('img load failed')); };
+            img.src = svgUrl;
+          });
+
+          // Upload to backend
+          const uploadRes = await fetch('https://tgtaro-roan.vercel.app/api/share', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ image: pngDataUrl }),
+          });
+          if (uploadRes.ok) {
+            const data = await uploadRes.json();
+            if (data.url) mediaUrl = data.url;
+          }
+        }
+      } catch (e) {
+        console.error('Share image capture failed:', e);
+      }
+    }
+
+    try {
       if (typeof tg?.shareToStory === 'function') {
         tg.shareToStory(mediaUrl, { text, widget_link: widgetLink });
       } else if (typeof tg?.openTelegramLink === 'function') {
@@ -74,9 +133,6 @@ export default function DailyCardPage({ onBack }: DailyCardPageProps) {
       }
     } catch (e) {
       console.error('Share failed:', e);
-      try {
-        window.open(`https://t.me/share/url?url=${encodeURIComponent('https://t.me/tarocheck_bot/app')}&text=${encodeURIComponent('Tarot')}`, '_blank');
-      } catch {}
     }
     trackEvent('share_story');
   };
